@@ -131,7 +131,7 @@ dev / test 通过**带存在性守卫的 vite alias** 直接解析到同级的 `
 - i18n：en 骨架在 `docs/i18n/en/docusaurus-plugin-content-docs/current/**`，
   **文件扩展名必须与源一致**（`.mdx` 源对应 `.mdx` stub），否则 Docusaurus 判定翻译缺失、
   回退渲染中文全文；跨 locale 链接不要硬编码 baseUrl，会双重前缀。
-- dev 沙箱端口 **5180**（`dev/vite.config.ts`），docs 站 5179。
+- dev 沙箱端口 **5175**（`dev/vite.config.ts`），docs 站 5179（家族端口表：沙箱组 5173-5176、文档站组 5177-5187）。
 - `vitest.config.ts` 的 coverage.include 仍列 `src/context/**`——该目录已并入
   `src/components/config-provider/`，覆盖率统计实际漏掉 config-provider，核对覆盖率时注意。
 - `env.d.ts` 里的 `declare module '@lh-ui/share/styles/*'` 是必需兜底：share 的
@@ -149,3 +149,12 @@ dev / test 通过**带存在性守卫的 vite alias** 直接解析到同级的 `
 - 注释与提交信息用中文；Prettier：单引号、无分号、2 空格、printWidth 100
   （`pnpm format` 仅覆盖配置文件与 `.changeset/`，`src/`、`tests/` 需手工对齐风格）。
 - 组件类名遵循 BEM `lh-*`；自有常量 / 类 / 枚举 / 组件一律 LH 前缀（`Lh*` / `useLh*`）。
+
+## 备案/版权（docs 站）
+
+文档站页脚的备案（ICP / 公安）与版权行走「同步产物 + 适配器」：
+`docs/.beian/beian.json` 由工作区根 `scripts/sync-beian.mjs` 从
+`lh-feng-mo-workspace` 真源生成（**同步产物，禁止手改**；真源只读，改真源后重跑同步）；
+站点差异化（独立备案号、隐藏公安备案、许可证链接等）写 `docs/.beian/beian.local.json`，
+同步时与真源深合并。适配器在 docs/src/beian.ts 与 docs/src/theme/Footer/Copyright/index.tsx 覆写组件。
+完整机制、渲染格式与变更流程见家族 [docs/备案资源同步方案.md](../docs/备案资源同步方案.md)。
