@@ -1,0 +1,65 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SwitchBasic from '@site/demos/switch/basic'
+
+# مفتاح Switch
+
+تبديل بين حالتين متنافيتين، ويُعرَض كعنصر تحكُّم مخصَّص `role="switch"`.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="مفتاح متحكَّم به">
+  <SwitchBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhSwitch } from '@lh-ui/react'
+
+export default function Demo() {
+  const [active, setActive] = useState(false)
+
+  return (
+    <>
+      <LhSwitch checked={active} onChange={(val) => setActive(val)} />
+      <LhSwitch
+        checked={active}
+        activeText="تشغيل"
+        inactiveText="إيقاف"
+        onChange={(val) => setActive(val)}
+      />
+      <LhSwitch disabled />
+      <LhSwitch loading />
+    </>
+  )
+}
+```
+
+## Switch Props
+
+| الخاصية | الوصف | النوع | القيم المتاحة | الافتراضي |
+| --- | --- | --- | --- | --- |
+| checked | حالة المفتاح المتحكَّم بها | `boolean` | — | — |
+| defaultChecked | الحالة الافتراضية غير المتحكَّم بها | `boolean` | — | `false` |
+| disabled | معطّل | `boolean` | — | `false` |
+| loading | جارٍ التحميل | `boolean` | — | `false` |
+| activeText | النص عند التفعيل | `string` | — | حزمة اللغة `switch.on` |
+| inactiveText | النص عند الإيقاف | `string` | — | حزمة اللغة `switch.off` |
+| size | الحجم | `'large' \| 'middle' \| 'small'` | — | يُكتسَب من ConfigProvider |
+| themeVars | متغيّرات سمة خاصة بالمكوّن | `Record<string, string>` | — | — |
+| sx | خصائص تخطيط سريعة | `SxProps` | — | — |
+
+## Switch أحداث
+
+| الحدث | الوصف | معامل الاستدعاء | المقابل في Vue |
+| --- | --- | --- | --- |
+| onChange | تغيُّر الحالة (معاملان) | `(checked: boolean, event: MouseEvent \| KeyboardEvent) => void` | `@change` |
+
+:::tip[تفاعل لوحة المفاتيح]
+يستجيب المفتاح لـ Enter / Space للتبديل، وذلك يتوافق مع سلوك checkbox الأصلي؛ ويُزامِن `aria-checked` الحالة الحالية.
+:::
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/switch'
+```

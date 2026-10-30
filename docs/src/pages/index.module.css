@@ -36,3 +36,41 @@
 .features {
   padding: 3rem 0;
 }
+
+@media (max-width: 768px) {
+  .heroBanner {
+    padding: 3rem 0;
+  }
+
+  .heroTitle {
+    font-size: clamp(2rem, 8vw, 2.75rem);
+  }
+
+  .heroTagline {
+    font-size: 1.25rem;
+  }
+
+  .heroSubtitle {
+    font-size: 1rem;
+    padding-inline: 0.5rem;
+  }
+
+  .features {
+    padding: 2rem 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .heroBanner {
+    padding: 2.5rem 0;
+  }
+
+  .heroButtons {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .heroButtons :global(.button) {
+    width: min(100%, 18rem);
+  }
+}

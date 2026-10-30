@@ -12,6 +12,7 @@
 import type { Config } from '@docusaurus/types'
 import { themes } from 'prism-react-renderer'
 import { resolve } from 'node:path'
+import { existsSync } from 'node:fs'
 import { DefinePlugin } from 'webpack'
 import { createLocalShareWebpackAliases } from '../scripts/local-share-alias.mjs'
 import {
@@ -19,6 +20,7 @@ import {
   buildPresetStyleText,
   LH_PRESET_THEME_STYLE_ID,
 } from '@lh-ui/share/theme'
+import { beianCopyrightHtml } from './src/beian'
 
 const siteHostname = 'https://www.lhgb.top'
 const baseUrl = '/lhui/react/'
@@ -74,12 +76,22 @@ const config: Config = {
   organizationName: 'lhgb-top',
   projectName: 'lh-ui-react',
 
+  // 九语言：label 一律用各语言的自称；ar 显式 direction: 'rtl'，
+  // 由 Docusaurus 注入 <html dir="rtl">（见 docs/i18n/glossary.md §四）。
+  // 内容门禁：目标语言的内容目录（i18n/<locale>/docusaurus-plugin-content-docs/current/）
+  // 尚不存在时不注册该语言（切换器不展示空内容语言），目录出现后自动失效（2026-10-15）。
   i18n: {
     defaultLocale: 'zh-CN',
-    locales: ['zh-CN', 'en'],
+    locales: ['zh-CN', 'en', 'zh-TW', 'ja', 'ko', 'es', 'ar', 'fr', 'ru'].filter(
+      (locale) =>
+        locale === 'zh-CN' ||
+        existsSync(
+          resolve(__dirname, 'i18n', locale, 'docusaurus-plugin-content-docs', 'current')
+        )
+    ),
     localeConfigs: {
       'zh-CN': {
-        label: '中文',
+        label: '简体中文',
         direction: 'ltr',
         htmlLang: 'zh-CN',
       },
@@ -87,6 +99,41 @@ const config: Config = {
         label: 'English',
         direction: 'ltr',
         htmlLang: 'en-US',
+      },
+      'zh-TW': {
+        label: '繁體中文',
+        direction: 'ltr',
+        htmlLang: 'zh-TW',
+      },
+      ja: {
+        label: '日本語',
+        direction: 'ltr',
+        htmlLang: 'ja-JP',
+      },
+      ko: {
+        label: '한국어',
+        direction: 'ltr',
+        htmlLang: 'ko-KR',
+      },
+      es: {
+        label: 'Español',
+        direction: 'ltr',
+        htmlLang: 'es',
+      },
+      ar: {
+        label: 'العربية',
+        direction: 'rtl',
+        htmlLang: 'ar',
+      },
+      fr: {
+        label: 'Français',
+        direction: 'ltr',
+        htmlLang: 'fr-FR',
+      },
+      ru: {
+        label: 'Русский',
+        direction: 'ltr',
+        htmlLang: 'ru',
       },
     },
   },
@@ -166,7 +213,7 @@ const config: Config = {
         { type: 'docSidebar', sidebarId: 'guide', label: '指南', position: 'left' },
         { type: 'docSidebar', sidebarId: 'components', label: '组件', position: 'left' },
         // 站点互链：各组件库文档统一部署在 www.lhgb.top/lhui/{库名}/
-        { href: 'https://www.lhgb.top/lhui/plus/', label: 'Vue3 版', position: 'right' },
+        { href: 'https://www.lhgb.top/lhui/vue3/', label: 'Vue3 版', position: 'right' },
         { href: 'https://www.lhgb.top/lhui/vue2/', label: 'Vue2 版', position: 'right' },
         // 主题预设切换器：自定义 NavbarItem（src/theme/NavbarItem/PresetThemeSwitcher），
         // storageKey 与 PRESET_FOUC_SCRIPT 共用 'lh-docs-preset'，刷新无闪烁。
@@ -184,7 +231,9 @@ const config: Config = {
     },
     footer: {
       style: 'light',
-      copyright: `Copyright © ${new Date().getFullYear()} lhgb.top`,
+      // 兜底值：正常展示由 src/theme/Footer/Copyright 覆写组件按 locale 生成；
+      // 该覆写被删除/降级时才由此串顶上，保持页脚不空。
+      copyright: beianCopyrightHtml('zh-CN', `${baseUrl}assets/icons/beian.png`),
     },
     prism: {
       theme: themes.github,
@@ -219,7 +268,11 @@ const config: Config = {
     },
     { tagName: 'meta', attributes: { property: 'og:type', content: 'website' } },
     { tagName: 'meta', attributes: { property: 'og:url', content: siteHostname + baseUrl } },
-    { tagName: 'meta', attributes: { name: 'twitter:card', content: 'summary' } },
+    { tagName: 'meta', attributes: { property: 'og:image', content: siteHostname + baseUrl + 'og.png' } },
+    { tagName: 'meta', attributes: { name: 'twitter:card', content: 'summary_large_image' } },
+    { tagName: 'meta', attributes: { name: 'twitter:image', content: siteHostname + baseUrl + 'og.png' } },
+    // apple-touch-icon（favicon: 'img/favicon.ico' 已在 config 顶层声明）
+    { tagName: 'link', attributes: { rel: 'apple-touch-icon', href: baseUrl + 'apple-touch-icon.png' } },
     {
       tagName: 'meta',
       attributes: { name: 'twitter:title', content: 'lh-ui-react - Enterprise React Component Library' },
@@ -230,6 +283,23 @@ const config: Config = {
         name: 'twitter:description',
         content: 'React 18/19 UI layer of the lh-ui family, sharing tokens and logic with lh-ui-plus.',
       },
+    },
+    // JSON-LD structured data（文案与 docs/部署/seo-meta.json 同源）
+    {
+      tagName: 'script',
+      attributes: { type: 'application/ld+json' },
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: 'lh-ui-react',
+        description: '企业级 React 18/19 国风组件库',
+        applicationCategory: 'DeveloperApplication',
+        operatingSystem: 'Web',
+        programmingLanguage: 'TypeScript',
+        url: siteHostname + baseUrl,
+        author: { '@type': 'Organization', name: 'lhgb.top' },
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'CNY' },
+      }),
     },
     // 主题预设防闪烁：在页面首次绘制前同步应用用户上次选择的预设变量
     { tagName: 'script', attributes: {}, innerHTML: PRESET_FOUC_SCRIPT },

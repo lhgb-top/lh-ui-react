@@ -1,0 +1,94 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import DialogBasic from '@site/demos/dialog/basic'
+
+# Dialog ダイアログ
+
+現在のページの状態を保持したまま、ユーザーに通知し関連操作を担います。
+
+## 基本的な使い方
+
+<DemoBlock title="制御されたダイアログ">
+  <DialogBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhButton, LhDialog } from '@lh-ui/react'
+
+export default function Demo() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <>
+      <LhButton type="primary" onClick={() => setOpen(true)}>
+        ダイアログを開く
+      </LhButton>
+      <LhDialog
+        open={open}
+        title="通知"
+        width="420px"
+        footer={
+          <>
+            <LhButton onClick={() => setOpen(false)}>キャンセル</LhButton>
+            <LhButton type="primary" onClick={() => setOpen(false)}>OK</LhButton>
+          </>
+        }
+        onClose={() => setOpen(false)}
+      >
+        <p>これは制御されたダイアログです。</p>
+      </LhDialog>
+    </>
+  )
+}
+```
+
+## Dialog Props
+
+| プロパティ | 説明 | 型 | 使用可能な値 | デフォルト値 |
+| --- | --- | --- | --- | --- |
+| open | 開いているかどうか（**純粋な制御**） | `boolean` | — | `false` |
+| title | タイトル（`header` がない場合は `aria-label` のフォールバックにもなる） | `string` | — | — |
+| width | 幅 | `string \| number` | — | — |
+| fullscreen | 全画面 | `boolean` | — | `false` |
+| showClose | 閉じるボタンを表示 | `boolean` | — | `true` |
+| closeOnClickModal | マスククリックで閉じる | `boolean` | — | `true` |
+| closeOnPressEscape | Esc キーで閉じる | `boolean` | — | `true` |
+| draggable | ドラッグ可能（タイトルバーをドラッグ） | `boolean` | — | `false` |
+| center | タイトルとフッターを中央揃え | `boolean` | — | `false` |
+| position | カスタム位置オフセット | `{ top?: string; left?: string }` | — | — |
+| lockScroll | 開いている間 body のスクロールをロック | `boolean` | — | `true` |
+| beforeClose | 閉じる前に割り込む（`false` / `Promise<false>` を返すと閉じない） | `() => boolean \| Promise<boolean>` | — | — |
+| top | 上端からの距離 | `string` | — | — |
+| zIndex | 重なり順（デフォルトは useLhZIndex が漸増割り当て） | `number` | — | — |
+| header | カスタムヘッダー（title を上書き） | `ReactNode` | — | — |
+| footer | カスタムフッター | `ReactNode` | — | — |
+| themeVars | コンポーネントレベルのテーマ変数 | `Record<string, string>` | — | — |
+| sx | クイックレイアウトプロパティ | `SxProps` | — | — |
+
+## Dialog イベント
+
+| イベント | 説明 | コールバックシグネチャ | Vue 対応 |
+| --- | --- | --- | --- |
+| onClose | 閉じる要求（マスク / Esc / 閉じるボタンが発火。beforeClose による割り込み後は呼ばれない） | `() => void` | `update:modelValue` |
+| onOpen | 開いた瞬間に発火（DOM はマウント済み） | `() => void` | `@open` |
+| onOpened | 開くトランジション終了後に発火 | `() => void` | `@opened` |
+| onCloseStart | 閉じるトランジション開始時に発火 | `() => void` | `@close` |
+| onClosed | 閉じるトランジション終了後に発火（DOM はアンマウント） | `() => void` | `@closed` |
+
+## ref
+
+`forwardRef<HTMLDivElement>`。`LhDialogInstance` に命令的メソッドはありません。
+
+:::tip[純粋な制御セマンティクス]
+plus とは異なり、本ライブラリの Dialog は**内部 `isVisible` 中間状態を持ちません**：`open` は完全に外部 state が保持し、すべての閉じるパスは `onClose` しか呼びません。詳しくは[移行ガイド](../guide/migration.md#8-dialog-は純粋な制御)を参照してください。
+:::
+
+:::tip[複数オーバーレイと Esc]
+`useLhOverlayStack` が開いた順のスタックを管理し、Esc はスタック最上位のオーバーレイだけを閉じます。一度のキー操作で全オーバーレイが消えるのを防ぎます。
+:::
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/dialog'
+```

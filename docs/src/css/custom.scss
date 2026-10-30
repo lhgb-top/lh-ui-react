@@ -79,3 +79,28 @@
   padding: 0;
   list-style: none;
 }
+
+/* 多屏文档阅读：长表格与代码在内容区内滚动，不撑开整页。 */
+.markdown {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.markdown table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.markdown pre,
+.markdown div[class*='language-'] {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.markdown img,
+.markdown video,
+.markdown iframe {
+  max-width: 100%;
+  height: auto;
+}

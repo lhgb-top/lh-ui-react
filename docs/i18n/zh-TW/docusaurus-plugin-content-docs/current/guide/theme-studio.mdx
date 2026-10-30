@@ -1,0 +1,49 @@
+import ThemeStudio from '@site/src/components/ThemeStudio'
+
+# 主題客製台
+
+主題客製台是一個互動式工具：選預設、逐令牌改色、即時預覽，最後匯出一份可直接用的 SCSS 檔案。
+
+<ThemeStudio />
+
+## 使用方法
+
+1. **選預設**：頂部下拉框切換五套內建色板（青花瓷 / 松花綠 / 朱砂 / 水墨 / 藤黃），預設只覆蓋它宣告的令牌，其餘保持當前值。
+2. **改令牌**：每組令牌都有取色器與 hex 文字框，兩者同步。標「跟隨預設鏈路」的可選令牌（如 `--lh-selected-color`）留空即沿用樣式表的預設衍生關係。
+3. **預覽**：預覽區用真實的 lh-ui 元件渲染，令牌透過局部 CSS 變數注入（與 `LhConfigProvider` 同機制），只作用於預覽區本身，不影響站台。切換明 / 暗可查看暗色適配效果。
+4. **匯出**：複製或下載得到的 SCSS 文字已包含 `:root` 令牌塊與 `[data-theme='dark']` 暗色塊，暗色邏輯與 share 的預設機制完全同源（深主色預設在暗色下會自動提亮主色，否則按鈕與背景融為一體）。
+
+## 匯出文字的結構
+
+```scss
+/* lh-ui 自訂主題 —— 由主題客製台生成（2026-01-01） */
+@use '@lh-ui/share/styles/index.scss';
+
+:root {
+  --lh-primary-color: #2B4C7C;
+  /* ... */
+}
+
+[data-theme='dark'],
+.dark {
+  --lh-primary-color-bg: color-mix(in srgb, var(--lh-primary-color) 25%, transparent);
+  /* ... */
+}
+```
+
+- `@use` 引入全量令牌基線，`:root` 塊只覆蓋改動過的令牌。
+- 暗色塊由 `buildPresetDarkVars` 推導，與預覽區看到的完全一致。
+
+## 注意事項
+
+:::warning[只能寫 &lt;style&gt; 元素]
+套用預設變數時必須寫 `<style>` 元素（特異性 0,1,0），**不要**寫 `documentElement` 的行內 style——行內特異性 1,0,0,0 高於一切樣式表，會壓過 `var-dark.scss` 的整段暗色變數，導致暗色模式配色失真。庫內的 `useLhPresetTheme` 與本站的防閃爍腳本都遵守此約定。
+:::
+
+:::tip[淺主色的對比度]
+淺主色預設（如松花綠）需要顯式宣告 `--lh-color-on-primary`（主色底改用墨字）與 `--lh-selected-color`（選取態文字單獨加深），否則白字在淺主色上不達 AA 對比度。內建預設已處理，自訂時需自行檢查。
+:::
+
+:::tip[與 Vue 版的關係]
+本頁工具移植自 lh-ui-plus 的 ThemeStudio，令牌預設值、分組、暗色推導邏輯全部一致，匯出的 SCSS 在兩個庫通用（令牌定義在共享層 `@lh-ui/share/styles/theme/common/var.scss`）。
+:::

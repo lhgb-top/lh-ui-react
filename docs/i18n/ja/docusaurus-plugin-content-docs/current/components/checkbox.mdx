@@ -1,0 +1,82 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CheckboxBasic from '@site/demos/checkbox/basic'
+
+# Checkbox チェックボックス
+
+選択肢のグループから複数選択します。単独使用と `LhCheckboxGroup` との組み合わせをサポートします。
+
+## 基本的な使い方
+
+<DemoBlock title="単独とグループ">
+  <CheckboxBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhCheckbox, LhCheckboxGroup } from '@lh-ui/react'
+
+export default function Demo() {
+  const [checked, setChecked] = useState(false)
+  const [group, setGroup] = useState<string[]>(['ink'])
+
+  return (
+    <>
+      <LhCheckbox checked={checked} onChange={(val) => setChecked(val)}>
+        単独のチェックボックス
+      </LhCheckbox>
+
+      <LhCheckboxGroup value={group} onChange={(val) => setGroup(val as string[])}>
+        <LhCheckbox value="ink">水墨</LhCheckbox>
+        <LhCheckbox value="danqing">丹青</LhCheckbox>
+        <LhCheckbox value="blank">留白</LhCheckbox>
+      </LhCheckboxGroup>
+    </>
+  )
+}
+```
+
+## Checkbox Props
+
+| プロパティ | 説明 | 型 | 使用可能な値 | デフォルト値 |
+| --- | --- | --- | --- | --- |
+| value | 選択肢の値（Group 内で有効） | `unknown` | — | — |
+| checked | 制御された選択状態（単独使用時） | `boolean` | — | — |
+| defaultChecked | 非制御のデフォルト選択 | `boolean` | — | `false` |
+| label | 表示テキスト | `string` | — | — |
+| disabled | 無効 | `boolean` | — | `false` |
+| indeterminate | 不確定状態（見た目のみ。値には影響しない） | `boolean` | — | `false` |
+| size | サイズ | `'large' \| 'middle' \| 'small'` | — | ConfigProvider に準拠 |
+| name | ネイティブ name 属性（Group が透過） | `string` | — | — |
+| sx | クイックレイアウトプロパティ | `SxProps` | — | — |
+
+## Checkbox イベント
+
+| イベント | 説明 | コールバックシグネチャ | Vue 対応 |
+| --- | --- | --- | --- |
+| onChange | 選択状態の変化（2 引数） | `(checked: boolean, event: ChangeEvent) => void` | `@change` |
+
+## CheckboxGroup Props
+
+| プロパティ | 説明 | 型 | デフォルト値 |
+| --- | --- | --- | --- |
+| value | 制御された選択値の配列 | `unknown[]` | — |
+| defaultValue | 非制御のデフォルト値 | `unknown[]` | `[]` |
+| disabled | すべての子項目を無効化 | `boolean` | `false` |
+| size | 子項目のサイズ | `'large' \| 'middle' \| 'small'` | ConfigProvider に準拠 |
+| name | 子項目に透過するネイティブ name | `string` | — |
+
+## CheckboxGroup イベント
+
+| イベント | 説明 | コールバックシグネチャ | Vue 対応 |
+| --- | --- | --- | --- |
+| onChange | 選択値の配列の変化 | `(value: unknown[]) => void` | `@change` |
+
+:::tip[不確定状態]
+`indeterminate` は「すべて選択」の中間状態によく使われます。見た目は横線ですが、`checked` には影響しません。コンポーネントは `useEffect` 内でネイティブ `input.indeterminate` に同期します。
+:::
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/checkbox'
+```

@@ -22,6 +22,19 @@ interface PresetThemeSwitcherProps {
   className?: string
 }
 
+// 预设列表的无障碍标签九语言（键为 @lh-ui/share 语言包注册键）
+const PRESET_ARIA_LABEL: Record<string, string> = {
+  'zh-CN': '主题预设',
+  'en-US': 'Theme presets',
+  'zh-TW': '主題預設',
+  'ja-JP': 'テーマプリセット',
+  'ko-KR': '테마 사전 설정',
+  es: 'Temas predefinidos',
+  ar: 'السمات المعدة مسبقًا',
+  'fr-FR': 'Thèmes préréglés',
+  ru: 'Предустановленные темы',
+}
+
 export default function PresetThemeSwitcher({ mobile, className }: PresetThemeSwitcherProps) {
   const { preset, setPreset, presets } = useLhPresetTheme({ storageKey: 'lh-docs-preset' })
   // useLhLocale 内部 useSyncExternalStore 订阅 version，语言变更即触发本组件重渲染
@@ -53,10 +66,10 @@ export default function PresetThemeSwitcher({ mobile, className }: PresetThemeSw
     }
   }, [open])
 
-  const isEn = getLocale() === 'en-US'
+  const isZh = getLocale() === 'zh-CN'
   const current = presets.find((p) => p.name === preset)
   // mounted 前用中性占位，SSR 与首次客户端渲染一致；mounted 后出真实标签
-  const currentLabel = mounted ? (isEn ? current?.labelEn : current?.label) : ''
+  const currentLabel = mounted ? (isZh ? current?.label : current?.labelEn) : ''
 
   const handleSelect = (name: LhThemePresetName) => {
     setPreset(name)
@@ -89,7 +102,11 @@ export default function PresetThemeSwitcher({ mobile, className }: PresetThemeSw
         </svg>
       </button>
       {open && (
-        <ul className={styles.menu} role="listbox" aria-label="Theme presets">
+        <ul
+          className={styles.menu}
+          role="listbox"
+          aria-label={PRESET_ARIA_LABEL[getLocale()] ?? PRESET_ARIA_LABEL['zh-CN']}
+        >
           {presets.map((p) => {
             const selected = p.name === preset
             return (
@@ -105,8 +122,8 @@ export default function PresetThemeSwitcher({ mobile, className }: PresetThemeSw
                     aria-hidden="true"
                   />
                   <span className={styles.optionText}>
-                    <span className={styles.optionName}>{isEn ? p.labelEn : p.label}</span>
-                    <span className={styles.optionDesc}>{isEn ? p.labelEn : p.name}</span>
+                    <span className={styles.optionName}>{isZh ? p.label : p.labelEn}</span>
+                    <span className={styles.optionDesc}>{isZh ? p.name : p.labelEn}</span>
                   </span>
                   {selected && (
                     <svg className={styles.check} viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">

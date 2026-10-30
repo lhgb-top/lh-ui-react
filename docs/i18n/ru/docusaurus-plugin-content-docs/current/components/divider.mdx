@@ -1,0 +1,52 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import DividerBasic from '@site/demos/divider/basic'
+
+# Разделитель
+
+Разделительная линия, отделяющая одну часть содержимого от другой.
+
+## Базовое использование
+
+<DemoBlock title="Базовое использование">
+  <DividerBasic />
+</DemoBlock>
+
+```tsx
+import { LhDivider } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <span>Весенняя вода синее небес, на нарисованном корабле спят под дождём.</span>
+      <LhDivider />
+      <span>У стойки луноподобная дева, белые руки словно снег и иней.</span>
+      <LhDivider dashed />
+      <LhDivider labelPosition="left">Группа с выравниванием влево</LhDivider>
+    </>
+  )
+}
+```
+
+## Props компонента Divider
+
+| Проп | Описание | Тип | Допустимые значения | По умолчанию |
+| --- | --- | --- | --- | --- |
+| direction | Направление | `'horizontal' \| 'vertical'` | — | `'horizontal'` |
+| dashed | Пунктирная линия | `boolean` | — | `false` |
+| labelPosition | Положение текста (действует для горизонтального направления; вертикальный всегда центрируется) | `'left' \| 'center' \| 'right'` | — | `'center'` |
+| borderStyle | Стиль рамки (при явном указании имеет приоритет над `dashed`) | `string` | `'solid' \| 'dashed' \| 'dotted'` … | — |
+| sx | Сокращение для макета | `SxProps` | — | — |
+
+:::tip[Доступность]
+Разделитель с текстом выводится как `role="separator"` (настоящая семантика группировки); чисто декоративный — как `role="presentation"` и удаляется из дерева доступности. Значение `aria-orientation="vertical"` выводится только при наличии текста и вертикальном направлении.
+:::
+
+:::warning[Известное поведение]
+`borderStyle="dotted"` добавляет модификатор `lh-divider--dotted`, однако на уровне стилей сейчас реализован только `--dashed`, поэтому линия откатится к сплошной — это согласуется с поведением lh-ui-plus.
+:::
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/divider'
+```

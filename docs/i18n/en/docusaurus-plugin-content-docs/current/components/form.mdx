@@ -117,7 +117,7 @@ const ok = await formRef.current?.validate()
 ```
 
 :::tip[Async validation]
-This library **fixes plus's async validation flaw**: plus's `validateField` uses `Promise.resolve(!message)` and does not await the async validator's Promise, so async validation always returns `true`. The React version explicitly awaits the thenable before deciding. See the [migration guide](../guide/migration.md#10-form-的异步校验修正).
+This library **fixes plus's async validation flaw**: plus's `validateField` uses `Promise.resolve(!message)` and does not await the async validator's Promise, so async validation always returns `true`. The React version explicitly awaits the thenable before deciding. See the [migration guide](../guide/migration.md#10-form-async-validation-fix).
 :::
 
 :::tip[Field registration]

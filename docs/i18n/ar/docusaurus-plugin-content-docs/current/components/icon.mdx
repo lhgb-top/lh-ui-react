@@ -1,0 +1,57 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import IconBasic from '@site/demos/icon/basic'
+
+# أيقونة Icon
+
+مكوّن أيقونات دلالي، مبني على مجموعة أيقونات SVG المدمجة.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي">
+  <IconBasic />
+</DemoBlock>
+
+```tsx
+import { LhIcon } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhIcon name="search" />
+      <LhIcon name="search" size={32} />
+      <LhIcon name="search" color="var(--lh-primary-color, #1677ff)" />
+      <LhIcon name="loading" color="var(--lh-success-color, #52c41a)" />
+    </>
+  )
+}
+```
+
+## خصائص Icon
+
+| خاصية | الوصف | النوع | القيم المتاحة | الافتراضي |
+| --- | --- | --- | --- | --- |
+| name | اسم الأيقونة | `LhIconName` | راجع `@lh-ui/share/core/icon` | — |
+| size | الحجم | `number \| 'small' \| 'middle' \| 'large'` | — | يتبع ConfigProvider |
+| color | اللون | `string` | — | `currentColor` |
+| decorative | حالة الزخرفة (يُخرج `aria-hidden`) | `boolean` | — | `true` |
+| ariaLabel | علامة إمكانية الوصول (سارية عند `decorative={false}`) | `string` | — | — |
+| themeVars | متغيرات السمة على مستوى المكوّن | `Record<string, string>` | — | — |
+| sx | خصائص التخطيط السريع | `SxProps` | — | — |
+
+:::tip[إمكانية الوصول]
+افتراضيًا `decorative` هو `true`، فتكون الأيقونة غير مرئية لقارئ الشاشة. وإذا كانت الأيقونة تحمل دلالة، فمرّر `decorative={false}` و `ariaLabel`، عندها تُعرض كـ `<svg role="img" aria-label>`.
+:::
+
+## احتياط children
+
+عند عدم تمرير `name` وتمرير `children` بدلًا منه، يعرض المكوّن children مباشرة (لتغليف SVG مخصص):
+
+```tsx
+<LhIcon><MyCustomSvg /></LhIcon>
+```
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/icon'
+```
