@@ -142,6 +142,8 @@ export {
 
 export { LhEmpty, useLhEmpty, type LhEmptyProps } from './components/empty'
 
+export { LhBadge, useLhBadge, type LhBadgeProps, type LhBadgeType } from './components/badge'
+
 export {
   LhSkeleton,
   LhSkeletonItem,
