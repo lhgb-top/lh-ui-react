@@ -23,7 +23,7 @@
  * 提供，React 侧无等价原语；新通知加入 / 旧通知退场时兄弟卡片瞬时跳位，
  * 堆叠间距完全由容器的 flex gap 承接。
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   LH_NOTIFICATION_DURATION_DEFAULT,
   getNotificationAria,
@@ -226,7 +226,19 @@ function NotificationHost() {
   const [items, setItems] = useState<LhNotificationRecord[]>([])
   const [closing, setClosing] = useState<Set<number>>(new Set())
 
+  /**
+   * per-record 自动关闭定时器：随入队启动、随移除/清空销毁——不再随 items /
+   * closing 变化整体重排（此前每次入队或退场标记都会 clearTimeout 全部已有
+   * 定时器再重排，持续通知流下旧通知的倒计时被反复重置、永不自动关闭）
+   */
+  const timersRef = useRef(new Map<number, ReturnType<typeof setTimeout>>())
+
   const markClosing = useCallback((id: number) => {
+    const timer = timersRef.current.get(id)
+    if (timer !== undefined) {
+      clearTimeout(timer)
+      timersRef.current.delete(id)
+    }
     setClosing((prev) => {
       if (prev.has(id)) return prev
       const next = new Set(prev)
@@ -236,6 +248,11 @@ function NotificationHost() {
   }, [])
 
   const removeItem = useCallback((id: number) => {
+    const timer = timersRef.current.get(id)
+    if (timer !== undefined) {
+      clearTimeout(timer)
+      timersRef.current.delete(id)
+    }
     setClosing((prev) => {
       if (!prev.has(id)) return prev
       const next = new Set(prev)
@@ -255,10 +272,19 @@ function NotificationHost() {
         const act = action as NotificationAction
         if (act.type === 'add') {
           setItems((prev) => [...prev, act.record])
+          // 该条自动关闭的定时器随入队启动（duration=0 表示不自动关闭）
+          if (act.record.duration > 0) {
+            timersRef.current.set(
+              act.record.id,
+              setTimeout(() => markClosing(act.record.id), act.record.duration),
+            )
+          }
         } else if (act.type === 'close') {
           // 标记退场：条目内部播 leave 动画，结束后才真正删记录
           markClosing(act.id)
         } else if (act.type === 'clear') {
+          for (const timer of timersRef.current.values()) clearTimeout(timer)
+          timersRef.current.clear()
           setItems((prev) => {
             for (const item of prev) item.onClose?.()
             return []
@@ -269,18 +295,14 @@ function NotificationHost() {
     [markClosing],
   )
 
-  // 自动关闭定时器（duration=0 表示不自动关闭；已在退场中的不再计时）
-  useEffect(() => {
-    const timers: ReturnType<typeof setTimeout>[] = []
-    for (const item of items) {
-      if (item.duration > 0 && !closing.has(item.id)) {
-        timers.push(setTimeout(() => markClosing(item.id), item.duration))
-      }
-    }
-    return () => {
-      for (const timer of timers) clearTimeout(timer)
-    }
-  }, [items, closing, markClosing])
+  // 卸载时清理全部定时器（容器销毁兜底）
+  useEffect(
+    () => () => {
+      for (const timer of timersRef.current.values()) clearTimeout(timer)
+      timersRef.current.clear()
+    },
+    [],
+  )
 
   if (items.length === 0) return null
 

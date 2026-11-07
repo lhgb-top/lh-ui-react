@@ -496,12 +496,13 @@ interface TransitionState {
  * 类名与 SCSS 完全一致（`*-enter-from` / `*-enter-active` / `*-enter-to`，
  * leave 同构），share 的样式源零改动即可复用。React 侧负责相位推进与卸载时机：
  *
- *   visible=true:  挂载 → enter-from →（双 rAF）→ enter-active
- *   visible=false: leave-from →（双 rAF）→ leave-active → duration 后 leave-to 并卸载
+ *   visible=true:  挂载 → enter-from →（双 rAF，rAF 缺失时由 ~16ms timer 垫底）→ enter-active
+ *   visible=false: leave-from →（同上）→ leave-active → duration 后 leave-to 并卸载
  *
  * 双 rAF 保证浏览器采样到起始帧再切到过渡态；duration 由组件传入（与 SCSS 的
- * transition-duration 对齐）。StrictMode 安全：effect cleanup 取消所有 rAF / timer，
- * 双调用不产生重复 DOM 或相位跳变。
+ * transition-duration 对齐）。rAF 通道并行一个 setTimeout 垫底，覆盖不触发 rAF 的
+ * 内嵌 WebView（否则相位永远停在 enter-from，面板不可见）。StrictMode 安全：
+ * effect cleanup 取消所有 rAF / timer，双调用不产生重复 DOM 或相位跳变。
  *
  * @param visible 是否可见
  * @param duration 离开动画时长（ms），用于延迟卸载
@@ -525,6 +526,7 @@ export function useTransition(visible: boolean, duration: number, appear = false
     let raf1 = 0
     let raf2 = 0
     let timer: ReturnType<typeof setTimeout> | null = null
+    let stepTimer: ReturnType<typeof setTimeout> | null = null
 
     // 首次挂载且 visible=true 时：appear=false 直接保持终态，不播放进入动画
     if (firstRunRef.current) {
@@ -532,22 +534,50 @@ export function useTransition(visible: boolean, duration: number, appear = false
       if (visible && !appear) return
     }
 
+    /**
+     * 双 rAF 的垫底通道：部分内嵌 WebView 不触发 rAF（本机 IAB 实测 2.5s 零回调），
+     * 相位会永远停在 enter-from / leave-from（opacity: 0），弹层“打开却看不见”。
+     * 并行一个 ~16ms 的 setTimeout：rAF 先到则取消 timer，timer 先到（rAF 缺失）
+     * 则取消 rAF——桌面浏览器行为不变，WebView 下面板也能推进到可见相位。
+     */
+    const raceStep = (apply: () => void) => {
+      let stepped = false
+      const finish = () => {
+        if (stepped) return
+        stepped = true
+        cancelAnimationFrame(raf1)
+        cancelAnimationFrame(raf2)
+        if (stepTimer) clearTimeout(stepTimer)
+        apply()
+      }
+      raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(finish)
+      })
+      stepTimer = setTimeout(finish, 32)
+    }
+
     if (visible) {
       setState({ mounted: true, phase: 'enter-from' })
       // 双 rAF：第一帧渲染 enter-from 起始样式，第二帧切 enter-active 触发过渡
-      raf1 = requestAnimationFrame(() => {
-        raf2 = requestAnimationFrame(() => {
-          setState((prev) => (prev.mounted ? { ...prev, phase: 'enter-active' } : prev))
-        })
+      raceStep(() => {
+        setState((prev) => (prev.mounted ? { ...prev, phase: 'enter-active' } : prev))
       })
+      // duration 后强制过渡终态：不产生帧的内嵌 WebView 里 CSS transition 永不前进，
+      // enter-active 的 opacity 会被过渡锁在起始值 0（面板打开却看不见）。
+      // 切到 enter-to（无 opacity:0 规则）面板直接可见；正常浏览器里 timer 与
+      // transition 同时到期，视觉无差。
+      timer = setTimeout(() => {
+        timer = null
+        setState((prev) =>
+          prev.mounted && prev.phase === 'enter-active' ? { ...prev, phase: 'enter-to' } : prev,
+        )
+      }, duration)
     } else {
       setState((prev) =>
         prev.mounted ? { ...prev, phase: 'leave-from' } : { mounted: false, phase: 'leave-to' },
       )
-      raf1 = requestAnimationFrame(() => {
-        raf2 = requestAnimationFrame(() => {
-          setState((prev) => (prev.mounted ? { ...prev, phase: 'leave-active' } : prev))
-        })
+      raceStep(() => {
+        setState((prev) => (prev.mounted ? { ...prev, phase: 'leave-active' } : prev))
       })
       // 离开动画结束后卸载
       timer = setTimeout(() => {
@@ -560,6 +590,7 @@ export function useTransition(visible: boolean, duration: number, appear = false
       cancelAnimationFrame(raf1)
       cancelAnimationFrame(raf2)
       if (timer) clearTimeout(timer)
+      if (stepTimer) clearTimeout(stepTimer)
     }
     // appear 只影响首次挂载，不进依赖
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -666,17 +697,21 @@ export function useLhPopper(options: UseLhPopperOptions) {
     options.padding,
     options.flip,
     options.shift,
+    options.matchTriggerWidth,
   ])
 
+  // exhaustive-deps（react-hooks v5）：对 options 成员的可选调用 options.x?.()
+  // 会被判定为缺整个 options，需先解构为裸标识符再进依赖数组
+  const onScrollOut = options.onScrollOut
   const onScrollOrResize = useCallback(() => {
     if (!options.visible) return
     const trigger = options.triggerRef.current
     if (trigger && isOutsideViewport(trigger.getBoundingClientRect(), getWindowViewport())) {
-      options.onScrollOut?.()
+      onScrollOut?.()
       return
     }
     updatePosition()
-  }, [options.triggerRef, options.visible, options.onScrollOut, updatePosition])
+  }, [options.triggerRef, options.visible, onScrollOut, updatePosition])
 
   // 可见性 / 方位变化时重定位
   useEffect(() => {
@@ -698,7 +733,7 @@ export function useLhPopper(options: UseLhPopperOptions) {
       return () => clearTimeout(timer)
     }
     updatePosition()
-  }, [options.visible, options.placement, updatePosition])
+  }, [options.visible, options.placement, options.popperRef, updatePosition])
 
   // 全局监听（resize + 捕获阶段 scroll）+ 尺寸观测
   useEffect(() => {

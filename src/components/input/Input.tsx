@@ -8,8 +8,9 @@
  * 差异点（已登记到迁移指南）：
  * - React 版 autosize 由本组件 effect 直接操作 DOM 高度（Vue 版通过 data-autosize 属性 + 指令）
  */
-import { forwardRef, useEffect, useRef } from 'react'
+import { forwardRef, useEffect, useMemo, useRef } from 'react'
 import type { MutableRefObject } from 'react'
+import { getInputLabelClassNames, getInputWrapperModifiers } from '@lh-ui/share/core/input'
 import { useLhInput } from './use-input'
 import { LhIcon } from '../icon'
 import type { LhInputProps } from './types'
@@ -95,15 +96,40 @@ export const LhInput = forwardRef<HTMLInputElement | HTMLTextAreaElement, LhInpu
       }
     }, [isTextarea, autosize, inputValue, effectiveSize])
 
+    // label 位置：数字按 px，字符串原样（声明前置，wrapperClasses 与 labelClasses 共用）
+    const labelPosition = props.labelPosition ?? 'float'
+
     const wrapperClasses = [
       'lh-input__wrapper',
+      // label 位置修饰类与 has-label/has-value 由 core 纯函数产出
+      ...getInputWrapperModifiers({
+        value: inputValue,
+        label: label ?? '',
+        labelPosition,
+      }),
       disabled && 'lh-input__wrapper--disabled',
       isFocused && 'lh-input__wrapper--focused',
-      label && 'lh-input__wrapper--has-label',
-      inputValue && 'lh-input__wrapper--has-value',
     ]
       .filter(Boolean)
       .join(' ')
+
+    // label 类名与浮动判定：core 纯函数产出（float 聚焦/有值浮起，静态位置不浮）
+    const labelClasses = useMemo(
+      () => getInputLabelClassNames({ value: inputValue, isFocused, labelPosition }),
+      [inputValue, isFocused, labelPosition],
+    )
+
+    // labelWidth 仅行内位置（left/right）生效：数字按 px，字符串原样
+    const labelStyle = useMemo(() => {
+      if (!props.labelWidth || (labelPosition !== 'left' && labelPosition !== 'right')) {
+        return undefined
+      }
+      return {
+        width:
+          typeof props.labelWidth === 'number' ? `${props.labelWidth}px` : props.labelWidth,
+        maxWidth: 'none',
+      }
+    }, [props.labelWidth, labelPosition])
 
     const baseClasses = [
       'lh-input',
@@ -139,14 +165,7 @@ export const LhInput = forwardRef<HTMLInputElement | HTMLTextAreaElement, LhInpu
     return (
       <div className={wrapperClasses} style={wrapperStyle}>
         {label ? (
-          <label
-            className={[
-              'lh-input__label',
-              (isFocused || inputValue) && 'lh-input__label--float',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-          >
+          <label className={labelClasses.join(' ')} style={labelStyle}>
             {label}
           </label>
         ) : null}

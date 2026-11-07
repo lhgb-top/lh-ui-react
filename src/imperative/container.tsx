@@ -16,6 +16,7 @@
  *
  * 对应 plus 的 mountLhComponent（Vue 的 createApp 挂载）。
  */
+import { Fragment } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Root } from 'react-dom/client'
 
@@ -67,7 +68,15 @@ function ensureRoot(): Root | null {
 function renderAll(): void {
   const r = ensureRoot()
   if (!r) return
-  r.render(<>{Array.from(hosts.values())}</>)
+  // hosts 数组元素显式带 key（以 host 注册名为键），否则 React 对
+  // 「Fragment 内数组子项」发出 unique key 警告
+  r.render(
+    <>
+      {Array.from(hosts.entries()).map(([key, host]) => (
+        <Fragment key={key}>{host}</Fragment>
+      ))}
+    </>,
+  )
 }
 
 /** 注册 host（服务首次调用时执行）；已注册则更新元素 */

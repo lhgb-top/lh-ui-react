@@ -22,7 +22,7 @@ export const LhFormItem = forwardRef<LhFormItemInstance, LhFormItemProps>((props
     labelStyle,
     errorMessage,
     errorId,
-    isTop,
+    formLabelPosition,
     itemContextValue,
     validate,
     validateChange,
@@ -67,7 +67,9 @@ export const LhFormItem = forwardRef<LhFormItemInstance, LhFormItemProps>((props
       className={[
         'lh-form-item',
         errorMessage && 'lh-form-item--error',
-        isTop && 'lh-form-item--top',
+        // 四档 label 位置类（样式源 styles/form：--top 上下块布局、--right/--bottom
+        // 用 order 调位、--left 显式化默认视觉）
+        `lh-form-item--${formLabelPosition}`,
       ]
         .filter(Boolean)
         .join(' ')}

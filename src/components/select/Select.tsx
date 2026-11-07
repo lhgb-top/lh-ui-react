@@ -162,7 +162,7 @@ export const LhSelect = forwardRef<LhSelectInstance, LhSelectProps>((props, ref)
             <button
               type="button"
               className="lh-select__clear"
-              aria-label={t('select.clear', '清除选择')}
+              aria-label={t('select.clear', '清空')}
               onClick={(e) => {
                 e.stopPropagation()
                 clear()

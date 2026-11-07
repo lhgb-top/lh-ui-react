@@ -18,7 +18,7 @@ import {
   LH_DRAWER_DIRECTION_DEFAULT,
   shouldDrawerTrapFocus,
 } from '@lh-ui/share/core/drawer'
-import { isEscapeKey, sxToStyle } from '@lh-ui/share/core/shared'
+import { isEscapeKey, sxToStyle, lockScrollTarget, unlockScrollTarget } from '@lh-ui/share/core/shared'
 import {
   useLhComponentTheme,
   useLhFocusTrap,
@@ -57,8 +57,6 @@ export function useLhDrawer(props: LhDrawerProps) {
   const { zIndex: autoZIndex } = useLhZIndex()
 
   const panelRef = useRef<HTMLDivElement | null>(null)
-  const bodyOverflowRef = useRef('')
-  const scrollLockedRef = useRef(false)
   const prevOpenRef = useRef(open)
 
   const zIndex = zIndexProp ?? autoZIndex
@@ -100,19 +98,16 @@ export function useLhDrawer(props: LhDrawerProps) {
     if (canDrawerClose({ maskClosable, closeOnEsc }, 'maskClick')) requestClose()
   }, [maskClosable, closeOnEsc, requestClose])
 
-  // ── 滚动锁：未锁过不得解锁，否则会解掉其他弹层的滚动锁 ──────────────
+  // ── 滚动锁：share 引用计数（与 Dialog / loading 共享同一 body 锁，
+  // 多弹层叠加时先关者不提前解锁、后关者不按过期快照锁死） ──────────────
   const lockBodyScroll = useCallback(() => {
     if (lockScroll === false || typeof document === 'undefined') return
-    bodyOverflowRef.current = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    scrollLockedRef.current = true
+    lockScrollTarget(document.body)
   }, [lockScroll])
 
   const unlockBodyScroll = useCallback(() => {
-    if (lockScroll === false || !scrollLockedRef.current) return
-    scrollLockedRef.current = false
-    if (typeof document === 'undefined') return
-    document.body.style.overflow = bodyOverflowRef.current || ''
+    if (lockScroll === false || typeof document === 'undefined') return
+    unlockScrollTarget(document.body)
   }, [lockScroll])
 
   // ── 打开：注册弹层栈 + 锁滚动 + onOpen；关闭或卸载时清理 ─────────────

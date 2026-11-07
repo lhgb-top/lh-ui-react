@@ -31,6 +31,14 @@ function toHookName(dir: string): string {
   return `useLh${pascal}`
 }
 
+/** 目录名与导出名不一致的特例（与 plus 真源命名对齐） */
+const EXPORT_ALIASES: Record<string, string[]> = {
+  // grid 目录的真源命名是 Row/Col（plus 即 row.vue + col.vue），无 LhGrid 聚合名
+  grid: ['LhRow', 'LhCol', 'useLhRow', 'useLhCol'],
+  // autocomplete 目录的组件名沿用 plus 的 LhAutoComplete 大小写（目录名派生会得到 LhAutocomplete）
+  autocomplete: ['LhAutoComplete', 'useLhAutoComplete'],
+}
+
 const componentDirs = fs.readdirSync(COMPONENTS_DIR).filter((dir) => {
   return fs.statSync(path.join(COMPONENTS_DIR, dir)).isDirectory()
 })
@@ -40,40 +48,81 @@ describe('components registry', () => {
     expect(componentDirs.length).toBeGreaterThan(0)
   })
 
-  it('Wave A + B + C 二十六组件全部在位', () => {
+  it('Wave A + B + C 全部组件目录在位', () => {
     expect(componentDirs).toEqual([
+      'affix',
       'alert',
+      'anchor',
+      'autocomplete',
+      'avatar',
+      'backtop',
+      'badge',
       'breadcrumb',
       'button',
+      'calendar',
       'card',
+      'cascader',
       'checkbox',
+      'collapse',
       'config-provider',
+      'date-picker',
+      'descriptions',
       'dialog',
       'divider',
       'drawer',
       'dropdown',
       'empty',
       'form',
+      'grid',
       'icon',
+      'image',
       'input',
+      'input-number',
+      'layout',
+      'link',
+      'mentions',
+      'menu',
       'pagination',
       'popconfirm',
       'popover',
+      'progress',
       'radio',
+      'rate',
+      'segmented',
       'select',
       'skeleton',
+      'slider',
       'space',
+      'spinner',
+      'statistic',
       'steps',
       'switch',
+      'table',
       'tabs',
       'tag',
+      'text',
+      'time-picker',
+      'timeline',
       'tooltip',
+      'transfer',
+      'tree',
+      'tree-select',
+      'upload',
+      'virtual-list',
     ])
   })
 
   it('每个组件目录都在 barrel 中导出了组件与胶水 hook', () => {
     const missing: string[] = []
     for (const dir of componentDirs) {
+      // 特例目录按别名清单断言（grid 的真源命名是 Row/Col）
+      const aliases = EXPORT_ALIASES[dir]
+      if (aliases) {
+        for (const name of aliases) {
+          if (!(name in lhReact)) missing.push(name)
+        }
+        continue
+      }
       const exportName = toExportName(dir)
       const hookName = toHookName(dir)
       if (!(exportName in lhReact)) missing.push(exportName)
@@ -106,6 +155,14 @@ describe('components registry', () => {
     expect(lhReact.LhStep).toBeDefined()
     expect(lhReact.LhDropdown).toBeDefined()
     expect(lhReact.LhDropdownItem).toBeDefined()
+    expect(lhReact.LhDescriptions).toBeDefined()
+    expect(lhReact.LhDescriptionsItem).toBeDefined()
+    expect(lhReact.LhTimeline).toBeDefined()
+    expect(lhReact.LhTimelineItem).toBeDefined()
+    expect(lhReact.LhMenu).toBeDefined()
+    expect(lhReact.LhMenuItem).toBeDefined()
+    expect(lhReact.LhSubMenu).toBeDefined()
+    expect(lhReact.LhMenuItemGroup).toBeDefined()
   })
 
   it('hooks 全部导出', () => {

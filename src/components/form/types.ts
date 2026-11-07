@@ -2,7 +2,7 @@ import type { LhSxProps } from '@lh-ui/share/core/shared'
 import type { LhFormRule } from '@lh-ui/share/core/form'
 import type { FormEvent, ReactNode } from 'react'
 
-export type LhFormLabelPosition = 'left' | 'right' | 'top'
+export type LhFormLabelPosition = 'left' | 'right' | 'top' | 'bottom'
 
 /**
  * Form Props（与 lh-ui-plus 的 LhFormProps 同名同义同构）

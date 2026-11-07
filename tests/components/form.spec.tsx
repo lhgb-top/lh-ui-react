@@ -132,7 +132,10 @@ describe('LhForm / LhFormItem', () => {
         </LhFormItem>
       </LhForm>,
     )
-    await expect(ref.current!.validate()).resolves.toBe(false)
+    // 校验内部会 setState（FormItem 错误态），整个异步校验包进 act 避免告警
+    await act(async () => {
+      await expect(ref.current!.validate()).resolves.toBe(false)
+    })
   })
 
   it('命令式 validateField：只校验指定字段', async () => {

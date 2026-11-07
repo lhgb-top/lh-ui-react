@@ -121,7 +121,7 @@ describe('LhSelect', () => {
   it('clearable + 有选中值时渲染清除按钮', async () => {
     const onClear = vi.fn()
     render(<LhSelect options={OPTIONS} value="apple" clearable onClear={onClear} />)
-    fireEvent.click(screen.getByRole('button', { name: '清除选择' }))
+    fireEvent.click(screen.getByRole('button', { name: '清空' }))
     expect(onClear).toHaveBeenCalledOnce()
   })
 

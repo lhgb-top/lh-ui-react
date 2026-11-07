@@ -11,7 +11,7 @@
  * 单容器原则：服务函数只投递 action，MessageHost 内部 state 管理队列。
  * 对应 plus 的 Message 服务（store + mountComponent 形态）。
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   LH_MESSAGE_MAX_DEFAULT,
   clampMessageQueue,
@@ -156,12 +156,28 @@ function MessageItem({
 function MessageHost() {
   const [items, setItems] = useState<LhMessageRecord[]>([])
 
+  /**
+   * 队列与定时器的同步镜像：listener 由 dispatchAction 同步调用，
+   * 在 listener 里同步更新 ref，destroyAll / closeAll 可在 unmount 宿主前
+   * 同步读到当前记录并触发 onClose（此前 setItems 的更新函数随 root.unmount
+   * 被丢弃、回调永不执行）。
+   */
+  const itemsRef = useRef<LhMessageRecord[]>([])
+  /** per-record 自动关闭定时器：入队各启各的，不再随 items 变化整体重排——
+   * 此前 timer effect 依赖 [items]，每入队/移除一条都会 clearTimeout 全部已有
+   * 定时器再重排，持续消息流下旧消息的倒计时被反复重置、永不自动关闭 */
+  const timersRef = useRef(new Map<number, ReturnType<typeof setTimeout>>())
+
   const removeItem = useCallback((id: number) => {
-    setItems((prev) => {
-      const removed = prev.find((item) => item.id === id)
-      removed?.onClose?.()
-      return prev.filter((item) => item.id !== id)
-    })
+    const timer = timersRef.current.get(id)
+    if (timer !== undefined) {
+      clearTimeout(timer)
+      timersRef.current.delete(id)
+    }
+    const removed = itemsRef.current.find((item) => item.id === id)
+    itemsRef.current = itemsRef.current.filter((item) => item.id !== id)
+    removed?.onClose?.()
+    setItems([...itemsRef.current])
   }, [])
 
   useEffect(
@@ -169,37 +185,40 @@ function MessageHost() {
       subscribeActions(HOST_KEY, (action) => {
         const act = action as MessageAction
         if (act.type === 'add') {
-          setItems((prev) => {
-            const next = [...prev, act.record]
-            // 队列超限裁剪：被移除的记录触发其 onClose
-            const { kept, removed } = clampMessageQueue(next, LH_MESSAGE_MAX_DEFAULT)
-            for (const item of removed) item.onClose?.()
-            return kept
-          })
+          const next = [...itemsRef.current, act.record]
+          // 队列超限裁剪：被移除的记录触发其 onClose
+          const { kept, removed } = clampMessageQueue(next, LH_MESSAGE_MAX_DEFAULT)
+          for (const item of removed) item.onClose?.()
+          itemsRef.current = kept
+          setItems([...kept])
+          // 该条自动关闭的定时器随入队启动（duration=0 表示不自动关闭）
+          if (act.record.duration > 0) {
+            timersRef.current.set(
+              act.record.id,
+              setTimeout(() => removeItem(act.record.id), act.record.duration),
+            )
+          }
         } else if (act.type === 'close') {
           removeItem(act.id)
         } else if (act.type === 'clear') {
-          setItems((prev) => {
-            for (const item of prev) item.onClose?.()
-            return []
-          })
+          for (const timer of timersRef.current.values()) clearTimeout(timer)
+          timersRef.current.clear()
+          for (const item of itemsRef.current) item.onClose?.()
+          itemsRef.current = []
+          setItems([])
         }
       }),
     [removeItem],
   )
 
-  // 自动关闭定时器（duration=0 表示不自动关闭）
-  useEffect(() => {
-    const timers: ReturnType<typeof setTimeout>[] = []
-    for (const item of items) {
-      if (item.duration > 0) {
-        timers.push(setTimeout(() => removeItem(item.id), item.duration))
-      }
-    }
-    return () => {
-      for (const timer of timers) clearTimeout(timer)
-    }
-  }, [items, removeItem])
+  // 卸载时清理全部定时器（容器销毁 / 组件卸载兜底）
+  useEffect(
+    () => () => {
+      for (const timer of timersRef.current.values()) clearTimeout(timer)
+      timersRef.current.clear()
+    },
+    [],
+  )
 
   if (items.length === 0) return null
 

@@ -95,7 +95,14 @@ export function useLhFormItem(props: LhFormItemProps) {
   }, [form.resetVersion])
 
   const labelStyle = useMemo(() => {
-    if (!form.labelWidth || form.labelPosition === 'top') return undefined
+    // 上下布局的 label 占整行，定宽无意义；仅行内位置（left/right）生效
+    if (
+      !form.labelWidth ||
+      form.labelPosition === 'top' ||
+      form.labelPosition === 'bottom'
+    ) {
+      return undefined
+    }
     const width =
       typeof form.labelWidth === 'number' ? `${form.labelWidth}px` : form.labelWidth
     return { width }
@@ -112,7 +119,7 @@ export function useLhFormItem(props: LhFormItemProps) {
     labelStyle,
     errorMessage,
     errorId,
-    isTop: form.labelPosition === 'top',
+    formLabelPosition: form.labelPosition,
     itemContextValue,
     validate,
     validateChange,

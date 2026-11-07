@@ -32,6 +32,26 @@ export { LhIcon, useLhIcon, type LhIconProps, type LhIconSize } from './componen
 
 export { LhTag, useLhTag, type LhTagProps, type LhTagSize } from './components/tag'
 
+export { LhLink, useLhLink, type LhLinkProps } from './components/link'
+
+export { LhText, useLhText, type LhTextProps } from './components/text'
+
+export {
+  LhAutoComplete,
+  useLhAutoComplete,
+  type LhAutoCompleteProps,
+  type LhAutoCompleteInstance,
+  type LhAutocompleteOption,
+} from './components/autocomplete'
+
+export {
+  LhMentions,
+  useLhMentions,
+  type LhMentionsProps,
+  type LhMentionsInstance,
+  type LhMentionOption,
+} from './components/mentions'
+
 export {
   LhCheckbox,
   LhCheckboxGroup,
@@ -58,6 +78,15 @@ export {
 
 export { LhSwitch, useLhSwitch, type LhSwitchProps, type LhSwitchSize } from './components/switch'
 
+export { LhRate, useLhRate, type LhRateProps } from './components/rate'
+
+export {
+  LhSlider,
+  useLhSlider,
+  type LhSliderProps,
+  type LhSliderValue,
+} from './components/slider'
+
 export {
   LhInput,
   useLhInput,
@@ -66,6 +95,13 @@ export {
   type LhInputSize,
   type LhInputType,
 } from './components/input'
+
+export {
+  LhInputNumber,
+  useLhInputNumber,
+  type LhInputNumberProps,
+  type LhInputNumberSize,
+} from './components/input-number'
 
 export {
   LhForm,
@@ -94,6 +130,29 @@ export {
   type LhSelectInstance,
   type LhSelectOption,
 } from './components/select'
+
+export {
+  LhCascader,
+  useLhCascader,
+  type LhCascaderProps,
+  type LhCascaderSize,
+  type LhCascaderInstance,
+  type LhCascaderNode,
+  type LhCascaderItemConfig,
+} from './components/cascader'
+
+export {
+  LhDatePicker,
+  useLhDatePicker,
+  type LhDatePickerProps,
+} from './components/date-picker'
+
+export {
+  LhTimePicker,
+  useLhTimePicker,
+  type LhTimePickerProps,
+  type LhTimeColumnType,
+} from './components/time-picker'
 
 export {
   LhDialog,
@@ -134,6 +193,21 @@ export {
 } from './components/space'
 
 export {
+  LhRow,
+  LhCol,
+  useLhRow,
+  useLhCol,
+  type LhRowProps,
+  type LhColProps,
+  type LhRowJustify,
+  type LhRowAlign,
+  type LhBreakpointSizes,
+  type LhColSize,
+  type LhGridBreakpoint,
+  type LhGridSpan,
+} from './components/grid'
+
+export {
   LhCard,
   useLhCard,
   type LhCardProps,
@@ -143,6 +217,29 @@ export {
 export { LhEmpty, useLhEmpty, type LhEmptyProps } from './components/empty'
 
 export { LhBadge, useLhBadge, type LhBadgeProps, type LhBadgeType } from './components/badge'
+
+export {
+  LhProgress,
+  useLhProgress,
+  type LhProgressProps,
+  type LhProgressType,
+  type LhProgressStatus,
+} from './components/progress'
+
+export {
+  LhAvatar,
+  useLhAvatar,
+  type LhAvatarProps,
+  type LhAvatarSize,
+  type LhAvatarShape,
+  type LhAvatarFit,
+} from './components/avatar'
+
+export {
+  LhStatistic,
+  useLhStatistic,
+  type LhStatisticProps,
+} from './components/statistic'
 
 export {
   LhSkeleton,
@@ -155,6 +252,46 @@ export {
 } from './components/skeleton'
 
 export { LhAlert, useLhAlert, type LhAlertProps, type LhAlertType } from './components/alert'
+
+export { LhSpinner, useLhSpinner, type LhSpinnerProps, type LhSpinnerSize } from './components/spinner'
+
+export {
+  LhSegmented,
+  useLhSegmented,
+  type LhSegmentedProps,
+  type LhSegmentedInput,
+  type LhSegmentedOption,
+  type LhSegmentedValue,
+} from './components/segmented'
+
+export {
+  LhImage,
+  LhImageViewer,
+  useLhImage,
+  type LhImageProps,
+  type LhImageViewerProps,
+  type LhImageFit,
+} from './components/image'
+
+export {
+  LhDescriptions,
+  LhDescriptionsItem,
+  useLhDescriptions,
+  type LhDescriptionsProps,
+  type LhDescriptionsItemProps,
+} from './components/descriptions'
+
+// ── Table 表格 ─────────────────────────────────────────────────────────
+export {
+  LhTable,
+  useLhTable,
+  type LhTableProps,
+  type LhTableColumn,
+  type LhTableRow,
+  type LhTableSortOrder,
+  type LhTableAlign,
+  type LhTableFilterOption,
+} from './components/table'
 
 // ── Wave B：导航组件 ────────────────────────────────────────────────────
 export {
@@ -199,6 +336,43 @@ export {
   type LhStepStatus,
 } from './components/steps'
 
+// ── Timeline 时间线 ─────────────────────────────────────────────────────
+export {
+  LhTimeline,
+  LhTimelineItem,
+  useLhTimeline,
+  type LhTimelineProps,
+  type LhTimelineItemProps,
+  type LhTimelineMode,
+  type LhTimelineType,
+} from './components/timeline'
+
+// ── Anchor 锚点 ─────────────────────────────────────────────────────────
+export {
+  LhAnchor,
+  useLhAnchor,
+  type LhAnchorProps,
+  type LhAnchorItem,
+  type LhFlatAnchorItem,
+} from './components/anchor'
+
+// ── Menu 导航菜单 ───────────────────────────────────────────────────────
+export {
+  LhMenu,
+  LhMenuItem,
+  LhSubMenu,
+  LhMenuItemGroup,
+  useLhMenu,
+  LhMenuContext,
+  SUBMENU_TRANSITION_DURATION,
+  type LhMenuProps,
+  type LhMenuItemProps,
+  type LhSubMenuProps,
+  type LhMenuItemGroupProps,
+  type LhMenuContextValue,
+  type LhMenuMode,
+} from './components/menu'
+
 // ── Wave C：浮层与反馈组件 ──────────────────────────────────────────────
 export {
   LhPopover,
@@ -239,6 +413,97 @@ export {
   type LhDropdownPlacement,
   type LhDropdownTrigger,
 } from './components/dropdown'
+
+export { LhAffix, useLhAffix, type LhAffixProps } from './components/affix'
+
+export { LhBacktop, useLhBacktop, type LhBacktopProps } from './components/backtop'
+
+export {
+  LhCollapse,
+  LhCollapseItem,
+  useLhCollapse,
+  useLhCollapseItem,
+  LhCollapseContext,
+  type LhCollapseProps,
+  type LhCollapseItemProps,
+  type LhCollapseContextValue,
+  type LhCollapseKey,
+} from './components/collapse'
+
+// ── Tree 树形控件 ───────────────────────────────────────────────────────
+export {
+  LhTree,
+  useLhTree,
+  type LhTreeProps,
+  type LhTreeFlatItem,
+  type LhTreeNode,
+  type LhTreeCheckState,
+  type LhFlatTreeNode,
+} from './components/tree'
+
+// ── TreeSelect 树形选择器 ───────────────────────────────────────────────
+// LhTreeNode 类型已随上方 Tree 块导出（同一 share 声明），此处不再重复导出
+export {
+  LhTreeSelect,
+  useLhTreeSelect,
+  type LhTreeSelectProps,
+  type LhTreeSelectInstance,
+} from './components/tree-select'
+
+// ── Transfer 穿梭框 ─────────────────────────────────────────────────────
+export {
+  LhTransfer,
+  useLhTransfer,
+  type LhTransferProps,
+  type LhTransferDirection,
+  type LhTransferItem,
+  type LhTransferSide,
+} from './components/transfer'
+
+// ── Layout 布局组件族 ───────────────────────────────────────────────────
+export {
+  LhLayout,
+  LhLayoutHeader,
+  LhLayoutAside,
+  LhLayoutMain,
+  LhLayoutFooter,
+  useLhLayout,
+  useLhLayoutSection,
+  LhLayoutContext,
+  type LhLayoutProps,
+  type LhLayoutSectionProps,
+  type LhLayoutAsideProps,
+  type LhLayoutContextValue,
+} from './components/layout'
+
+// ── Calendar 日历面板 ───────────────────────────────────────────────────
+export {
+  LhCalendar,
+  useLhCalendar,
+  type LhCalendarProps,
+  type LhCalendarValue,
+  type LhCalendarMode,
+  type LhCalendarRange,
+  type LhCalendarSelection,
+} from './components/calendar'
+
+// ── Upload 上传 ─────────────────────────────────────────────────────────
+export {
+  LhUpload,
+  useLhUpload,
+  LH_UPLOAD_MAX_SIZE,
+  type LhUploadProps,
+  type LhUploadFile,
+  type LhUploadFileStatus,
+  type LhUploadRequest,
+} from './components/upload'
+
+// ── VirtualList 虚拟列表 ────────────────────────────────────────────────
+export {
+  LhVirtualList,
+  useLhVirtualList,
+  type LhVirtualListProps,
+} from './components/virtual-list'
 
 // ── Hooks ───────────────────────────────────────────────────────────────
 export {

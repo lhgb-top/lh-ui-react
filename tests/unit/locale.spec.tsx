@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
+import { existsSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { createRequire } from 'node:module'
 import { useLhLocale, lhlocale, zhCN, enUS } from '../../src/locale'
 
 describe('useLhLocale', () => {
@@ -46,4 +50,38 @@ describe('useLhLocale', () => {
     expect(zhCN).toBeTruthy()
     expect(enUS).toBeTruthy()
   })
+})
+
+/**
+ * locale 使用键门禁：本仓源码里 t()/tm() 字面量键 ⊆ share zh-CN 叶子键。
+ * S-23 类漏键的根本防线（漏键会让非中文语言回显中文 fallback）。
+ * 兄弟仓脚本经 createRequire 加载——绕开 vite 模块图（仓外绝对路径会被
+ * 改写成 `/id/D:\...` 外部 id，fs.allow 也救不回）；家族布局下存在、
+ * CI 单仓 clone 时不存在则跳过（与 local-share-alias 存在性守卫同口径）。
+ */
+const SHARE_SCRIPT = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '../../../lh-ui-share/scripts/collect-used-locale-keys.mjs',
+)
+
+if (!existsSync(SHARE_SCRIPT)) {
+  console.warn(
+    '[locale.spec] 键门禁将被跳过：未找到 lh-ui-share 兄弟仓脚本（单仓 clone 场景），' +
+      'S-23 类漏键防线只在家族布局下生效，请关注此缺口。',
+  )
+}
+
+describe('locale 使用键门禁', () => {
+  it.skipIf(!existsSync(SHARE_SCRIPT))(
+    '本仓 t()/tm() 字面量键都在 share zh-CN 语言包内（防漏键回退中文）',
+    () => {
+      const req = createRequire(import.meta.url)
+      const { collectUsedLocaleKeys, collectLocaleLeafKeys, findMissingKeys } = req(SHARE_SCRIPT)
+      const used = collectUsedLocaleKeys({
+        sourceDir: join(dirname(fileURLToPath(import.meta.url)), '../../src'),
+      })
+      const leaves = collectLocaleLeafKeys(zhCN)
+      expect(findMissingKeys(used, leaves)).toEqual([])
+    },
+  )
 })

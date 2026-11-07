@@ -14,7 +14,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { MouseEvent as ReactMouseEvent } from 'react'
 import { canClose, getDialogStyle } from '@lh-ui/share/core/dialog'
-import { isEscapeKey, sxToStyle } from '@lh-ui/share/core/shared'
+import { isEscapeKey, sxToStyle, lockScrollTarget, unlockScrollTarget } from '@lh-ui/share/core/shared'
 import {
   useLhComponentTheme,
   useLhFocusTrap,
@@ -72,8 +72,6 @@ export function useLhDialog(props: LhDialogProps) {
   })
   const dragOffsetRef = useRef({ x: 0, y: 0 })
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 })
-  const bodyOverflowRef = useRef('')
-  const scrollLockedRef = useRef(false)
 
   const zIndex = zIndexProp ?? autoZIndex
 
@@ -114,44 +112,10 @@ export function useLhDialog(props: LhDialogProps) {
     if (canClose({ closeOnClickModal }, 'modalClick')) requestClose()
   }, [closeOnClickModal, requestClose])
 
-  // ── 拖拽：手柄在头部，拖拽中监听挂在 document 上，成对清理 ──────────
-  // 函数声明提升：detachDragListeners 引用 handleDragEnd、handleDragEnd 又引用
-  // detachDragListeners，用 function 声明避免 const 的 TDZ 与 exhaustive-deps 死结
-  function detachDragListeners() {
-    document.removeEventListener('mousemove', handleDragMove)
-    document.removeEventListener('mouseup', handleDragEnd)
-  }
-
-  function handleDragEnd() {
-    dragStateRef.current.isDragging = false
-    detachDragListeners()
-  }
-
-  function handleDragMove(e: MouseEvent) {
-    const state = dragStateRef.current
-    if (!state.isDragging) return
-    const dx = e.clientX - state.startX
-    const dy = e.clientY - state.startY
-    let newX = state.initialX + dx
-    let newY = state.initialY + dy
-
-    // 边界约束：阻止 dialog 完全拖出视口
-    const dialog = headerRef.current?.closest('.lh-dialog') as HTMLElement | null
-    if (dialog) {
-      const rect = dialog.getBoundingClientRect()
-      newX = Math.max(
-        -rect.left + dragOffsetRef.current.x,
-        Math.min(window.innerWidth - rect.left - rect.width + dragOffsetRef.current.x, newX),
-      )
-      newY = Math.max(
-        -rect.top + dragOffsetRef.current.y,
-        Math.min(window.innerHeight - rect.top - rect.height + dragOffsetRef.current.y, newY),
-      )
-    }
-
-    dragOffsetRef.current = { x: newX, y: newY }
-    setDragOffset({ x: newX, y: newY })
-  }
+  // ── 拖拽：手柄在头部，拖拽中监听挂在 document 上 ──────────────────
+  // 监听随 isDragging 挂摘（effect 成对清理）：即使组件在拖拽中卸载、或
+  // draggable 中途变化，也不会漏摘 document 上的旧监听器
+  const [isDragging, setIsDragging] = useState(false)
 
   const handleHeaderMousedown = useCallback(
     (e: ReactMouseEvent) => {
@@ -163,28 +127,60 @@ export function useLhDialog(props: LhDialogProps) {
       state.startY = e.clientY
       state.initialX = dragOffsetRef.current.x
       state.initialY = dragOffsetRef.current.y
-      document.addEventListener('mousemove', handleDragMove)
-      document.addEventListener('mouseup', handleDragEnd)
+      setIsDragging(true)
     },
     [draggable],
   )
 
-  // 组件在拖拽中被卸载时的兜底清理
-  useEffect(() => detachDragListeners, [])
+  useEffect(() => {
+    if (!isDragging) return
+    const handleDragMove = (e: MouseEvent) => {
+      const state = dragStateRef.current
+      if (!state.isDragging) return
+      const dx = e.clientX - state.startX
+      const dy = e.clientY - state.startY
+      let newX = state.initialX + dx
+      let newY = state.initialY + dy
 
-  // ── 滚动锁：未锁过不得解锁，否则会解掉其他弹层的滚动锁 ──────────────
+      // 边界约束：阻止 dialog 完全拖出视口
+      const dialog = headerRef.current?.closest('.lh-dialog') as HTMLElement | null
+      if (dialog) {
+        const rect = dialog.getBoundingClientRect()
+        newX = Math.max(
+          -rect.left + dragOffsetRef.current.x,
+          Math.min(window.innerWidth - rect.left - rect.width + dragOffsetRef.current.x, newX),
+        )
+        newY = Math.max(
+          -rect.top + dragOffsetRef.current.y,
+          Math.min(window.innerHeight - rect.top - rect.height + dragOffsetRef.current.y, newY),
+        )
+      }
+
+      dragOffsetRef.current = { x: newX, y: newY }
+      setDragOffset({ x: newX, y: newY })
+    }
+    const handleDragEnd = () => {
+      dragStateRef.current.isDragging = false
+      setIsDragging(false)
+    }
+    document.addEventListener('mousemove', handleDragMove)
+    document.addEventListener('mouseup', handleDragEnd)
+    return () => {
+      document.removeEventListener('mousemove', handleDragMove)
+      document.removeEventListener('mouseup', handleDragEnd)
+    }
+  }, [isDragging])
+
+  // ── 滚动锁：share 引用计数（与 Drawer / loading 等共享同一 body 锁，
+  // 多弹层叠加时先关者不提前解锁、后关者不按过期快照锁死） ──────────────
   const lockBodyScroll = useCallback(() => {
     if (lockScroll === false || typeof document === 'undefined') return
-    bodyOverflowRef.current = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    scrollLockedRef.current = true
+    lockScrollTarget(document.body)
   }, [lockScroll])
 
   const unlockBodyScroll = useCallback(() => {
-    if (lockScroll === false || !scrollLockedRef.current) return
-    scrollLockedRef.current = false
-    if (typeof document === 'undefined') return
-    document.body.style.overflow = bodyOverflowRef.current || ''
+    if (lockScroll === false || typeof document === 'undefined') return
+    unlockScrollTarget(document.body)
   }, [lockScroll])
 
   // ── 打开：注册弹层栈 + 锁滚动 + onOpen；关闭或卸载时清理 ─────────────

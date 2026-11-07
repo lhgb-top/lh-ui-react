@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { LhInput } from '../../src/components/input'
+import { LhForm, LhFormItem } from '../../src/components/form'
 
 describe('LhInput', () => {
   it('渲染 input 与包裹结构', () => {
@@ -145,5 +146,52 @@ describe('LhInput', () => {
   it('size 变体类名', () => {
     render(<LhInput size="large" />)
     expect(screen.getByDisplayValue('').closest('.lh-input')).toHaveClass('lh-input--large')
+  })
+
+  it('labelPosition=float：wrapper 修饰类与浮起判定（core 纯函数产出）', () => {
+    const { container } = render(<LhInput label="用户名" />)
+    const wrapper = container.querySelector('.lh-input__wrapper') as HTMLElement
+    const label = container.querySelector('.lh-input__label') as HTMLElement
+    expect(wrapper.className).toContain('lh-input__wrapper--has-label')
+    expect(wrapper.className).toContain('lh-input__wrapper--label-float')
+    // 空值未聚焦：不浮起
+    expect(label.className).not.toContain('lh-input__label--float')
+  })
+
+  it('labelPosition 静态位置：发对应 wrapper 类且永不浮起', () => {
+    for (const position of ['top', 'left', 'right', 'bottom'] as const) {
+      const { container, unmount } = render(
+        <LhInput label="用户名" labelPosition={position} defaultValue="有值" />,
+      )
+      const wrapper = container.querySelector('.lh-input__wrapper') as HTMLElement
+      const label = container.querySelector('.lh-input__label') as HTMLElement
+      expect(wrapper.className).toContain(`lh-input__wrapper--label-${position}`)
+      expect(label.className).not.toContain('lh-input__label--float')
+      unmount()
+    }
+  })
+
+  it('labelWidth 仅 left/right 位置生效并解除 max-width 约束', () => {
+    const { container, rerender } = render(
+      <LhInput label="用户名" labelPosition="left" labelWidth={80} />,
+    )
+    let label = container.querySelector('.lh-input__label') as HTMLElement
+    expect(label.style.width).toBe('80px')
+    expect(label.style.maxWidth).toBe('none')
+    // top 位置忽略 labelWidth
+    rerender(<LhInput label="用户名" labelPosition="top" labelWidth={80} />)
+    label = container.querySelector('.lh-input__label') as HTMLElement
+    expect(label.style.width).toBe('')
+  })
+
+  it('form-item 四档 labelPosition 修饰类', () => {
+    const { container } = render(
+      <LhForm model={{}} labelPosition="bottom">
+        <LhFormItem label="姓名">
+          <input />
+        </LhFormItem>
+      </LhForm>,
+    )
+    expect(container.querySelector('.lh-form-item--bottom')).not.toBeNull()
   })
 })
