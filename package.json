@@ -1,7 +1,7 @@
 {
   "name": "@lh-ui/react",
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "lh-ui React 18/19 UI 组件库（企业级国风水墨设计），基于 @lh-ui/share 框架无关共享层",
   "license": "Apache-2.0",
   "author": "lhgb <i@lhgb.top>",
