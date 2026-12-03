@@ -4,16 +4,13 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-overrides:
-  '@lh-ui/share': link:../lh-ui-share
-
 importers:
 
   .:
     dependencies:
       '@lh-ui/share':
-        specifier: ^0.5.0
-        version: 0.5.0
+        specifier: ^0.6.0
+        version: 0.6.0
     devDependencies:
       '@changesets/cli':
         specifier: ^3.0.3
@@ -1806,8 +1803,8 @@ packages:
   '@leichtgewicht/ip-codec@2.0.5':
     resolution: {integrity: sha512-Vo+PSpZG2/fmgmiNzYK9qWRh8h/CHrwD0mo1h1DzL4yzHNSfWYujGTYsWGreD000gcgmZ7K4Ys6Tx9TxtsKdDw==}
 
-  '@lh-ui/share@0.5.0':
-    resolution: {integrity: sha512-wwH0dVykhhk/+XapBSmFG0EieIas4Ytdx9MZwD23nhsoPZeDLqRyce18oaWc4I8gWZLROOhJ8CFeQTBeBEHaUA==}
+  '@lh-ui/share@0.6.0':
+    resolution: {integrity: sha512-838HR5cM2fUh1zJTXIbeotvpfCxTXRygm8Gpf1wkXQyDyDlnQA4W8WDc/zA+BzyYkNY9c4AXCMvsBeBvZEG0ng==}
     engines: {node: '>=20'}
 
   '@manypkg/find-root@3.1.0':
@@ -9301,7 +9298,7 @@ snapshots:
 
   '@leichtgewicht/ip-codec@2.0.5': {}
 
-  '@lh-ui/share@0.5.0': {}
+  '@lh-ui/share@0.6.0': {}
 
   '@manypkg/find-root@3.1.0':
     dependencies:
