@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import InputNumberBasic from '@site/demos/input-number/basic'
+
+# InputNumber
+
+Entrada exclusivamente numérica: con límites de rango, control de paso y precisión, e incremento mediante botones o teclas de dirección.
+
+## Uso básico
+
+<DemoBlock title="Rango / precisión / paso / tamaños">
+  <InputNumberBasic />
+</DemoBlock>
+
+La primera fila muestra el uso controlado (paso mediante botones o teclas de flecha; la entrada manual se confirma al perder el foco o con Enter); la segunda fila limita el valor al rango `min` / `max` y ajusta automáticamente las entradas fuera de rango; la tercera fila fija los decimales con `precision`, ajusta la entrada a la retícula del paso con `stepStrictly` (múltiplos del paso) y deshabilita con `disabled`; la cuarta fila muestra los tres tamaños y `controls={false}` para ocultar los botones de control.
+
+```tsx
+import { useState } from 'react'
+import { LhInputNumber } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState<number | null>(1)
+
+  return <LhInputNumber value={value} onChange={setValue} min={1} max={10} />
+}
+```
+
+## InputNumber Props
+
+| Propiedad | Descripción | Tipo | Opciones | Por defecto |
+| --- | --- | --- | --- | --- |
+| value | Valor controlado (null significa vacío) | `number \| null` | — | — |
+| defaultValue | Valor inicial no controlado | `number \| null` | — | `null` |
+| min | Valor mínimo | `number` | — | `-Infinity` |
+| max | Valor máximo | `number` | — | `Infinity` |
+| step | Paso (se usa su valor absoluto) | `number` | — | `1` |
+| stepStrictly | Ajusta la entrada a la retícula del paso basada en min | `boolean` | — | `false` |
+| precision | Precisión numérica (decimales) | `number` | — | — |
+| disabled | Deshabilitado | `boolean` | — | `false` |
+| size | Tamaño | `'large' \| 'medium' \| 'small'` | — | `'medium'` |
+| controls | Mostrar los botones de incremento / decremento | `boolean` | — | `true` |
+| placeholder | Texto provisional | `string` | — | `''` |
+| name | Atributo name nativo | `string` | — | — |
+| sx | Propiedades de diseño rápido | `SxProps` | — | — |
+
+## Eventos de InputNumber
+
+| Evento | Descripción | Firma del callback | Equivalente en Vue |
+| --- | --- | --- | --- |
+| onChange | Cambio de valor (se emite tanto al pasar como al confirmar; null al confirmar vacío) | `(value: number \| null) => void` | `@update:modelValue` / `@change` |
+
+:::tip[Teclado y accesibilidad]
+La entrada lleva `role="spinbutton"` con la semántica de rango aria-valuemin / aria-valuemax / aria-valuenow. Con el foco, pulse ↑ / ↓ para avanzar según `step`; la entrada manual se confirma al perder el foco o con Enter — una cadena vacía limpia a null, los números inválidos vuelven al valor anterior, y los valores válidos pasan por el redondeo de `precision` y el ajuste a min / max, para luego ajustarse a la retícula del paso (redondeo) cuando `stepStrictly` está activo.
+:::
+
+## ref
+
+`forwardRef<HTMLInputElement>` — el elemento de entrada nativo enfocable.
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/input-number'
+```

@@ -1,0 +1,57 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SliderBasic from '@site/demos/slider/basic'
+
+# Slider スライダー
+
+数値区間内でスライダーのドラッグまたはキーボード操作によって値を選択します：単一スライダー / 両端スライダー区間 / 目盛りマーク / 値表示。
+
+## 基本的な使い方
+
+<DemoBlock title="基本的な使い方">
+  <SliderBasic />
+</DemoBlock>
+
+1 行目は単一スライダーの制御された使い方です。2 行目は `range` で両端スライダー区間モードを有効にします。3 行目は `step` で刻み幅を制限し `showInput` で現在値を表示、`disabled` で無効化します。4 行目は `size` でサイズを切り替えます。5 行目は `marks` で目盛りマークを表示します。
+
+```tsx
+import { useState } from 'react'
+import { LhSlider } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState(30)
+
+  return <LhSlider value={value} onChange={setValue} />
+}
+```
+
+## LhSlider Props
+
+| プロパティ | 説明 | 型 | 選択肢 | デフォルト |
+| --- | --- | --- | --- | --- |
+| value | 制御された値（range はタプル） | `number \| [number, number]` | — | — |
+| defaultValue | 非制御のデフォルト値 | `number \| [number, number]` | — | `min`（range は `[min, (min + max) / 2]`） |
+| min | 最小値 | `number` | — | `0` |
+| max | 最大値 | `number` | — | `100` |
+| step | 刻み幅 | `number` | — | `1` |
+| disabled | 無効化 | `boolean` | — | `false` |
+| range | 両端スライダー区間モード | `boolean` | — | `false` |
+| showInput | 現在値テキストを表示 | `boolean` | — | `false` |
+| size | サイズ | `string` | small / medium / large | `medium` |
+| marks | 目盛りマーク（キー：数値、値：ラベル） | `Record<number, string>` | — | — |
+| sx | 簡易レイアウトプロパティ | `SxProps` | — | — |
+
+## LhSlider イベント
+
+| イベント | 説明 | コールバック署名 | Vue 対応 |
+| --- | --- | --- | --- |
+| onChange | 値の変化（キーボードは各キー入力で発火。ドラッグはポインターを離したときに確定） | `(value: number \| [number, number]) => void` | `@update:modelValue` / `@change` |
+
+:::tip[アクセシビリティ]
+各スライダーは `role="slider"` で、`aria-valuemin/max/now` と値テキストを出力します（range モードでは両端に「始点スライダー / 終点スライダー」のラベルを付けます）。キーボード：方向キーで step 刻み、PageUp/PageDown で大きく移動、Home/End で両端へ移動。range モードではキーボード操作がもう一方の端を越えず、フォーカスのあるスライダーと変更される値が常に一致します。
+:::
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/slider'
+```

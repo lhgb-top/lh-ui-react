@@ -1,0 +1,65 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ColorPickerBasic from '@site/demos/color-picker/basic'
+
+# ColorPicker Selector de color
+
+Selector de color con panel HSV: tablero de saturación / brillo + deslizadores de tono / alfa + entrada hex / rgb + paleta predefinida.
+
+## Uso básico
+
+<DemoBlock title="Uso básico">
+  <ColorPickerBasic />
+</DemoBlock>
+
+```tsx
+import { LhColorPicker } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhColorPicker
+      defaultValue="#2B4C7C"
+      predefine={['#2B4C7C', '#8C2F3B', '#3B6E4F']}
+      showAlpha
+      clearable
+    />
+  )
+}
+```
+
+## ColorPicker Props
+
+| Propiedad | Descripción | Tipo | Opciones | Predeterminado |
+| --- | --- | --- | --- | --- |
+| value / defaultValue | Valor de color (controlado / no controlado, cadena hex o rgb()) | `string` | — | — |
+| onChange | Cambio del color (la salida sigue `format`) | `(value: string) => void` | — | — |
+| onClear | Botón de limpieza pulsado (se dispara al vaciar) | `() => void` | — | — |
+| format | Formato de salida | `LhColorFormat` | `'hex' \| 'rgb'` | `'hex'` |
+| showAlpha | Canal alfa (salida hex de 8 dígitos / rgba()) | `boolean` | — | `false` |
+| predefine | Paleta predefinida | `string[]` | — | — |
+| size | Tamaño | `LhComponentSize` | `'small' \| 'medium' \| 'large'` | `'medium'` |
+| disabled | Deshabilitado | `boolean` | — | `false` |
+| clearable | Botón de limpieza (vaciar) | `boolean` | — | `false` |
+| placeholder | Marcador de posición (cuando está vacío) | `string` | — | `''` |
+| ariaLabel | Nombre accesible (usa el paquete de idioma `colorPicker.label` si se omite) | `string` | — | — |
+| sx | Propiedades de diseño rápido | `SxProps` | — | — |
+
+## Ref (LhColorPickerInstance)
+
+| Método | Descripción |
+| --- | --- |
+| open() | Abre el panel |
+| close() | Cierra el panel |
+
+:::tip[Detalles de interacción]
+El disparador alterna con Enter / Space y cierra con Esc; los deslizadores siguen la semántica APG slider (flechas para pasos, Shift para pasos mayores); el panel se monta en body vía Portal y se posiciona con useLhPopper (giro / ajuste), y los eventos de teclado dentro del panel no burbujean al disparador.
+:::
+
+:::tip[Normalización de formato]
+Los valores de salida se normalizan a hex / rgba() en minúsculas; si el análisis falla, la entrada vuelve al valor mostrado actual y nunca se emite un valor inválido.
+:::
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/color-picker'
+```

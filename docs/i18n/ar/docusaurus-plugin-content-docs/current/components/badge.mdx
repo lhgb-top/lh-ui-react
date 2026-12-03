@@ -1,0 +1,64 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import BadgeBasic from '@site/demos/badge/basic'
+
+# Badge شارة
+
+شارة عدّ أو حالة تطفو في الزاوية العلوية اليمنى للعنصر الابن.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي">
+  <BadgeBasic />
+</DemoBlock>
+
+```tsx
+import { LhBadge, LhButton } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhBadge value={5}>
+        <LhButton>رسائل</LhButton>
+      </LhBadge>
+      <LhBadge value={120} max={99}>
+        <LhButton>ردود</LhButton>
+      </LhBadge>
+      <LhBadge isDot>
+        <LhButton>إشعارات</LhButton>
+      </LhBadge>
+    </>
+  )
+}
+```
+
+## Badge Props
+
+| الخاصية | الوصف | النوع | القيم | الافتراضي |
+| --- | --- | --- | --- | --- |
+| type | نوع الشارة (اللون) | `'primary' \| 'success' \| 'warning' \| 'danger' \| 'info' \| 'default'` | — | `'danger'` |
+| value | القيمة المعروضة؛ الأرقام فوق `max` تُعرض `max+`، والسلاسل غير الرقمية تُعرض كما هي | `string \| number` | — | — |
+| size | الحجم | `'mini' \| 'small' \| 'medium' \| 'large' \| 'x-large'` | — | `'medium'` |
+| max | الحد الأقصى لقيمة `value` الرقمية | `number` | — | `99` |
+| isDot | عرض نقطة فقط (بدون محتوى، وتُخفى النقطة عن قارئات الشاشة) | `boolean` | — | `false` |
+| hidden | إخفاء الشارة | `boolean` | — | `false` |
+| offset | إزاحة الشارة `[x, y]` (بكسل بالنسبة للموضع الافتراضي) | `[number, number]` | — | — |
+| showZero | عرض `value` بقيمة 0 | `boolean` | — | `false` |
+| content | محتوى مخصص للشارة (أولوية أعلى من `value`) | `string` | — | — |
+| sx | خصائص التخطيط السريعة | `SxProps` | — | — |
+
+:::tip[المقابل في Vue]
+`value` / `max` / `isDot` / `hidden` / `showZero` / `content` / `offset` تحمل نفس الأسماء
+والمعاني في `LhBadge` من lh-ui-plus؛ React لا يدعم الفتحات (slots)، لذا يُمرَّر العنصر
+الملفوف عبر `children`.
+:::
+
+:::tip[إمكانية الوصول]
+في وضع `isDot` تكون النقشة زخرفية بحتة وتُصدر `aria-hidden` فلا يقرؤها قارئ الشاشة؛
+أما الشارات النصية فيُقرأ محتواها، فاجعل `value` / `content` ذا معنى.
+:::
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/badge'
+```

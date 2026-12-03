@@ -1,6 +1,7 @@
 import DemoBlock from '@site/src/components/DemoBlock'
 import InputBasic from '@site/demos/input/basic'
 import InputFeatures from '@site/demos/input/features'
+import InputLabelPosition from '@site/demos/input/label-position'
 
 # حقل إدخال Input
 
@@ -48,6 +49,36 @@ export default function Demo() {
 }
 ```
 
+## موضع العلامة
+
+يوفر `labelPosition` خمسة مواضع: float / top / bottom / left / right. وضع float (الافتراضي) هو
+علامة عائمة ترتفع إلى الفجوة العلوية اليسرى عند التركيز أو عند وجود قيمة، ولا تعود ما دامت هناك
+قيمة؛ بينما يضعها top / bottom ثابتة أعلى / أسفل، ويُبقيها left / right مضمنة في نفس سطر عنصر
+التحكم مع إمكانية محاذاة العرض الثابت عبر `labelWidth`.
+
+<DemoBlock title="المواضع الخمسة للعلامة">
+  <InputLabelPosition />
+</DemoBlock>
+
+```tsx
+import { LhInput } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      {/* float (الافتراضي): علامة عائمة */}
+      <LhInput label="اسم المستخدم" />
+      {/* top / bottom: ثابتة أعلى / أسفل */}
+      <LhInput label="علامة في الأعلى" labelPosition="top" />
+      <LhInput label="علامة في الأسفل" labelPosition="bottom" />
+      {/* left / right: مضمنة في نفس سطر عنصر التحكم، مع محاذاة العرض عبر labelWidth */}
+      <LhInput label="علامة على اليسار" labelPosition="left" labelWidth={80} />
+      <LhInput label="علامة على اليمين" labelPosition="right" labelWidth={80} />
+    </>
+  )
+}
+```
+
 ## خصائص Input
 
 | خاصية | الوصف | النوع | القيم المتاحة | الافتراضي |
@@ -64,6 +95,8 @@ export default function Demo() {
 | showPassword | إظهار / إخفاء كلمة المرور (عندما يكون type هو `password` يُعرض زر عين في اللاحقة، وهو ابتكار في React) | `boolean` | — | `false` |
 | autosize | ارتفاع متكيّف متعدد الأسطر | `boolean \| { minRows?: number; maxRows?: number }` | — | `false` |
 | label | علامة عائمة | `string` | — | — |
+| labelPosition | موضع العلامة: float = علامة عائمة (ترتفع إلى الفجوة العلوية اليسرى عند التركيز / عند وجود قيمة، ولا تعود ما دامت هناك قيمة)؛ top / bottom = ثابتة أعلى / أسفل؛ left / right = مضمنة في نفس سطر عنصر التحكم | `'float' \| 'top' \| 'left' \| 'right' \| 'bottom'` | — | `'float'` |
+| labelWidth | عرض ثابت للعلامة (يعمل فقط مع left / right؛ الأرقام تُفسَّر بالبكسل والنصوص تُستخدم كما هي) | `string \| number` | — | — |
 | prefixIcon / suffixIcon | أيقونتان البادئة واللاحقة | `LhIconName` | — | — |
 | size | الحجم | `'large' \| 'middle' \| 'small'` | — | يتبع ConfigProvider |
 | name | خاصية name الأصلية | `string` | — | — |

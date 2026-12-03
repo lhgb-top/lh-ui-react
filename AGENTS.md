@@ -85,12 +85,12 @@ dev / test 通过**带存在性守卫的 vite alias** 直接解析到同级的 `
 2. 建 `src/components/<name>/` 四件套：`types.ts` → `use-<name>.ts`（胶水 hook）→ `<Name>.tsx` → `index.ts`。
 3. **同时**注册到 `src/index.ts`：`Lh<Name>` 组件 **和** `useLh<Name>` 胶水 hook（两者都必须，
    registry 测试按目录名反扫断言两者都在 barrel 内）；复合组件成对导出（如 `LhTabs` + `LhTabPane`）。
-4. 更新 `tests/unit/components-registry.spec.tsx` 的期望名单（26 组件目录清单 + 复合成对清单 + hooks 清单）。
+4. 更新 `tests/unit/components-registry.spec.tsx` 的期望名单（组件目录清单 + 复合成对清单 + hooks 清单）。
 5. 加 `tests/components/<name>.spec.tsx` + `docs/content/components/<name>.mdx` + `.changeset/*.md`；
    sidebar 只改 `docs/sidebars.ts` 一条；样式注入只在 `docs/src/css/custom.scss` 加一条
-   `@use`；i18n 镜像（en 骨架）在
-   `docs/i18n/en/docusaurus-plugin-content-docs/current/<dir>/<name>.mdx`（扩展名必须与源一致）。
-   注：`docs/content/components/` 目前 26 / 26，与组件数持平（message / notification / loading
+   `@use`；i18n 镜像（各语言全量翻译，结构参照既有组件页）在
+   `docs/i18n/<locale>/docusaurus-plugin-content-docs/current/<dir>/<name>.mdx`（扩展名必须与源一致）。
+   注：`docs/content/components/` 与 `src/components/` 数量持平（含 message / notification / loading
    三页为命令式服务，不在 `src/components` 目录内）。
 6. 交付命令清单给用户手动验证（Verification is manual）。
 
@@ -136,8 +136,15 @@ dev / test 通过**带存在性守卫的 vite alias** 直接解析到同级的 `
   `src/components/config-provider/`，覆盖率统计实际漏掉 config-provider，核对覆盖率时注意。
 - `env.d.ts` 里的 `declare module '@lh-ui/share/styles/*'` 是必需兜底：share 的
   `./styles/*` 子路径经 exports 映射到 `*/index.scss`，tsc 与编辑器都找不到类型。
-- 根目录 `回归测试报告.md` + `regression-report/screenshots/` 是人工浏览器回归留证
-  （2026-10-11，A 区 dev 沙箱 / B 区 docs 站，缺陷只记录不修复）；改动相关组件后可对照更新。
+- 根目录 `回归测试报告.md` + `regression-report/screenshots/` 是浏览器回归留证
+  （已迭代至第五轮，2026-11-05：A 区 dev 沙箱 5175 / B 区 docs 站 5179 / 命令链复核，
+  缺陷记录与修复闭环均在档）；改动相关组件后可对照更新。
+- **常驻服务用完即停**（AI 开发注意事项）：dev 沙箱（5175）/ docs 站（5179）/ 后台构建
+  这类常驻进程，验证完毕后必须立即杀掉——本机内存紧张（16GB 中 ZCode 自身占约 3.3GB），
+  残留 node 进程曾把可用内存压到 <1GB 并导致 share 仓 `pnpm test` Vitest OOM（报「no tests」，
+  极具误导性）。`netstat -ano | findstr "5175 5179"` 查端口，`taskkill //PID <pid> //F` 杀进程；
+  **TaskStop / Ctrl-C 只杀 bash 外壳，子 node 进程会存活**，必须按 PID 杀。低内存时 share
+  测试改用 `pnpm exec vitest run --maxWorkers=1 --no-file-parallelism`。
 
 ## Verification is manual（验证手动）
 

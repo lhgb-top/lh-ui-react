@@ -1,0 +1,68 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CircleProgressBasic from '@site/demos/circle-progress/basic'
+
+# CircleProgress
+
+Indicateur de progression circulaire : rend un SVG en ligne (`viewBox 0 0 size size`) composé d'un cercle de piste (`lh-circle-progress__track`) et d'un cercle d'arc (`lh-circle-progress__arc`) dont le `stroke-dasharray` pilote le ratio rempli. Toute la géométrie, le bornage, la normalisation des couleurs et le formatage du texte proviennent des fonctions pures de `@lh-ui/share/core/circle-progress`, donc la sémantique est identique sur toutes les plateformes.
+
+- `modelValue` est borné à `[0, 100]` (aucune erreur pour les valeurs hors plage).
+- `startAngle` suit la convention de l'horloge : `0` = 12 heures, le sens horaire est positif. Le point de départ par défaut du SVG (3 heures) est compensé par une transformation en ligne `rotate(startAngle - 90deg)` sur l'élément svg.
+- `clockwise` vaut `true` par défaut ; avec `false`, `scaleX(-1)` est ajouté à la même transformation en ligne afin que l'arc soit tracé en sens antihoraire depuis la même origine.
+- `color` accepte une couleur unique ou un tableau ; les tableaux de 2 entrées ou plus rendent un `defs > linearGradient` (id généré via `React.useId()`, unique par instance) et l'arc le référence via `stroke="url(#id)"`.
+
+## Utilisation de base
+
+<DemoBlock title="CircleProgress (par défaut / dégradé / antihoraire / angle de départ / format personnalisé / sans texte)">
+  <CircleProgressBasic />
+</DemoBlock>
+
+```tsx
+import { LhCircleProgress } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhCircleProgress modelValue={70} />
+      <LhCircleProgress modelValue={100} color="#E4007E" />
+      <LhCircleProgress modelValue={60} color={['#2B4C7C', '#E4007E']} size={80} />
+      <LhCircleProgress modelValue={50} clockwise={false} startAngle={90} />
+      <LhCircleProgress modelValue={88} format={(v) => `${v} 分`} />
+      <LhCircleProgress modelValue={40} showText={false} />
+    </>
+  )
+}
+```
+
+## Texte personnalisé
+
+Par défaut, le centre affiche le pourcentage arrondi (via `formatCircleText`). `format` remplace le contenu du texte, tandis que `children` remplace entièrement le texte par défaut (aligné avec la sémantique du slot par défaut des autres plateformes) :
+
+```tsx
+<LhCircleProgress modelValue={42} format={(v) => `${v} / 100 分`} />
+<LhCircleProgress modelValue={50}>
+  <em className="my-text">自定义</em>
+</LhCircleProgress>
+```
+
+## CircleProgress API
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| modelValue | Pourcentage de progression 0-100 (borné ; 0 par défaut) | `number` | `0` |
+| size | Diamètre de l'anneau en px | `number` | `120` |
+| strokeWidth | Largeur du trait en px | `number` | `6` |
+| color | Couleur de progression : couleur unique ou tableau (2+ entrées rendent un dégradé) | `string | string[]` | token du thème |
+| trackColor | Couleur de la piste (par défaut le token de piste) | `string` | token du thème |
+| clockwise | Sens horaire (false ajoute `scaleX(-1)` à la transformation du svg) | `boolean` | `true` |
+| startAngle | Angle de départ en degrés (0 = 12 heures, horaire positif) | `number` | `0` |
+| showText | Affiche le texte de pourcentage par défaut | `boolean` | `true` |
+| format | Formateur du texte (reçoit le pourcentage borné) | `(percentage: number) => string` | arrondi `%` |
+| linecap | Forme des extrémités du trait | `'butt' | 'round' | 'square'` | `'round'` |
+| label | Nom accessible (aria-label) | `string` | — |
+| children | Remplace le texte par défaut (sémantique du slot par défaut) | `ReactNode` | — |
+| sx | Props de mise en page rapides | `LhSxProps` | — |
+
+## Accessibilité
+
+- La racine porte `role="progressbar"` avec `aria-valuemin` / `aria-valuemax` / `aria-valuenow` (le pourcentage borné), ainsi que `aria-valuetext` (le texte rendu) afin que les lecteurs d'écran annoncent une valeur significative.
+- Fournissez `label` lorsque le contexte environnant ne décrit pas la tâche.

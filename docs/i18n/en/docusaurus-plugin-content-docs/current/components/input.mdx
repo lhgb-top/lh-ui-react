@@ -1,6 +1,7 @@
 import DemoBlock from '@site/src/components/DemoBlock'
 import InputBasic from '@site/demos/input/basic'
 import InputFeatures from '@site/demos/input/features'
+import InputLabelPosition from '@site/demos/input/label-position'
 
 # Input
 
@@ -48,6 +49,36 @@ export default function Demo() {
 }
 ```
 
+## Label position
+
+`labelPosition` offers five positions: float / top / bottom / left / right. float (the default) is a
+floating label that rises to the top-left notch on focus or once a value is entered, and does not
+fall back while a value remains; top / bottom place it statically above / below; left / right keep it
+inline on the same row as the control, with `labelWidth` for fixed-width alignment.
+
+<DemoBlock title="Five label positions">
+  <InputLabelPosition />
+</DemoBlock>
+
+```tsx
+import { LhInput } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      {/* float (default): floating label */}
+      <LhInput label="Username" />
+      {/* top / bottom: static above / below */}
+      <LhInput label="Top label" labelPosition="top" />
+      <LhInput label="Bottom label" labelPosition="bottom" />
+      {/* left / right: inline on the same row as the control, aligned via labelWidth */}
+      <LhInput label="Left label" labelPosition="left" labelWidth={80} />
+      <LhInput label="Right label" labelPosition="right" labelWidth={80} />
+    </>
+  )
+}
+```
+
 ## Input Props
 
 | Prop | Description | Type | Options | Default |
@@ -64,6 +95,8 @@ export default function Demo() {
 | showPassword | Password visibility toggle (renders an eye button in the suffix when type is `password`; a React-first feature) | `boolean` | — | `false` |
 | autosize | Auto-growing textarea height | `boolean \| { minRows?: number; maxRows?: number }` | — | `false` |
 | label | Floating label | `string` | — | — |
+| labelPosition | Label position: float = floating label (rises to the top-left notch on focus / once there is a value, and does not fall back while a value remains); top / bottom = static above / below; left / right = inline on the same row as the control | `'float' \| 'top' \| 'left' \| 'right' \| 'bottom'` | — | `'float'` |
+| labelWidth | Fixed label width (only effective for left / right; numbers are treated as px, strings are used as-is) | `string \| number` | — | — |
 | prefixIcon / suffixIcon | Prefix / suffix icons | `LhIconName` | — | — |
 | size | Size | `'large' \| 'middle' \| 'small'` | — | Follows ConfigProvider |
 | name | Native name attribute | `string` | — | — |

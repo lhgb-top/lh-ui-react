@@ -1,0 +1,72 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TimelineBasic from '@site/demos/timeline/basic'
+
+# Timeline タイムライン
+
+縦型のイベントフローです。セマンティックな `<ol>` リストで、時系列順がドキュメント順となります。
+
+## 基本的な使い方
+
+<DemoBlock title="基本的な使い方">
+  <TimelineBasic />
+</DemoBlock>
+
+```tsx
+import { LhTimeline, LhTimelineItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhTimeline>
+      <LhTimelineItem timestamp="2026-09-01">企画審査</LhTimelineItem>
+      <LhTimelineItem timestamp="2026-09-15" type="success">
+        一期目の納品
+      </LhTimelineItem>
+      <LhTimelineItem timestamp="2026-09-25" type="warning">
+        検収進行中
+      </LhTimelineItem>
+    </LhTimeline>
+  )
+}
+```
+
+`mode="alternate"` で左右交互レイアウトになります。`hollow` を指定するとノードが中抜きのドットで表示され、未完了の状態によく使われます。
+
+## Timeline Props
+
+| プロパティ | 説明 | 型 | デフォルト値 |
+| --- | --- | --- | --- |
+| mode | レイアウトモード（alternate は左右交互） | `'left' \| 'alternate'` | `'left'` |
+| sx | クイックレイアウトプロパティ | `SxProps` | — |
+
+### TimelineItem Props
+
+| プロパティ | 説明 | 型 | デフォルト値 |
+| --- | --- | --- | --- |
+| timestamp | タイムスタンプ | `ReactNode` | — |
+| type | ノードのセマンティックタイプ（ドットの着色） | `'primary' \| 'success' \| 'warning' \| 'danger'` | — |
+| hollow | 中抜きノード | `boolean` | `false` |
+| dot | カスタムドットの内容 | `ReactNode` | — |
+| sx | クイックレイアウトプロパティ | `SxProps` | — |
+
+:::tip[スロット対応]
+plus の 3 つのスロットは React 版では props に統合されています：#default → `children`、#timestamp → `timestamp`、#dot → `dot`。
+:::
+
+:::warning[子ノードの制限]
+`children` は直接 `LhTimelineItem` でなければなりません（`.map` での描画は可能）。カスタムコンポーネントでラップしてはいけません —— 親コンポーネントは `Children.toArray` で子要素の型を絞り込んで index / isLast を注入しており、ラップすると末項の接続線と alternate の交互側の計算が乱れます。
+:::
+
+## アクセシビリティ
+
+- セマンティックな `<ol>` リストで、時系列順がドキュメント順と同じため、スクリーンリーダーが順に読み上げます
+- ノードのドットは純粋な装飾です（`aria-hidden="true"`）。カスタムドットも同様にアクセシビリティツリーには含まれません
+
+## ref
+
+`forwardRef<HTMLOListElement>` —— `<ol>` ルート要素です。`LhTimelineItem` は `HTMLLIElement` を転送します。
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/timeline'
+```

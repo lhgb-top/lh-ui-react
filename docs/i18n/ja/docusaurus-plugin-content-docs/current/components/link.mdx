@@ -1,0 +1,57 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import LinkBasic from '@site/demos/link/basic'
+
+# Link リンク
+
+ページ間のナビゲーションやアクションのトリガーに使うテキストハイパーリンク。
+
+## 基本的な使い方
+
+<DemoBlock title="基本的な使い方">
+  <LinkBasic />
+</DemoBlock>
+
+```tsx
+import { LhLink } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhLink href="/docs">基本リンク</LhLink>
+      <LhLink href="/docs" type="primary">主要リンク</LhLink>
+      <LhLink href="/docs" underline="always">常時下線</LhLink>
+      <LhLink href="/docs" disabled>無効リンク</LhLink>
+    </>
+  )
+}
+```
+
+## Link Props
+
+| プロパティ | 説明 | 型 | 値 | デフォルト |
+| --- | --- | --- | --- | --- |
+| type | セマンティック型 | `'default' \| 'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'` | — | `'default'` |
+| underline | 下線モード | `'always' \| 'hover' \| 'none'` | — | `'hover'` |
+| disabled | 無効（href のない a として描画、クリックとネイティブナビゲーションをブロック） | `boolean` | — | `false` |
+| href | 遷移先（無効時は強制無視） | `string` | — | — |
+| prefixIcon | 先頭アイコンノード | `ReactNode` | — | — |
+| suffixIcon | 末尾アイコンノード | `ReactNode` | — | — |
+| sx | sx レイアウト props | `SxProps` | — | — |
+
+その他のネイティブアンカー属性（`target`、`rel`、`download` など）はルート `<a>` にそのまま渡されます。
+
+## Link イベント
+
+| イベント | 説明 | コールバック | Vue 対照 |
+| --- | --- | --- | --- |
+| onClick | クリック時に発火（無効時はブロック） | `(event: MouseEvent) => void` | `@click` |
+
+:::tip[アクセシビリティ]
+無効状態は `role="link"` セマンティクスを保持し `aria-disabled="true"` を出力します。スクリーンリーダーは「リンク」と読み上げつつ利用不可を伝えます。フォーカスリングは `focus-ring` トークンで統一されます。
+:::
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/link'
+```

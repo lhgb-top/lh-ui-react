@@ -1,0 +1,69 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TransferBasic from '@site/demos/transfer/basic'
+
+# Transfer（穿梭ボックス）
+
+2 列リスト + チェックで移動。データの分割と移動ロジックは core 層で不変（イミュータブル）に処理されます。両列とも `role="listbox"`（APG listbox パターン）です。
+
+値のセマンティクスは lh-ui-plus と一致します：制御値は**左側（ソース）に残すキーのリスト**です。キーが値に含まれていれば左列、含まれていなければ右列に表示されます。
+
+## 基本的な使い方
+
+<DemoBlock title="チェックして移動">
+  <TransferBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhTransfer } from '@lh-ui/react'
+import type { LhTransferItem } from '@lh-ui/react'
+
+const data: LhTransferItem[] = [
+  { key: 'ink', label: '水墨' },
+  { key: 'danqing', label: '丹青' },
+  { key: 'gongbi', label: '工筆' },
+  { key: 'blank', label: '余白' },
+  { key: 'xieyi', label: '写意' },
+  { key: 'seal', label: '印章（無効）', disabled: true },
+]
+
+export default function Demo() {
+  const [value, setValue] = useState<(string | number)[]>([])
+
+  return <LhTransfer data={data} value={value} onChange={(next) => setValue(next)} />
+}
+```
+
+## Transfer Props
+
+| プロパティ | 説明 | 型 | 値 | デフォルト |
+| --- | --- | --- | --- | --- |
+| data | 全データ | `LhTransferItem[]` | — | — |
+| value | 制御値（左側に残すキーのリスト。plus の `modelValue` に対応） | `(string \| number)[]` | — | — |
+| defaultValue | 非制御のデフォルト値（省略時は空配列、つまりすべて右列） | `(string \| number)[]` | — | `[]` |
+| disabled | 穿梭ボックス全体を無効化 | `boolean` | — | `false` |
+| sx | 簡易レイアウトプロパティ | `SxProps` | — | — |
+
+### LhTransferItem
+
+| プロパティ | 説明 | 型 |
+| --- | --- | --- |
+| key | 一意キー | `string \| number` |
+| label | 表示テキスト（欠落時は key にフォールバック） | `string` |
+| disabled | 無効（チェックも移動も不可） | `boolean` |
+
+## Transfer イベント
+
+| イベント | 説明 | コールバックシグネチャ | Vue 対応 |
+| --- | --- | --- | --- |
+| onChange | チェック項目の移動後に発火（新しいソース側キーリスト + 移動方向） | `(keys: (string \| number)[], direction: 'left-to-right' \| 'right-to-left') => void` | `@change` |
+
+## キーボード操作
+
+各パネルは `aria-multiselectable` な `role="listbox"` で、roving tabindex を採用します：各列にタブストップは 1 つだけで、フォーカスは直近のチェック項目にアンカーされます（アンカーが無効な場合は最初の利用可能項目にフォールバック）。`ArrowUp` / `ArrowDown` で絞り込み後のリスト内を移動（無効項目をスキップ、両端で停止）、`Enter` / `Space` で現在項目をチェック、左列 `ArrowRight` / 右列 `ArrowLeft` で列間をフォーカス移動、`Escape` でフォーカスをアンカーに戻します。ヘッダーの全選択チェックボックスは `indeterminate` 半選択状態に対応します。
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/transfer'
+```

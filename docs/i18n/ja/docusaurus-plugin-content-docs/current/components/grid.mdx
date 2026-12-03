@@ -1,0 +1,68 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import GridBasic from '@site/demos/grid/basic'
+
+# Grid グリッド
+
+24 カラムグリッド。CSS Grid で実装され（`grid-template-columns: repeat(24, 1fr)`）、span / offset は `grid-column` に直接マッピングされ、flex のパーセント計算は不要です。
+
+## 基本的な使い方
+
+<DemoBlock title="基本的な使い方">
+  <GridBasic />
+</DemoBlock>
+
+```tsx
+import { LhRow, LhCol } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhRow gutter={12}>
+      <LhCol span={12}>span 12</LhCol>
+      <LhCol span={12}>span 12</LhCol>
+      <LhCol span={8}>span 8</LhCol>
+      <LhCol span={8}>span 8</LhCol>
+      <LhCol span={8}>span 8</LhCol>
+    </LhRow>
+  )
+}
+```
+
+## Row Props
+
+| プロパティ | 説明 | 型 | 選択肢 | デフォルト |
+| --- | --- | --- | --- | --- |
+| justify | 主軸方向の配置 | `'start' \| 'center' \| 'end' \| 'space-between' \| 'space-around'` | — | `'start'` |
+| align | 交差軸方向の配置 | `'top' \| 'middle' \| 'bottom'` | — | `'top'` |
+| gutter | 列間隔（px または [水平, 垂直]） | `number \| [number, number]` | — | `0` |
+| wrap | 折り返すかどうか | `boolean` | — | `true` |
+| sx | レイアウト簡易プロパティ | `SxProps` | — | — |
+
+## Col Props
+
+| プロパティ | 説明 | 型 | 選択肢 | デフォルト |
+| --- | --- | --- | --- | --- |
+| span | 占有するカラム数（24 グリッド制） | `number` | — | — |
+| offset | 左側のオフセット列数 | `number` | — | — |
+| push | 右へずらす列数 | `number` | — | — |
+| pull | 左へずらす列数 | `number` | — | — |
+| xs | 640px 未満で有効（未宣言時は下位にフォールバック） | `LhColSize` | — | — |
+| sm | 640px 以上で有効 | `LhColSize` | — | — |
+| md | 768px 以上で有効 | `LhColSize` | — | — |
+| lg | 1024px 以上で有効 | `LhColSize` | — | — |
+| xl | 1280px 以上で有効 | `LhColSize` | — | — |
+| sizes | ブレークポイントごとの一括宣言（xs~xl と等価、どちらか選択） | `Partial<Record<LhGridBreakpoint, LhColSize>>` | — | — |
+| sx | レイアウト簡易プロパティ | `SxProps` | — | — |
+
+:::tip[レスポンシブブレークポイント]
+xs / sm / md / lg / xl は Tailwind のしきい値（640 / 768 / 1024 / 1280）で分岐します。未宣言の階層は下位にフォールバックし（xs が常に最終フォールバック）、ブレークポイントを一切宣言しない場合は `span` が適用されます。`offset / push / pull` もブレークポイントごとに有効です（サイズをオブジェクトで宣言）。ブラウザのウィンドウをリサイズして変化を確認してください。
+:::
+
+## アクセシビリティ
+
+- 純粋なレイアウトコンポーネントで、インタラクティブなセマンティクスはありません。意味構造を必要とするリストをグリッドに載せないでください（List / Table を使用してください）
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/grid'
+```

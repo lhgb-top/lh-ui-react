@@ -1,0 +1,82 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import BacktopBasic from '@site/demos/backtop/basic'
+
+# Backtop العودة للأعلى
+
+يظهر بعد تجاوز حدّ التمرير ويعود إلى الأعلى عند النقر، باستخدام `scrollTo({ behavior: 'smooth' })`
+الأصلي (مع تخفيض تلقائي عند تفعيل `prefers-reduced-motion`).
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي (مرّر للأسفل لمشاهدته)">
+  <BacktopBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhBacktop, useLhLocale } from '@lh-ui/react'
+
+export default function Demo() {
+  const { t } = useLhLocale()
+  const [lastStop, setLastStop] = useState<number | null>(null)
+
+  return (
+    <div className="demo-col">
+      <LhBacktop right={24} bottom={24} />
+      <LhBacktop right={24} bottom={88} visibilityHeight={80} smooth={false} />
+      <LhBacktop
+        right={24}
+        bottom={152}
+        onScrollend={(scrollTop) => setLastStop(scrollTop)}
+      />
+      <p>
+        {t('docs.backtop.lastStop')}
+        {lastStop === null ? t('docs.backtop.notScrolled') : `${lastStop}px`}
+      </p>
+      <LhBacktop right={24} bottom={216}>{t('docs.backtop.topText')}</LhBacktop>
+    </div>
+  )
+}
+```
+
+## خصائص Backtop
+
+| الخاصية | الوصف | النوع | القيم | الافتراضي |
+| --- | --- | --- | --- | --- |
+| target | حاوية التمرير (مُنتقي أو عنصر؛ الافتراضي نافذة العرض) | `string \| HTMLElement` | — | — |
+| visibilityHeight | مسافة التمرير (px) قبل ظهور الزر | `number` | — | `200` |
+| right | الإزاحة من الحافة اليمنى (px) | `number` | — | `40` |
+| bottom | الإزاحة من الحافة السفلية (px) | `number` | — | `40` |
+| smooth | هل التمرير سلس | `boolean` | — | `true` |
+| children | محتوى مخصص للزر (يستبدل أيقونة السهم لأعلى الافتراضية) | `ReactNode` | — | أيقونة السهم لأعلى |
+| sx | خصائص التخطيط السريع | `SxProps` | — | — |
+
+## أحداث Backtop
+
+| حدث | الوصف | توقيع الاستدعاء | مقابل Vue |
+| --- | --- | --- | --- |
+| onClick | يُطلق عند النقر على الزر (يُنفَّذ العودة للأعلى بعده) | `(event: MouseEvent<HTMLButtonElement>) => void` | `@click` |
+| onScrollend | يُطلق عند توقف التمرير، مع مسافة التمرير الحالية | `(scrollTop: number) => void` | `@scrollend` |
+
+:::tip[المقابل في Vue]
+`target` / `visibilityHeight` / `right` / `bottom` / `smooth` تطابق خصائص `LhBackTop` في lh-ui-plus؛
+لا توجد slots في React، لذا دُمج slot‏ `#default` في plus ضمن `children`، و`@click` / `@scrollend`
+يقابلان `onClick` / `onScrollend`.
+:::
+
+:::tip[توافق scrollend]
+يفضّل `onScrollend` حدث `scrollend` الأصلي (Chromium 114+ / Safari 18.2+)؛ والمتصفحات الأقدم
+تعود تلقائيًا إلى `scroll` مع تثبيط (debounce) بمقدار 150ms. يُستخدم عادةً لمزامنة المراسي والتحميل
+الكسول للبيانات.
+:::
+
+:::tip[إمكانية الوصول]
+زر `<button>` حقيقي؛ ويُسمَّى شكل الأيقونة فقط عبر مفتاح اللغة `backtop.label`
+(«العودة للأعلى» افتراضيًا). عند الإخفاء يُزال الزر من الشجرة بالكامل فلا يشغل موضعًا في ترتيب التركيز.
+:::
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/backtop'
+```

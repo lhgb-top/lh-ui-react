@@ -1,0 +1,90 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import AffixBasic from '@site/demos/affix/basic'
+
+# Affix
+
+스크롤 시 상단 / 하단에 고정합니다. IntersectionObserver로 플레이스홀더가 뷰포트를 벗어남을
+감지합니다(scroll 스로틀링 오버헤드 없음, IO 환경이 아니면 자동으로 scroll 리스너로 대체).
+
+## 기본 사용법
+
+<DemoBlock title="상단 고정 / 하단 고정(페이지를 아래로 스크롤)">
+  <AffixBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhAffix, useLhLocale } from '@lh-ui/react'
+
+export default function Demo() {
+  const { t } = useLhLocale()
+  const [topFixed, setTopFixed] = useState(false)
+  const [bottomFixed, setBottomFixed] = useState(false)
+
+  return (
+    <div className="demo-col">
+      <div className="demo-affix-zone">
+        <LhAffix offsetTop={8} onChange={setTopFixed}>
+          <div className="demo-affix-bar">{t('docs.affix.topBar')}</div>
+        </LhAffix>
+        <p className="demo-affix-text">{t('docs.affix.zoneHint')}</p>
+      </div>
+      <p>
+        {t('docs.affix.topState')}
+        {topFixed ? t('docs.affix.fixed') : t('docs.affix.unfixed')}
+      </p>
+      <div className="demo-affix-zone">
+        <LhAffix offsetBottom={8} onChange={setBottomFixed}>
+          <div className="demo-affix-bar">{t('docs.affix.bottomBar')}</div>
+        </LhAffix>
+        <p className="demo-affix-text">{t('docs.affix.zoneHint')}</p>
+      </div>
+      <p>
+        {t('docs.affix.bottomState')}
+        {bottomFixed ? t('docs.affix.fixed') : t('docs.affix.unfixed')}
+      </p>
+    </div>
+  )
+}
+```
+
+`offsetBottom`은 하단 고정을 트리거합니다(`offsetTop`보다 우선). `target`은 스크롤을
+감지할 컨테이너를 지정합니다(기본값은 뷰포트).
+
+## Affix Props
+
+| 속성 | 설명 | 타입 | 선택 값 | 기본값 |
+| --- | --- | --- | --- | --- |
+| offsetTop | 뷰포트 상단에서 몇 px 떨어졌을 때 상단 고정할지 | `number` | — | `0` |
+| offsetBottom | 뷰포트 하단에서 몇 px 떨어졌을 때 하단 고정할지(offsetTop보다 우선) | `number` | — | `0` |
+| target | 스크롤 감지 컨테이너(셀렉터 또는 요소, 기본값은 뷰포트) | `string \| HTMLElement` | — | — |
+| children | 고정할 내용(plus의 기본 슬롯에 해당) | `ReactNode` | — | — |
+| sx | 레이아웃 간편 속성 | `SxProps` | — | — |
+
+## Affix 이벤트
+
+| 이벤트 | 설명 | 콜백 시그니처 | Vue 대응 |
+| --- | --- | --- | --- |
+| onChange | 고정 상태가 전환될 때 발생(상단 / 하단 고정 진입 또는 이탈) | `(fixed: boolean) => void` | `@change` |
+
+:::tip[Vue 버전과의 대응]
+`offsetTop` / `offsetBottom` / `target` / `sx`는 lh-ui-plus의 `LhAffix`와 이름과 의미가
+같습니다. React에는 슬롯이 없으므로 plus의 기본 슬롯은 `children`으로 통합되고,
+`@change`는 `onChange`에 대응합니다.
+:::
+
+:::tip[레이아웃 점프 방지]
+고정 상태에서는 플레이스홀더가 명시적인 높이로 문서 흐름 높이를 유지하고 고정 요소는
+플레이스홀더와 같은 폭이 되어, 스크롤 중에도 내용이 흔들리지 않습니다.
+:::
+
+:::tip[접근성]
+특별한 role은 없습니다. 고정 상태도 문서 흐름 포커스 순서에 영향을 주지 않으며, 고정 요소의
+쌓임 순서는 `--lh-affix-z-index`(기본값 900)를 사용합니다.
+:::
+
+## 스타일
+
+```ts
+import '@lh-ui/react/style/affix'
+```

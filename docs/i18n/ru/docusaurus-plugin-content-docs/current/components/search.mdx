@@ -1,0 +1,82 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SearchBasic from '@site/demos/search/basic'
+
+# Search
+
+Строка поиска: поисковая семантическая оболочка над input (форма + клавиша
+отправки + отмена). Триггер дебаунса (несколько вводов в окне сливаются в один
+`onChange`), определение клавиши отправки (Enter / confirm-type=search в
+мини-программах), имена классов и видимость кнопки очистки — вся эта чистая
+логика потребляется из `@lh-ui/share/core/search`; кнопка очистки переиспользует
+внешний вид `__clear` компонента input.
+
+## Базовое использование
+
+<DemoBlock title="Поиск (дебаунс-запись + отправка Enter + очистка / отмена)">
+  <SearchBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhSearch } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState('')
+  return (
+    <LhSearch
+      modelValue={value}
+      onChange={setValue}
+      placeholder="Введите ключевое слово"
+      onSearch={(v) => console.log('отправка', v)}
+    />
+  )
+}
+```
+
+## Отключено и только для чтения
+
+```tsx
+<LhSearch modelValue="фиксировано" disabled />
+<LhSearch modelValue="только чтение" readonly />
+```
+
+## API Search
+
+### Props
+
+| Имя | Описание | Тип | По умолчанию |
+| --- | --- | --- | --- |
+| modelValue | Ключевое слово поиска (контролируемое) | `string` | `''` |
+| placeholder | Текст-заполнитель | `string` | `''` |
+| shape | Форма | `"round" \| "square"` | `'round'` |
+| clearable | Показывать кнопку очистки при наличии значения | `boolean` | `true` |
+| disabled | Отключено | `boolean` | `false` |
+| readonly | Только для чтения (фокусируется, но не редактируется) | `boolean` | `false` |
+| maxLength | Максимальная длина ввода | `number` | — |
+| cancelText | Текст кнопки отмены (не рендерится, если пусто) | `string` | — |
+| ariaLabel | Доступное имя (откат к placeholder / значению) | `string` | — |
+| sx | Быстрые props раскладки | `LhSxProps` | — |
+| prefix | Зона префикса (plus #prefix; по умолчанию значок поиска ⌕) | `ReactNode` | — |
+
+### События
+
+| Имя | Описание | Тип |
+| --- | --- | --- |
+| onChange | Изменение ключевого слова (дебаунс; путь записи modelValue) | `(value: string) => void` |
+| onSearch | Отправка поиска (Enter / клавиша поиска мини-программы) | `(value: string) => void` |
+| onCancel | Клик по кнопке отмены | `() => void` |
+| onClear | Клик по кнопке очистки (записывает пустую строку) | `() => void` |
+| onFocus | Фокус | `() => void` |
+| onBlur | Потеря фокуса (выталкивает отложенное значение) | `() => void` |
+
+### Доступность
+
+- Корневой `aria-label` откатывается по `ariaLabel > placeholder > значение`; кнопка
+  очистки несёт собственный `aria-label="清除"`
+
+### Отличия между платформами
+
+- plus / vue2: запись v-model + отправка Enter, prefix — именованный слот
+- React: v-model разделяется на `modelValue` + `onChange`, prefix — prop ReactNode
+- uniapp / wxapp / alipay: нативный input `confirm-type="search"` + `bindconfirm`
+  отображается на событие search (см. документацию по каждой платформе)

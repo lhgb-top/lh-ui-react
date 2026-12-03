@@ -1,0 +1,105 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ChartBasic from '@site/demos/chart/basic'
+
+# Chart 통계 그래프
+
+가벼운 통계 그래프 컴포넌트: 막대 / 선 / 영역 / 파이 / 도넛 다섯 종류를 지원하며,
+순수 SVG 렌더링에 서드파티 의존성이 없다. 계열 색상은 테마 CSS 변수를 거쳐
+라이트 / 다크와 프리셋 테스트 전환에 추가 적응이 필요 없다.
+
+## 주류 솔루션 비교와 선택
+
+| 솔루션 | 특징 | 본 라이브러리의 선택 |
+| --- | --- | --- |
+| ECharts | 기능이 풍부하고 성숙함 | 용량이 크고(압축 후에도 수백 KB) 테마 재등록 필요; 미사용 |
+| @ant-design/charts | React 선언적 래퍼 | G2 런타임이 무겁고 의존 체인이 김; 미사용 |
+| Recharts | 순수 React 선언적 SVG | "기하 = 데이터" 사고는 채택; 도형마다 React 컴포넌트를 만드는 방식은 대용량 데이터에서 조정 비용이 커서 미채택. 본 라이브러리는 순수 함수로 기하를 계산해 SVG DOM에 직접 기록 |
+| Chart.js | canvas 성능 우수 | 명령형 API, a11y 약함, CSS 테마 체계와 분리됨; 미사용 |
+| Element Plus / Naive / Arco | 어느 쪽도 차트를 내장하지 않음 | 차트는 주류 UI 라이브러리의 공백대이자 본 라이브러리의 차별화 능력 |
+
+**본 컴포넌트의 장점**: 기하 / 눈금 / 히트 테스트는 모두 `@lh-ui/share/core/chart`의
+순수 함수다 (Vue3 / Vue2 / 미니프로그램端과 동형 공유, 단위 테스트는 share 리포지토리에 유일):
+
+- 제로 의존 순수 SVG, 엔진 소스(types + logic + render)는 총 1659줄; d3식 nice 눈금(1/2/5×10ⁿ)과 단조 삼차 베지어 평활화(Fritsch–Carlson, 과승 방지)
+- 계열 색상은 `var(--lh-chart-series-N)` 토큰을 인라인: 라이트 / 다크, 다섯 프리셋 테마, 컴포넌트 수준 `themeVars`가 CSS 캐스케이드로 자동 반영되고 엔진은 스타일을 읽지 않음
+- `ResizeObserver` + rAF를 병합하고 너비 변화 시에만 다시 그림: 탭 전환과 컨테이너 표시 / 숨김에 자동 대응, 수동 resize 불필요
+- 접근성 일급: `role="img"` 접근 가능 이름과 시각적으로 숨겨진 원시 데이터 표, `prefers-reduced-motion`에서 애니메이션 자동 축소
+- 빈 데이터 / 로딩 상태 자리표시자 내장, 문구는 locale(10언어)로 반응형 갱신
+
+## 기본 사용법
+
+<DemoBlock title="기본 사용법">
+  <ChartBasic />
+</DemoBlock>
+
+```tsx
+import { LhChart } from '@lh-ui/react'
+
+export default function Demo() {
+  const data = {
+    labels: ['월', '화', '수', '목', '금'],
+    series: [
+      { name: '방문량', data: [120, 200, 150, 80, 170] },
+      { name: '주문량', data: [40, 65, 50, 30, 60] },
+    ],
+  }
+  return <LhChart type="line" data={data} />
+}
+```
+
+:::tip[Vue 버전과의 대응]
+`type` / `data` / `height` / `smooth` / `stack` / `round` / `legend` / `tooltip` / `grid`
+/ `animated` / `precision` / `innerRadius` / `loading`은 lh-ui-plus의 `LhChart`와 동명동의이며,
+plus의 `@legend-change` 이벤트는 React의 `onLegendChange` 콜백 prop에 대응한다.
+:::
+
+:::tip[성능]
+`data`는 props 내 객체 참조이고 변경되면 다시 그려진다. 부모 컴포넌트가 매 렌더링마다
+새 `data` 리터럴을 인라인으로 전달한다면 `useMemo`로 참조를 안정화해 관련 없는
+재렌더링引起的 재계산을 피하라. 내부 기하 계산은 share core 순수 함수에서 이루어지고,
+데이터 갱신 시 SVG를 전량 재구축한다 (데이터가 작아 diff보다 재구축이 더 저렴하다).
+:::
+
+:::tip[pie / donut의 데이터 구준]
+파이와 도넛은 **첫 번째 가시 계열**의 `data`를 취하고 `labels`이 부채꼴 라벨이 된다
+(단일 계열 점유율 그래프); 다계열 데이터에는 막대 / 선 / 영역을 우선하라.
+:::
+
+:::tip[접근성]
+그래프 루트 컨테이너는 `role="img"`를 가지며, `ariaLabel`이 없으면 "계열명 + 그래프 종류"로
+대체한다. 원시 데이터는 시각적으로 숨겨진 표 형태로 DOM에 남아 스크린 리더가 항목별로
+읽을 수 있다. 복잡한 숫자에는 명시적으로 `ariaLabel`을 전달하길 권한다.
+:::
+
+## Chart Props
+
+| Prop | 설명 | 타입 | 값 | 기본값 |
+| --- | --- | --- | --- | --- |
+| type | 그래프 종류 | `LhChartType` | `'bar' \| 'line' \| 'area' \| 'pie' \| 'donut'` | `'line'` |
+| data | 그래프 데이터(범주 라벨 + 데이터 계열; pie / donut은 첫 계열 사용) | `LhChartData` | — | — |
+| height | 캔버스 높이 px | `number` | — | `320` |
+| smooth | 선 / 영역 평활화(단조 삼차 베지어, 과승 방지) | `boolean` | — | `false` |
+| stack | 누적(bar / area만; 음수는 0으로 계산) | `boolean` | — | `false` |
+| round | 막대 모서리 둥글게(bar만) | `boolean` | — | `false` |
+| legend | 범례 표시(클릭으로 계열 표시 전환) | `boolean` | — | `true` |
+| tooltip | 호버 툴팁 표시 | `boolean` | — | `true` |
+| grid | 격자선과 축 라벨 표시 | `boolean` | — | `true` |
+| animated | 등장 애니메이션(첫 렌더링만, 데이터 갱신에는 재생 안 함) | `boolean` | — | `true` |
+| precision | 값의 소수 자리上限 | `number` | — | `2` |
+| innerRadius | 파이 내반경 비율(donut 기본 0.6, pie 기본 0, 엔진이 종류별로 대체) | `number` | `0 - 0.95` | — |
+| loading | 로딩 오버레이 | `boolean` | — | `false` |
+| ariaLabel | 접근 가능 이름(기본값은 데이터에서 대체) | `string` | — | — |
+| onLegendChange | 범례 표시 변화 콜백(비제어, 표시 상태는 엔진 내부에서 관리) | `(legend: LhChartLegendItem[]) => void` | — | — |
+| themeVars | 컴포넌트 수준 테마 변수(ConfigProvider와 전역을 덮어씀) | `Record<string, string>` | — | — |
+| sx | 레이아웃 약식 속성 | `SxProps` | — | — |
+
+## 스타일
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/chart'
+```
+
+계열 색상 토큰은 `--lh-chart-series-1` ~ `-6`, 그리고 `--lh-chart-grid-color` /
+`--lh-chart-axis-color` / `--lh-chart-tooltip-bg` / `--lh-chart-bar-radius` 등이며,
+모두 `themeVars`로 덮어쓸 수 있다.

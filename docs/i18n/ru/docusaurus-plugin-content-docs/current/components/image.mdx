@@ -1,0 +1,97 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ImageBasic from '@site/demos/image/basic'
+
+# Image
+
+Изображение с заглушкой при ошибке загрузки и опциональным полноэкранным просмотром (масштаб / поворот / переключение между изображениями). Нативные `loading="lazy"` + `decoding="async"`.
+
+## Базовое использование
+
+<DemoBlock title="Базовое использование">
+  <ImageBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhImage, LhImageViewer } from '@lh-ui/react'
+
+export default function Demo() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <LhImage src="/images/ink.png" alt="Пример изображения" sx={{ w: 240, h: 140 }} />
+      <LhImage src="/missing.png" alt="Пример изображения" />
+      <LhImage src="/images/ink.png" alt="Пример изображения" fit="contain" sx={{ w: 110, h: 80 }} />
+      <LhImage src="/images/ink.png" alt="Пример изображения" lazy />
+      <LhImage
+        src="/images/thumb.png"
+        alt="Изображение с предпросмотром"
+        preview
+        previewSrcList={['/images/a.png', '/images/b.png']}
+      />
+      {open && (
+        <LhImageViewer
+          images={['/images/a.png', '/images/b.png']}
+          initialIndex={1}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  )
+}
+```
+
+## LhImage Props
+
+| Проп | Описание | Тип | Значения | По умолчанию |
+| --- | --- | --- | --- | --- |
+| src | Адрес изображения | `string` | — | — |
+| alt | Альтернативный текст (обязателен на уровне TS для доступности) | `string` | — | — |
+| fit | Режим кадрирования (нативный object-fit) | `'contain' \| 'cover' \| 'fill' \| 'none' \| 'scale-down'` | — | `'cover'` |
+| preview | Открывать ли просмотр по клику | `boolean` | — | `false` |
+| previewSrcList | Список изображений для просмотра (без него — `[src]`) | `string[]` | — | — |
+| lazy | Нативная ленивая загрузка (загрузка при входе в область видимости) | `boolean` | — | `false` |
+| error | Содержимое заглушки при ошибке (соответствует слоту `#error` в plus) | `ReactNode` | — | Текст «Ошибка загрузки» из языкового пакета |
+| sx | Быстрые свойства раскладки | `SxProps` | — | — |
+
+## LhImageViewer Props
+
+Полноэкранный просмотрщик экспортируется отдельно: он **открывается при рендере** (изоморфен `teleport` + `v-if` из plus); видимость управляется родительским компонентом.
+
+| Проп | Описание | Тип | Значения | По умолчанию |
+| --- | --- | --- | --- | --- |
+| images | Список изображений для просмотра | `string[]` | — | — |
+| initialIndex | Начальный индекс просмотра | `number` | — | `0` |
+| sx | Быстрые свойства раскладки (применяются к изображению) | `SxProps` | — | — |
+
+## События LhImage
+
+| Событие | Описание | Сигнатура колбэка | Аналог в Vue |
+| --- | --- | --- | --- |
+| onLoad | Срабатывает при успешной загрузке изображения | `(event: SyntheticEvent<HTMLImageElement>) => void` | `@load` |
+| onError | Срабатывает при ошибке загрузки (переключает на заглушку) | `(event: SyntheticEvent<HTMLImageElement>) => void` | `@error` |
+
+## События LhImageViewer
+
+| Событие | Описание | Сигнатура колбэка | Аналог в Vue |
+| --- | --- | --- | --- |
+| onClose | Срабатывает при закрытии просмотра (кнопка / Esc) | `() => void` | `@close` |
+| onSwitch | Срабатывает при переключении изображения (включая стрелки) | `(index: number) => void` | `@switch` |
+
+:::tip[Заглушка и сброс]
+При ошибке загрузки изображение полностью заменяется заглушкой (проп `error` имеет приоритет, иначе используется текст «Ошибка загрузки» из языкового пакета); флаг ошибки автоматически сбрасывается при изменении `src`, и новое изображение загружается заново (в plus такого сброса нет — версия для React следует дисциплине сброса avatar).
+:::
+
+:::tip[Соответствие версии Vue]
+`src` / `alt` / `fit` / `preview` / `previewSrcList` / `lazy` / `sx` совпадают с пропсами `LhImage` из lh-ui-plus; в React нет слотов, поэтому резервный слот `#error` из plus превращается в проп `error`, а события `load` / `error` — в `onLoad` / `onError`. Просмотрщик `LhImageViewer` изоморфен (`teleport` → `createPortal`); версия для React не хранит внутреннее состояние видимости и открывается при рендере — управляйте ею условным рендерингом, а паттерн «обёртка с кнопкой» из plus переведите на управление через state.
+:::
+
+:::tip[Доступность]
+`alt` обязателен на уровне TS, что исключает изображения без альтернативного текста; просмотрщик выводит `role="dialog"` + `aria-modal="true"`, ловушку фокуса, закрытие по Esc и переключение стрелками, все кнопки панели названы (увеличить / уменьшить / повернуть / предыдущее / следующее / закрыть); анимации масштабирования и поворота учитывают `prefers-reduced-motion`.
+:::
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/image'
+```

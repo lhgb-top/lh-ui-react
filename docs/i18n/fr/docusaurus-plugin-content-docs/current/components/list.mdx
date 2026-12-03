@@ -1,0 +1,99 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ListBasic from '@site/demos/list/basic'
+
+# List
+
+Liste à défilement infini avec chargement en bas : la détection du bas
+(scrollTop + clientHeight ≥ scrollHeight - offset) et la machine d'états
+(idle → loading → finished / error) sont entièrement consommées depuis
+`@lh-ui/share/core/list` ; l'ancêtre défilable le plus proche est détecté
+automatiquement (avec repli sur la fenêtre), à raison d'une vérification par
+frame via rAF. L'indicateur de chargement réutilise le composant Spinner ; le
+recommencement du pied d'erreur réécrit via onErrorChange(false) puis relance
+onLoad.
+
+## Utilisation de base
+
+<DemoBlock title="Chargement en bas (avec recommencement en cas d'échec)">
+  <ListBasic />
+</DemoBlock>
+
+```tsx
+import { useCallback, useState } from 'react'
+import { LhList } from '@lh-ui/react'
+
+export default function Demo() {
+  const [items, setItems] = useState<number[]>([])
+  const [loading, setLoading] = useState(false)
+  const [finished, setFinished] = useState(false)
+  const [error, setError] = useState(false)
+
+  const fetchPage = useCallback(() => {
+    setLoading(true)
+    setTimeout(() => {
+      setLoading(false)
+      setError(false)
+      setItems((prev) => {
+        const next = Array.from({ length: 8 }, (_, i) => prev.length + i + 1)
+        if (prev.length + next.length >= 20) setFinished(true)
+        return [...prev, ...next]
+      })
+    }, 600)
+  }, [])
+
+  return (
+    <div style={{ maxHeight: 240, overflowY: 'auto' }}>
+      <LhList
+        loading={loading}
+        finished={finished}
+        error={error}
+        emptyText="Aucune commande pour l'instant"
+        onLoad={fetchPage}
+        onErrorChange={setError}
+      >
+        {items.map((item) => (
+          <div key={item} style={{ padding: '10px 0' }}>{`Commande ${item}`}</div>
+        ))}
+      </LhList>
+    </div>
+  )
+}
+```
+
+## API de List
+
+### Props
+
+| Nom | Description | Type | Par défaut |
+| --- | --- | --- | --- |
+| loading | Chargement (true avant la requête, false une fois terminé) | `boolean` | `false` |
+| finished | Plus de données (le pied affiche le texte de la locale ou finishedSlot) | `boolean` | `false` |
+| error | Échec du chargement (le pied affiche l'entrée de recommencement) | `boolean` | `false` |
+| offset | Distance du bas déclenchant le chargement (px) | `number` | `100` |
+| immediateCheck | Effectuer une vérification du bas juste après le montage | `boolean` | `true` |
+| emptyText | Texte de l'état vide (affiché quand terminé sans contenu) | `string` | — |
+| ariaLabel | Nom accessible | `string` | — |
+| children | Contenu de la liste (slot par défaut de plus) | `ReactNode` | — |
+| loadingSlot | Indicateur de chargement (Spinner par défaut ; slot #loading de plus) | `ReactNode` | — |
+| finishedSlot | Zone « plus rien » (slot #finished de plus) | `ReactNode` | — |
+| errorSlot | Zone d'erreur (slot #error de plus) | `ReactNode` | — |
+| emptySlot | État vide (slot #empty de plus) | `ReactNode` | — |
+| sx | Props de mise en page rapides | `LhSxProps` | — |
+
+### Événements
+
+| Nom | Description | Type |
+| --- | --- | --- |
+| onLoad | Atteinte du bas (mettez à jour loading / finished après la requête ; @load de plus) | `() => void` |
+| onErrorChange | Réécriture du clic sur recommencer (efface l'erreur contrôlée ; @update:error de plus) | `(value: boolean) => void` |
+
+### Accessibilité
+
+- L'élément racine reflète le chargement via `aria-busy` ; le nom accessible provient de ariaLabel
+
+### Différences entre plateformes
+
+- plus / vue2 : écoute du conteneur de défilement (l'ancêtre défilable le plus proche est détecté automatiquement), slots nommés disponibles
+- React : les slots nommés sont mappés en props ReactNode `loadingSlot` / `finishedSlot` / `errorSlot` / `emptySlot`
+  (loading / finished / error sont des props booléennes, avec le suffixe Slot pour éviter les conflits de nommage)
+- uniapp / wxapp / alipay : dégradé vers scroll-view scrolltolower (voir la documentation de chaque plateforme)

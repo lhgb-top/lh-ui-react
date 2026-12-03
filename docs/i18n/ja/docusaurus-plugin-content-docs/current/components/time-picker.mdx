@@ -1,0 +1,85 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TimePickerBasic from '@site/demos/time-picker/basic'
+
+# TimePicker 時刻選択
+
+時 / 分 / 秒の 3 列をスクロールして選択する時刻選択コンポーネントです。制御 / 非制御、ステップと時間範囲の制限、クリア、キーボードによる列ナビゲーションに対応しています。
+
+## 基本的な使い方
+
+<DemoBlock title="制御付き選択">
+  <TimePickerBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhTimePicker } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState<Date | null>(null)
+
+  return (
+    <LhTimePicker
+      value={value}
+      onChange={(val) => setValue(val)}
+    />
+  )
+}
+```
+
+## TimePicker Props
+
+| プロパティ | 説明 | 型 | 選択肢 | デフォルト |
+| --- | --- | --- | --- | --- |
+| value | 制御値 | `Date \| null` | — | — |
+| defaultValue | 非制御の初期値 | `Date \| null` | — | `null` |
+| size | サイズ | `'large' \| 'medium' \| 'small'` | — | ConfigProvider に従う |
+| disabled | 無効化 | `boolean` | — | `false` |
+| clearable | クリア可否 | `boolean` | — | `true` |
+| placeholder | プレースホルダー | `string` | — | format と言語パックから導出 |
+| format | 表示フォーマット（固定幅トークン HH / mm / ss） | `string` | — | `'HH:mm:ss'` |
+| readonly | 内部入力の読み取り専用 | `boolean` | — | `true` |
+| arrowControl | 列ヘッダーに上下矢印ボタンを表示 | `boolean` | — | `false` |
+| start | 時列の開始値 | `number` | — | `0` |
+| end | 時列の終了値 | `number` | — | `24` |
+| stepHour | 時のステップ | `number` | — | `1` |
+| stepMinute | 分のステップ | `number` | — | `1` |
+| stepSecond | 秒のステップ | `number` | — | `1` |
+| popperClass | パネルの追加クラス | `string` | — | — |
+| sx | レイアウト簡易指定 | `SxProps` | — | — |
+
+:::note lh-ui-plus との違い
+
+- `modelValue` / `update:modelValue` は `value` / `defaultValue` / `onChange` の 3 点セットに対応（React 慣用命名）;
+- パネル位置は `useLhPopper`（幾何計算 + ビューポート反転）を使用し、Vue 版の手書き fixed 位置指定（反転なし）と異なります;
+- パネルの `aria-controls` は実際のパネル id を指します（plus では panelId が class として書かれ、参照が外れます）;
+- パネルを開いたとき、各列のアクティブ項目を表示範囲の中央にスクロールします（plus はホイール / 矢印キーのステップ後のみスクロールします）。
+
+:::
+
+## TimePicker イベント
+
+| イベント | 説明 | コールバックシグニチャ | Vue 対応 |
+| --- | --- | --- | --- |
+| onChange | 選択の確定 / クリア時に発火 | `(value: Date \| null) => void` | `@change` |
+
+## パネル操作
+
+- 3 列のリスト：時刻をクリックして選択（`--active` でハイライト）。フッターの「今」で現在時刻を素早く入力し、「OK」で確定して閉じます;
+- format に `ss` が含まれない場合、パネルは時 / 分の 2 列のみ表示します;
+- `start` / `end` は 0~23 と共通部分を取って時列の範囲を決め、範囲外の既存選択時は区間に収束します;
+- 列上でのホイールスクロールは step ずつステップして折り返します（時は start/end に収束、分 / 秒は全範囲で折り返し）。
+
+## キーボード操作
+
+トリガー：`Enter` / `Space` / `↓` でパネルを開き、時列にフォーカスを移動、`Escape` で閉じます。列内（`role="listbox"`）：`↑` / `↓` で step ずつステップ、`←` / `→` で時 / 分 / 秒列間を移動、`Enter` / `Space` で現在の時刻を確定、`Escape` で閉じてトリガーにフォーカスを返します。トリガーは `role="combobox"`、パネルは `role="dialog"`、各列は `aria-activedescendant` でアクティブ項目を指す `role="listbox"` です。
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— トリガーのルート要素。
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/time-picker'
+```

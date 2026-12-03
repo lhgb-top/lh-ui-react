@@ -1,0 +1,54 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import QrcodeBasic from '@site/demos/qrcode/basic'
+
+# Qrcode
+
+QR 코드 렌더러: `@lh-ui/share/core/qrcode`의 자체 순수 JS 인코더(ISO/IEC 18004 전체 파이프라인: 바이트 모드 UTF-8, Reed-Solomon 오류 정정, 8개 마스크 페널티 선택, 버전 1-40)로 `value`를 인코딩하고, 행렬을 인라인 SVG(`span.lh-qrcode > svg.__svg`)로 렌더링합니다. 각 어두운 모듈은 단일 `<path>` 안의 1×1 사각형이 됩니다(`qrcodeToSvgPath`).
+
+- **빈 상태**: 빈 `value`이거나 주어진 `level`에서 버전 40의 용량을 초과하는 `value`는 우아하게 저하됩니다 — 루트 노드는 (접근성 속성을 유지한 채) 마운트된 상태로 남고 `<svg>`는 렌더링되지 않습니다. `encodeQrcode`는 용량 초과 입력에 예외를 던지므로 컴포넌트 계층이 `try/catch`로 방어합니다.
+- **결정론적**: 행렬은 `[value, level, version, margin]`에 대해 메모이제이션되므로, 동일한 props로 다시 렌더링하면 항상 같은 경로가 나옵니다.
+- `version`은 1-40을 받습니다. `0`(기본값)은 데이터가 들어가는 가장 작은 버전을 고릅니다. `margin`은 모듈 단위의 여백 구역(기본 4, 사양 최솟값)입니다.
+- SVG의 `viewBox`는 `0 0 total total`이며 `total = size + 2 * margin`(여백 구역을 포함한 모듈 수)이므로, 여백 구역이 항상 렌더링되고 어떤 `size`에서도 스캔 가능한 상태가 유지됩니다.
+
+## 기본 사용법
+
+<DemoBlock title="Qrcode(기본 / 높은 오류 정정 / 중국어 / 버전 고정)">
+  <QrcodeBasic />
+</DemoBlock>
+
+```tsx
+import { LhQrcode } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhQrcode value="https://lh-ui.lhgb.top" />
+      <LhQrcode value="https://lh-ui.lhgb.top" level="H" color="#E4007E" />
+      <LhQrcode value="lh-ui 跨端组件库家族" size={160} margin={2} />
+      <LhQrcode value="version 锁定 v5" version={5} bgColor="#F2F3F5" />
+    </>
+  )
+}
+```
+
+## 오류 정정 레벨
+
+레벨이 높을수록 용량을 희생하고 회복력을 얻습니다: `L`은 코드워드의 약 7%, `M`은 약 15%, `Q`는 약 25%, `H`는 약 30%를 복구합니다. 로고 오버레이나 인쇄 마모로 인해 코드가 부분적으로 가려질 수 있다면 `H`를, 내용이 조밀하다면 `L`을 선택하세요. 레벨은 인터리브 블록 배치를 바꾸므로, 같은 `value`라도 렌더링된 경로가 달라집니다.
+
+## Qrcode API
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| value | 인코딩할 텍스트(UTF-8, 중국어 지원. 빈 값 = 빈 상태) | `string` | `''` |
+| level | 오류 정정 레벨 | `'L' \| 'M' \| 'Q' \| 'H'` | `'M'` |
+| version | QR 버전 1-40(0 = 자동, 들어가는 최소 버전) | `number` | `0` |
+| margin | 모듈 단위 여백 구역 | `number` | `4` |
+| color | 모듈(전경) 색상 | `string` | 테마 토큰 |
+| bgColor | 배경색(생략 = 배경 사각형 없음) | `string` | — |
+| size | 렌더링 크기 px(svg 너비 / 높이) | `number` | `120` |
+| sx | 빠른 레이아웃 props | `LhSxProps` | — |
+
+## 접근성
+
+- 루트에는 `role="img"`와 `aria-label`이 있습니다: 비어 있지 않을 때는 인코딩된 텍스트 자체가 설정되어 보조 기술이 코드의 내용(예: URL)을 알려줄 수 있습니다. 빈 상태는 현지화된 일반 라벨로 대체됩니다.
+- 인터랙티브 동작은 없습니다: 이 컴포넌트는 오직 표시 전용입니다.

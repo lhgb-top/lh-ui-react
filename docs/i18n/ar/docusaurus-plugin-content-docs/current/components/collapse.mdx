@@ -1,0 +1,115 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CollapseBasic from '@site/demos/collapse/basic'
+
+# Collapse لوحة قابلة للطي
+
+مجموعة محتوى قابلة للطي تدعم وضع الأكورديون بفتح واحد، والاستخدام المُتحكَّم به / غير المُتحكَّم به، والعناصر المعطّلة، مع التوافق الصارم مع نمط accordion من APG.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي">
+  <CollapseBasic />
+</DemoBlock>
+
+```tsx
+import { LhCollapse, LhCollapseItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhCollapse>
+      <LhCollapseItem name="a" title="الاتساق والتنوع">
+        حافظ على الاتساق البصري والتفاعلي مع الصفحة كاملة.
+      </LhCollapseItem>
+      <LhCollapseItem name="b" title="الملاحظات">
+        قدّم ملاحظات حالة واضحة وفورية بعد كل عملية.
+      </LhCollapseItem>
+    </LhCollapse>
+  )
+}
+```
+
+## الأكورديون
+
+فعّل وضع الفتح الواحد عبر `accordion`: يُفتح عنصر واحد كحد أقصى في الوقت نفسه، والنقر مجددًا يطبّيه (يُسمح بطي الجميع).
+
+```tsx
+import { LhCollapse, LhCollapseItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhCollapse accordion>
+      <LhCollapseItem name="a" title="واحد مفتوح فقط">يُفتح عنصر واحد كحد أقصى في الوقت نفسه.</LhCollapseItem>
+      <LhCollapseItem name="b" title="انقر مجددًا للطي">يُسمح بطي الجميع.</LhCollapseItem>
+    </LhCollapse>
+  )
+}
+```
+
+## الطي المُتحكَّم به والعناصر المعطّلة
+
+تمرير `value` يجعل المكوّن مُتحكَّمًا به (مصفوفة في الوضع العادي، وقيمة مفردة في وضع الأكورديون)؛ و`disabled` تعطّل لوحة واحدة.
+
+```tsx
+import { useState } from 'react'
+import { LhCollapse, LhCollapseItem } from '@lh-ui/react'
+import type { LhCollapseKey } from '@lh-ui/react'
+
+export default function Demo() {
+  const [activeKeys, setActiveKeys] = useState<LhCollapseKey[]>(['a'])
+
+  return (
+    <LhCollapse value={activeKeys} onChange={setActiveKeys}>
+      <LhCollapseItem name="a" title="اللوحة A">محتوى مُتحكَّم به A</LhCollapseItem>
+      <LhCollapseItem name="b" title="اللوحة B (معطّل)" disabled>محتوى معطّل</LhCollapseItem>
+      <LhCollapseItem name="c" title="اللوحة C">محتوى مُتحكَّم به C</LhCollapseItem>
+    </LhCollapse>
+  )
+}
+```
+
+## Collapse Props
+
+| الخاصية | الوصف | النوع | الافتراضي |
+| --- | --- | --- | --- |
+| value | اللوحات المفتوحة حاليًا (مُتحكَّم به؛ قيمة مفردة أو مصفوفة) | `LhCollapseKey \| LhCollapseKey[]` | — |
+| defaultValue | اللوحات المفتوحة حاليًا (قيمة افتراضية غير مُتحكَّم بها) | `LhCollapseKey \| LhCollapseKey[]` | — |
+| accordion | وضع الأكورديون: لوحة واحدة مفتوحة فقط في الوقت نفسه | `boolean` | `false` |
+| sx | خصائص التخطيط المختصرة | `SxProps` | — |
+
+### CollapseItem Props
+
+| الخاصية | الوصف | النوع | الافتراضي |
+| --- | --- | --- | --- |
+| name | مُعرّف اللوحة الفريد (مفتاح حالة الطي) | `string \| number` | — |
+| title | العنوان (ReactNode، يدمج slot‏ `#title` في plus) | `ReactNode` | — |
+| disabled | هل هو معطّل | `boolean` | `false` |
+| children | محتوى اللوحة | `ReactNode` | — |
+
+## الأحداث
+
+| الحدث | الوصف | توقيع الاستدعاء | المقابل في Vue |
+| --- | --- | --- | --- |
+| onChange | يُطلق عند تغيّر اللوحات المفتوحة (الوضع العادي يعيد مصفوفة المفاتيح كاملة؛ ووضع الأكورديون يعيد قيمة مفردة، و`undefined` عند طي الجميع) | `(value: LhCollapseKey \| LhCollapseKey[]) => void` | `@change` / `v-model` |
+
+:::tip[مُتحكَّم به / غير مُتحكَّم به]
+تمرير `value` يجعل المكوّن مُتحكَّمًا به؛ وتمرير `defaultValue` يستخدم الحالة الداخلية غير المُتحكَّم بها. يُطلق `onChange` في الوضعين. الـ v-model‏ `modelValue` في plus يُ map إلى ثلاثية React‏ `value` / `defaultValue` / `onChange` بنفس الدلالة.
+:::
+
+## حركة الفتح
+
+انتقال الارتفاع تحرّكه تقنية `grid-template-rows: 0fr / 1fr` في مصدر الأنماط (`lh-collapse__wrap` يبدّل ارتفاع الصف مع `lh-collapse__item--active`، دون قياس ارتفاع بـ JS) ويحترم `prefers-reduced-motion`. طبقة React مسؤولة فقط عن تبديل أسماء الفئات — لا حاجة لآلة حالات انتقال إضافية.
+
+## إمكانية الوصول
+
+متوافق مع نمط accordion من APG: العنوان هو `<button aria-expanded aria-controls>` حقيقي (داخل دلالة العنوان `<h3>`)، ومنطقة المحتوى هي `role="region"` مع `aria-labelledby`؛ ويُخرج المحتوى المطبوع من شجرة قارئ الشاشة عبر `aria-hidden`. يعمل التبديل بـ Enter / Space عبر دلالة الزر الأصلية؛ والعناصر المعطّلة تخرج من التفاعل عبر `disabled` الأصلية.
+
+## ref
+
+‏`forwardRef<HTMLDivElement>` — العنصر الجذر. لا يُمرّر `LhCollapseItem` أي ref (اتباعًا لشكل tab-pane في plus).
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/collapse'
+```

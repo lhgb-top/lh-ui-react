@@ -1,0 +1,56 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import EllipsisBasic from '@site/demos/ellipsis/basic'
+
+# Ellipsis
+
+テキスト省略：複数行は CSS line-clamp 優先、position="middle" は JS 截断（全端共通）。截断と状態換算はすべて @lh-ui/share/core/ellipsis の純関数を消費します。
+
+## 基本使い方
+
+<DemoBlock title="テキスト省略（1行 / 2行 / middle / 展開可能）">
+  <EllipsisBasic />
+</DemoBlock>
+
+```tsx
+import { LhEllipsis } from '@lh-ui/react'
+
+export default function Demo() {
+  const longText = 'lh-ui 是一个跨端组件库家族'
+
+  return (
+    <>
+      <LhEllipsis content={longText} />
+      <LhEllipsis content={longText} rows={2} />
+      <LhEllipsis content={longText} position="middle" />
+    </>
+  )
+}
+```
+
+## 制御された展開
+
+expanded を渡すと制御状態に。onExpandedChange は action クリックのたびに発火（書き戻し込み）：
+
+```tsx
+const [open, setOpen] = useState(false)
+<LhEllipsis content={longText} rows={2} expandable expanded={open} onExpandedChange={setOpen} />
+```
+
+## Ellipsis API
+
+| プロパティ | 説明 | 型 | デフォルト |
+| --- | --- | --- | --- |
+| content | string | `string` | — |
+| rows | number | `number` | `1` |
+| expandable | boolean | `boolean` | `false` |
+| expanded | boolean | `boolean` | — |
+| actionText | string | `string` | — |
+| position | 'end' \| 'middle' | `'end' \| 'middle'` | `'end'` |
+| ellipsisLabel | string | `string` | — |
+| sx | LhSxProps | `LhSxProps` | — |
+| onExpandedChange | (expanded: boolean) => void | `(expanded: boolean) => void` | — |
+| onClickAction | () => void | `() => void` | — |
+
+## アクセシビリティ
+
+- action は独立のフォーカス可能要素（role="button" + tabIndex={0}、Enter / Space で発動）、aria-expanded は展開状態に同期。

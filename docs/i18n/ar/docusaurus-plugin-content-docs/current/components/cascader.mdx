@@ -1,0 +1,112 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CascaderBasic from '@site/demos/cascader/basic'
+
+# Cascader منتقي متتالي
+
+منتقي متعدد المستويات يدعم الوضع المتحكَّم به / غير المتحكَّم به، والتحديد المتعدد، والتحديد في أي مستوى، وعرض المسار، والتصفية بالبحث، والتنقل بلوحة المفاتيح.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="تحديد متتالٍ متحكَّم به">
+  <CascaderBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhCascader } from '@lh-ui/react'
+import type { LhCascaderNode } from '@lh-ui/react'
+
+const options: LhCascaderNode[] = [
+  {
+    label: '浙江',
+    value: 'zhejiang',
+    children: [
+      {
+        label: '杭州',
+        value: 'hangzhou',
+        children: [{ label: '西湖', value: 'xihu' }],
+      },
+    ],
+  },
+  {
+    label: '江蘇',
+    value: 'jiangsu',
+    children: [
+      {
+        label: '南京',
+        value: 'nanjing',
+        children: [{ label: '夫子廟', value: 'fuzimiao' }],
+      },
+    ],
+  },
+]
+
+export default function Demo() {
+  const [value, setValue] = useState<(string | number)[]>([])
+
+  return (
+    <LhCascader
+      value={value}
+      options={options}
+      placeholder="اختر منطقة"
+      onChange={(next) => setValue(next)}
+    />
+  )
+}
+```
+
+## Cascader Props
+
+| الخاصية | الوصف | النوع | القيم المتاحة | الافتراضي |
+| --- | --- | --- | --- | --- |
+| value | القيمة المتحكَّم بها (مصفوفة قيم المسار) | `(string \| number)[]` | — | — |
+| defaultValue | القيمة الافتراضية غير المتحكَّم بها | `(string \| number)[]` | — | — |
+| options | شجرة الخيارات المتتالية | `LhCascaderNode[]` | — | `[]` |
+| placeholder | عنصر نائب | `string` | — | احتياط حزمة اللغة |
+| disabled | معطّل | `boolean` | — | `false` |
+| readonly | للقراءة فقط | `boolean` | — | `false` |
+| clearable | قابل للمسح | `boolean` | — | `true` |
+| size | الحجم | `'small' \| 'medium' \| 'large'` | — | يُكتسَب من ConfigProvider |
+| showAllLevels | هل يشمل العرض المسار الكامل | `boolean` | — | `true` |
+| checkStrictly | السماح بتحديد أي عقدة | `boolean` | — | `false` |
+| emitPath | هل تحمل القيمة المسار الكامل | `boolean` | — | `true` |
+| multiple | تحديد متعدد | `boolean` | — | `false` |
+| cascading | توسيع المستوى الأدنى عند التحويم | `boolean` | — | `true` |
+| separator | فاصل المسار | `string` | — | `'/'` |
+| collapseTags | طي وسوم التحديد المتعدد | `boolean` | — | `false` |
+| filterable | قابل للبحث | `boolean` | — | `false` |
+| itemConfig | أسماء بديلة للحقول المخصصة | `LhCascaderItemConfig` | — | `{}` |
+| ariaLabel | وسم إمكانية الوصول | `string` | — | — |
+| placement | موضع اللوحة | `LhPlacement` | — | `'bottom-start'` |
+| sx | خصائص تخطيط سريعة | `SxProps` | — | — |
+
+### LhCascaderNode
+
+| الخاصية | الوصف | النوع |
+| --- | --- | --- |
+| label | النص المعروض للعقدة | `string` |
+| value | قيمة العقدة | `string \| number` |
+| disabled | تعطيل هذه العقدة | `boolean` |
+| leaf | علامة الورقة (تصريح صريح بأن العقدة ورقية) | `boolean` |
+| children | العقد الفرعية | `LhCascaderNode[]` |
+
+## أحداث Cascader
+
+| الحدث | الوصف | توقيع رد النداء | المقابل في Vue |
+| --- | --- | --- | --- |
+| onChange | تغيّر التحديد (القيمة + مسار العقد الكامل؛ المسار null في التحديد المتعدد / المسح) | `(value: (string \| number)[], path: LhCascaderNode[] \| null) => void` | `@change` |
+| onClear | يُطلق عند المسح | `() => void` | — |
+
+## التفاعل مع لوحة المفاتيح
+
+المُشغِّل هو `role="combobox"`: يفتح `ArrowDown` / `ArrowUp` اللوحة وينقل التركيز إلى العمود الأول / الأخير، ويغلقها `Escape` مع إعادة التركيز إلى حقل الإدخال. اللوحة هي `role="dialog"` وكل عمود هو `role="listbox"`: يتحرك السهمان أعلى / أسفل داخل العمود (متخطيًا العناصر المعطّلة)، ويوسّع السهم الأيمن / يدخل العمود التالي، ويعود السهم الأيسر إلى العمود السابق، و`Enter` / `Space` يعادلان النقر. في الوضع المتعدد، الضغط على `Backspace` والإدخال فارغ يزيل آخر عنصر محدد.
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— العنصر الجذر للمُشغِّل. يكشف `LhCascaderInstance` عن `open()` / `close()` / `toggle()` / `clear()` / `isOpen`.
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/cascader'
+```

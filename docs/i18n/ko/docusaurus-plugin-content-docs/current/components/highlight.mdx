@@ -1,0 +1,62 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import HighlightBasic from '@site/demos/highlight/basic'
+
+# Highlight
+
+키워드 하이라이트: `@lh-ui/share/core/highlight`의 `splitByKeywords`로 콘텐츠를 plain / hit 세그먼트로 분할하여(기본값은 대소문자 정규화, 겹치는 키워드는 가장 긴 일치가 우선, 정규식 메타 문자는 이스케이프) 히트를 `<mark class="lh-highlight__mark">`로 렌더링합니다. 모든 로직은 `@lh-ui/share/core/highlight`에서 소비하므로 분할 의미는 모든 플랫폼에서 동일합니다.
+
+## 기본 사용법
+
+<DemoBlock title="Highlight (단일 키워드 / 여러 키워드 / 대소문자 구분 / 잘라내기)">
+  <HighlightBasic />
+</DemoBlock>
+
+```tsx
+import { LhHighlight } from '@lh-ui/react'
+
+const content = 'lh-ui 是一个跨端组件库家族，双血脉架构，八仓齐发'
+
+export default function Demo() {
+  return (
+    <>
+      <LhHighlight content={content} keywords="跨端" />
+      <LhHighlight content={content} keywords={['lh-ui', '家族', '不存在']} />
+      <LhHighlight content={content} keywords="LH-UI" caseSensitive />
+      <LhHighlight content={content} keywords="双血脉" maxLength={16} />
+    </>
+  )
+}
+```
+
+## 히트 세그먼트 커스텀 렌더링
+
+`renderMark`는 히트 세그먼트의 렌더링을 대신합니다 (해당 세그먼트에는 기본 `<mark>`가 렌더링되지 않습니다). 프레임워크 독립적인 `LhHighlightSegment`(`text` / `hit` / `keyword` / `index`)를 받습니다:
+
+```tsx
+<LhHighlight
+  content={content}
+  keywords="跨端"
+  renderMark={(segment) => <em className="my-hit">{segment.text}</em>}
+/>
+```
+
+`highlightClass` / `highlightStyle`는 기본 `<mark>`에 클래스 / 인라인 스타일 문자열을 추가하며 대체하지 않습니다.
+
+## Highlight API
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| content | 텍스트 콘텐츠 (필수) | `string` | — |
+| keywords | 하이라이트할 키워드 (겹침 시 가장 긴 일치가 우선) | `string | string[]` | — |
+| caseSensitive | 대소문자 구분 매칭 (기본값: 구분 안 함) | `boolean` | — |
+| highlightClass | mark 요소에 추가할 클래스 | `string` | — |
+| highlightStyle | mark 요소의 인라인 스타일 문자열 | `string` | — |
+| maxLength | 분할 전 콘텐츠를 이 길이로 잘라냄 (`…` 추가) | `number` | — |
+| highlightLabel | 접근성 이름 (기본값: 콘텐츠 첫 40자) | `string` | — |
+| renderMark | 히트 세그먼트 커스텀 렌더러 (기본 mark 대체) | `(segment: LhHighlightSegment) => ReactNode` | — |
+| sx | 레이아웃 간편 props | `LhSxProps` | — |
+
+## 접근성
+
+- 루트 요소는 `aria-label`을 가집니다 (`highlightLabel`이 있으면 그것, 없으면 콘텐츠의 첫 40자).
+- 히트 세그먼트는 네이티브 `<mark>` 요소를 사용하여 스크린 리더가 하이라이트로 읽어줍니다.

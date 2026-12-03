@@ -1,0 +1,97 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import DescriptionsBasic from '@site/demos/descriptions/basic'
+
+# Descriptions
+
+Visualización agrupada de pares clave-valor (etiqueta + contenido) con número de columnas por fila, expansión entre columnas y disposición tabular con borde. Es isomorfa a `LhDescriptions` de lh-ui-plus: el array `items` de plus se especializa en el componente hijo `LhDescriptionsItem` en React, y la normalización de filas comparte las mismas funciones puras de share core.
+
+## Uso básico
+
+<DemoBlock title="Uso básico">
+  <DescriptionsBasic />
+</DemoBlock>
+
+```tsx
+import { LhDescriptions, LhDescriptionsItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhDescriptions title="Ficha de la obra">
+      <LhDescriptionsItem label="Obra">Panorama del río en primavera</LhDescriptionsItem>
+      <LhDescriptionsItem label="Autor">Mobai</LhDescriptionsItem>
+      <LhDescriptionsItem label="Estilo">Xieyi (pincelada libre)</LhDescriptionsItem>
+      <LhDescriptionsItem label="Notas" span={2}>
+        Montañas lejanas en tinta clara, primer plano punteado en tinta densa.
+      </LhDescriptionsItem>
+    </LhDescriptions>
+  )
+}
+```
+
+## Con borde y expansión
+
+`border` activa la disposición tabular; `column` controla cuántas columnas de elementos hay por fila; el `span` de un elemento expande columnas — si excede el ancho restante de la fila se ajusta a él, las filas completas saltan automáticamente y la última fila incompleta se rellena con un marcador de posición.
+
+```tsx
+import { LhDescriptions, LhDescriptionsItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhDescriptions title="Con borde (dos columnas)" border column={2}>
+      <LhDescriptionsItem label="Obra">Panorama del río en primavera</LhDescriptionsItem>
+      <LhDescriptionsItem label="Autor">Mobai</LhDescriptionsItem>
+      <LhDescriptionsItem label="Notas" span={2}>Tinta clara lejos, puntos densos cerca.</LhDescriptionsItem>
+    </LhDescriptions>
+  )
+}
+```
+
+## Correspondencia de API con plus
+
+El array de datos `items` y los slots de plus se fusionan en la forma de componente hijo en React:
+
+| plus | React |
+| --- | --- |
+| El trío label / value / span del array `items` | `<LhDescriptionsItem label span>Contenido</LhDescriptionsItem>` |
+| El slot con nombre `#title` | La prop `title` (`ReactNode`) |
+| Los slots con ámbito `item-*` (contenido personalizado) | Los children de `LhDescriptionsItem` (`ReactNode`) |
+
+## LhDescriptions Props
+
+| Prop | Descripción | Tipo | Por defecto |
+| --- | --- | --- | --- |
+| title | Título de la lista de descripciones (ReactNode, fusiona el slot `#title` de plus) | `ReactNode` | — |
+| column | Número de columnas de elementos por fila | `number` | `3` |
+| border | Si se muestra el borde | `boolean` | `false` |
+| sx | Props de diseño abreviado | `SxProps` | — |
+
+### LhDescriptionsItem Props
+
+| Prop | Descripción | Tipo | Por defecto |
+| --- | --- | --- | --- |
+| label | Etiqueta del elemento (se renderiza como `<dt>`) | `string` | — |
+| span | Número de columnas ocupadas (se ajusta si excede column o el ancho restante) | `number` | `1` |
+| children | Contenido del elemento (se renderiza como `<dd>`, fusiona el value de plus y el slot con ámbito por elemento) | `ReactNode` | — |
+
+## Reglas de división en filas y expansión
+
+Las filas se normalizan con la función pura `buildDescriptionRows` de share core (misma fuente que plus): `span` vale 1 por defecto, los valores no válidos (no numéricos / ≤ 0) se tratan como 1; si excede el ancho restante de la fila se ajusta a él (al menos 1 columna); las filas completas saltan automáticamente; la última fila incompleta se rellena con el marcador `lh-descriptions__filler`.
+
+:::tip[Recolección de elementos]
+Los elementos se recogen con `React.Children`: la agrupación con Fragment y el renderizado condicional (`{cond && <LhDescriptionsItem />}`) se aplanan, y los hijos que no son `LhDescriptionsItem` se ignoran. `LhDescriptionsItem` es un componente descriptor que no renderiza DOM por sí mismo — la disposición de filas y el ajuste de expansión deben calcularse fila a fila, de modo que la estructura dl / dt / dd la renderiza `LhDescriptions`.
+:::
+
+## Accesibilidad
+
+Estructura semántica de lista de descripciones: cada fila es un `<dl>`, con las etiquetas como `<dt>` y el contenido como `<dd>`; los lectores de pantalla lo anuncian con la semántica de lista de descripciones. El marcador de relleno lleva `aria-hidden="true"` y se retira del árbol del lector de pantalla. Los márgenes por defecto del navegador en `dl` / `dt` / `dd` están anulados por la fuente de estilos, sin alterar las filas flex.
+
+## ref
+
+`forwardRef<HTMLDivElement>` — el elemento raíz. `LhDescriptionsItem` es un componente descriptor: no renderiza DOM ni reenvía la ref.
+
+## Estilos
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/descriptions'
+```

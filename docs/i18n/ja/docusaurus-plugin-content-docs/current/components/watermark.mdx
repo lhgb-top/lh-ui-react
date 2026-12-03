@@ -1,0 +1,50 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import WatermarkBasic from '@site/demos/watermark/basic'
+
+# Watermark
+
+ウォーターマーク：単位 tile を canvas で離屏生成した dataURL を背景タイル敷き詰め、保護対象の上に重ねます（pointer-events:none + 選択防止）。テキストと画像の 2 モード。H5 は MutationObserver による改竄自己修復を搭載。
+
+## 基本使い方
+
+<DemoBlock title="テキストウォーターマーク（\n で複数行）">
+  <WatermarkBasic />
+</DemoBlock>
+
+```tsx
+import { LhWatermark } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhWatermark content="lh-ui 家族" fontSize={16} gapX={120}>
+      <div>受保护内容</div>
+    </LhWatermark>
+  )
+}
+```
+
+## 画像ウォーターマークと全画面
+
+image は content より優先；fullscreen はビューポートを fixed で覆います：
+
+```tsx
+<LhWatermark image="/logo.png" opacity={0.2} fullscreen />
+```
+
+## Watermark API
+
+| プロパティ | 説明 | 型 | デフォルト |
+| --- | --- | --- | --- |
+| content | string | `string` | — |
+| image | string | `string` | — |
+| opacity | number | `number` | `0.15` |
+| rotate | number | `number` | `-22` |
+| gapX | number | `number` | `100` |
+| gapY | number | `number` | — |
+| fontSize | number | `number` | `14` |
+| fontColor | string | `string` | — |
+| zIndex | number | `number` | `100` |
+| fullscreen | boolean | `boolean` | `false` |
+| disabled | boolean | `boolean` | `false` |
+| sx | LhSxProps | `LhSxProps` | — |
+| children | ReactNode | `ReactNode` | — |

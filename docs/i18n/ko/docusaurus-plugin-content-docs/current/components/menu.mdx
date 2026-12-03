@@ -1,0 +1,170 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import MenuBasic from '@site/demos/menu/basic'
+
+# Menu 내비게이션 메뉴
+
+웹사이트에 내비게이션을 제공하는 메뉴 컴포넌트입니다. 가로 / 세로 두 가지 레이아웃 모드, 하위 메뉴의 인라인 펼침과 플라이아웃 패널, 아이콘 바로 접기, 아코디언 단일 펼침, 완전한 키보드 내비게이션을 지원합니다.
+
+## 기본 사용법
+
+<DemoBlock title="기본 사용법">
+  <MenuBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhMenu, LhMenuItem, LhSubMenu } from '@lh-ui/react'
+
+export default function Demo() {
+  const [active, setActive] = useState('gallery')
+
+  return (
+    <LhMenu defaultValue="gallery" defaultOpeneds={['works']} onSelect={(key) => setActive(key)}>
+      <LhMenuItem index="gallery">갤러리 홈</LhMenuItem>
+      <LhSubMenu index="works" title="작품 관리">
+        <LhMenuItem index="works-list">작품 목록</LhMenuItem>
+        <LhMenuItem index="works-upload">작품 업로드</LhMenuItem>
+      </LhSubMenu>
+      <LhMenuItem index="coming" disabled>
+        곧 공개됩니다
+      </LhMenuItem>
+    </LhMenu>
+  )
+}
+```
+
+## 가로 모드
+
+`mode="horizontal"`이면 루트가 상단 바 메뉴(`role="menubar"`)가 되고, 하위 메뉴는 호버 / 클릭 시 트리거 아래에서 플라이아웃됩니다. 중첩된 하위 메뉴는 오른쪽에서 펼쳐집니다.
+
+```tsx
+import { LhMenu, LhMenuItem, LhSubMenu } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhMenu mode="horizontal" defaultValue="home">
+      <LhMenuItem index="home">홈</LhMenuItem>
+      <LhSubMenu index="works" title="작품 관리">
+        <LhMenuItem index="works-list">작품 목록</LhMenuItem>
+        <LhMenuItem index="works-upload">작품 업로드</LhMenuItem>
+      </LhSubMenu>
+    </LhMenu>
+  )
+}
+```
+
+## 접기 모드와 아코디언
+
+세로 모드에서 `collapse`를 전달하면 아이콘 바로 접힙니다(하위 메뉴는 플라이아웃 패널로 변경). `uniqueOpened`는 아코디언을 켭니다: 동시에 하나의 하위 메뉴만 펼칠 수 있고, 다시 클릭하면 접힙니다(모두 접는 것도 허용).
+
+```tsx
+import { LhMenu, LhMenuItem, LhSubMenu } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhMenu collapse uniqueOpened defaultValue="works-list" defaultOpeneds={['works']}>
+      <LhSubMenu index="works" title="작품 관리">
+        <LhMenuItem index="works-list">작품 목록</LhMenuItem>
+        <LhMenuItem index="works-upload">작품 업로드</LhMenuItem>
+      </LhSubMenu>
+      <LhSubMenu index="settings" title="계정 설정">
+        <LhMenuItem index="profile">프로필</LhMenuItem>
+      </LhSubMenu>
+    </LhMenu>
+  )
+}
+```
+
+## 그룹
+
+`LhMenuItemGroup`은 자식 항목 위에 선택할 수 없는 그룹 제목을 렌더링합니다.
+
+```tsx
+import { LhMenu, LhMenuItem, LhMenuItemGroup } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhMenu>
+      <LhMenuItemGroup title="그룹 1">
+        <LhMenuItem index="a">항목 A</LhMenuItem>
+        <LhMenuItem index="b">항목 B</LhMenuItem>
+      </LhMenuItemGroup>
+      <LhMenuItemGroup title="그룹 2">
+        <LhMenuItem index="c">항목 C</LhMenuItem>
+      </LhMenuItemGroup>
+    </LhMenu>
+  )
+}
+```
+
+## Menu Props
+
+| 속성 | 설명 | 타입 | 선택 값 | 기본값 |
+| --- | --- | --- | --- | --- |
+| value | 현재 활성 항목(제어; plus의 `modelValue`에 해당) | `string` | — | — |
+| defaultValue | 현재 활성 항목(비제어 기본값) | `string` | — | — |
+| mode | 레이아웃 모드 | `'horizontal' \| 'vertical'` | — | `'vertical'` |
+| collapse | 세로 메뉴를 아이콘 바로 접기(하위 메뉴는 플라이아웃 패널로) | `boolean` | — | `false` |
+| defaultOpeneds | 기본으로 펼칠 하위 메뉴 키(비제어) | `string[]` | — | `[]` |
+| openeds | 펼친 하위 메뉴 키(제어) | `string[]` | — | — |
+| uniqueOpened | 아코디언: 동시에 하나의 하위 메뉴만 펼치기 | `boolean` | — | `false` |
+| sx | 간편 레이아웃 속성 | `SxProps` | — | — |
+
+### MenuItem Props
+
+| 속성 | 설명 | 타입 | 기본값 |
+| --- | --- | --- | --- |
+| index | 고유 식별자(필수. 활성 상태의 키) | `string` | — |
+| disabled | 비활성화 여부(tabindex -1 + aria-disabled) | `boolean` | `false` |
+| children | 항목 내용 | `ReactNode` | — |
+| sx | 간편 레이아웃 속성 | `SxProps` | — |
+
+### LhSubMenu Props
+
+| 속성 | 설명 | 타입 | 기본값 |
+| --- | --- | --- | --- |
+| index | 고유 식별자(필수. 펼침 상태의 키) | `string` | — |
+| title | 제목(ReactNode. plus의 `#title` 슬롯에 해당) | `ReactNode` | — |
+| disabled | 비활성화 여부(비활성화 시 펼칠 수 없음) | `boolean` | `false` |
+| children | 자식 내용(LhMenuItem / LhSubMenu는 재귀적으로 중첩 가능) | `ReactNode` | — |
+| sx | 간편 레이아웃 속성 | `SxProps` | — |
+
+### MenuItemGroup Props
+
+| 속성 | 설명 | 타입 | 기본값 |
+| --- | --- | --- | --- |
+| title | 그룹 제목(ReactNode. plus의 `#title` 슬롯에 해당) | `ReactNode` | — |
+| children | 그룹 내 항목 | `ReactNode` | — |
+| sx | 간편 레이아웃 속성 | `SxProps` | — |
+
+## Menu 이벤트
+
+| 이벤트 | 설명 | 콜백 시그니처 | Vue 대응 |
+| --- | --- | --- | --- |
+| onSelect | 리프 항목이 선택되었을 때(`indexPath`는 하위 메뉴 키 체인, 예: `['works', 'works-list']`) | `(index: string, indexPath: string[]) => void` | `@select` |
+| onOpen | 하위 메뉴가 펼쳐졌을 때 | `(index: string, indexPath: string[]) => void` | `@open` |
+| onClose | 하위 메뉴가 접혔을 때 | `(index: string, indexPath: string[]) => void` | `@close` |
+| onOpenedsChange | 펼쳐진 하위 메뉴 키 목록이 변했을 때 | `(openeds: string[]) => void` | `@update:openeds` |
+
+:::tip[제어 / 비제어]
+`value`를 전달하면 제어 모드, `defaultValue`를 전달하면 비제어 내부 상태로 동작합니다. 펼쳐진 하위 메뉴 키도 마찬가지입니다(`openeds` / `defaultOpeneds` / `onOpenedsChange`). 두 모드 모두에서 콜백이 발생합니다. 중첩된 하위 메뉴의 `onSelect`는 체인을 따라 단계적으로 버블업되고(plus의 중첩 re-provide에 부합), `indexPath`는 각 단계의 index가 앞에 누적됩니다.
+:::
+
+## 키보드 상호작용
+
+세로 모드에서는 루트 노드가 ↑/↓ 포커스 이동을 위임합니다: 가시 항목 = 리프 항목 + 하위 메뉴 제목(DOM 순서 = 시각 순서)이며, 하위 메뉴 제목 ↔ 패널 내 항목 경계를 넘어 순환 이동하고, 비활성 항목과 접힌 패널 내부 항목은 건너뜁니다. `Home` / `End`는 첫 / 마지막 가시 항목으로 이동합니다. 리프 항목은 `Enter` / `Space`로 활성화하고, 하위 메뉴 제목은 `Enter` / `Space` / `→`로 펼치며(`←` / `Escape`로 접기), 가로 모드는 제목 자체의 `→` / `←` 의미를 유지하고 루트의 상하 이동은 하지 않습니다.
+
+## 접근성
+
+루트 노드는 세로 모드에서 `role="menu"`, 가로 모드에서 `role="menubar"`입니다. 리프 항목은 `role="menuitem"`이며 비활성화 시 `aria-disabled`를 출력합니다. 하위 메뉴 제목은 `role="menuitem"` + `aria-expanded` / `aria-haspopup` / `aria-controls`이고, 패널은 `role="menu"`이며 `aria-label`로 레이블이 지정됩니다(share 언어 팩의 `menu.submenuLabel` 사용). 접힌 인라인 패널은 `aria-hidden`으로 접근성 트리에서 제외됩니다.
+
+## ref
+
+`forwardRef<HTMLUListElement>` —— 루트 목록 요소.
+
+## 스타일
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/menu'
+```

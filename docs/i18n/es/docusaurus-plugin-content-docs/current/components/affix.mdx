@@ -1,0 +1,92 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import AffixBasic from '@site/demos/affix/basic'
+
+# Affix
+
+Fijado al hacer scroll (arriba o abajo). Usa IntersectionObserver para detectar cuándo el
+placeholder sale del viewport (sin sobrecoste de throttling de scroll; recurre a un listener
+de scroll cuando IO no está disponible).
+
+## Uso básico
+
+<DemoBlock title="Fijo arriba / abajo (desplaza la página hacia abajo)">
+  <AffixBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhAffix, useLhLocale } from '@lh-ui/react'
+
+export default function Demo() {
+  const { t } = useLhLocale()
+  const [topFixed, setTopFixed] = useState(false)
+  const [bottomFixed, setBottomFixed] = useState(false)
+
+  return (
+    <div className="demo-col">
+      <div className="demo-affix-zone">
+        <LhAffix offsetTop={8} onChange={setTopFixed}>
+          <div className="demo-affix-bar">{t('docs.affix.topBar')}</div>
+        </LhAffix>
+        <p className="demo-affix-text">{t('docs.affix.zoneHint')}</p>
+      </div>
+      <p>
+        {t('docs.affix.topState')}
+        {topFixed ? t('docs.affix.fixed') : t('docs.affix.unfixed')}
+      </p>
+      <div className="demo-affix-zone">
+        <LhAffix offsetBottom={8} onChange={setBottomFixed}>
+          <div className="demo-affix-bar">{t('docs.affix.bottomBar')}</div>
+        </LhAffix>
+        <p className="demo-affix-text">{t('docs.affix.zoneHint')}</p>
+      </div>
+      <p>
+        {t('docs.affix.bottomState')}
+        {bottomFixed ? t('docs.affix.fixed') : t('docs.affix.unfixed')}
+      </p>
+    </div>
+  )
+}
+```
+
+`offsetBottom` activa el fijado inferior (con prioridad sobre `offsetTop`); `target`
+selecciona el contenedor de scroll a escuchar (por defecto, el viewport).
+
+## Affix Props
+
+| Propiedad | Descripción | Tipo | Opciones | Por defecto |
+| --- | --- | --- | --- | --- |
+| offsetTop | Distancia (px) desde el borde superior del viewport que activa el fijado superior | `number` | — | `0` |
+| offsetBottom | Distancia (px) desde el borde inferior del viewport que activa el fijado inferior (prioridad sobre offsetTop) | `number` | — | `0` |
+| target | Contenedor de scroll a escuchar (selector o elemento; por defecto, el viewport) | `string \| HTMLElement` | — | — |
+| children | Contenido del affix (slot por defecto de plus) | `ReactNode` | — | — |
+| sx | Atajo de maquetación | `SxProps` | — | — |
+
+## Eventos de Affix
+
+| Evento | Descripción | Firma del callback | Equivalente en Vue |
+| --- | --- | --- | --- |
+| onChange | Se emite cuando el estado fijo cambia (al entrar o salir del fijado superior / inferior) | `(fixed: boolean) => void` | `@change` |
+
+:::tip[Equivalencia con Vue]
+`offsetTop` / `offsetBottom` / `target` / `sx` coinciden con las props de `LhAffix` de
+lh-ui-plus; React no tiene slots, así que el slot por defecto de plus se fusiona en
+`children`, y `@change` se corresponde con `onChange`.
+:::
+
+:::tip[Sin saltos de maquetación]
+En estado fijo, el placeholder mantiene la altura del flujo con una altura explícita y el
+elemento fijo adopta el ancho del placeholder, de modo que el contenido no vibra al
+desplazarse.
+:::
+
+:::tip[Accesibilidad]
+Sin role especial; el estado fijo no altera el orden de foco del flujo del documento, y la
+capa del elemento fijo usa `--lh-affix-z-index` (900 por defecto).
+:::
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/affix'
+```

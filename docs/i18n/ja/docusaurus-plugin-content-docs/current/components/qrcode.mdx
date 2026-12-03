@@ -1,0 +1,54 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import QrcodeBasic from '@site/demos/qrcode/basic'
+
+# Qrcode
+
+QRコードレンダラー：`@lh-ui/share/core/qrcode` の独自純 JS エンコーダ（ISO/IEC 18004 の完全パイプライン：バイトモード UTF-8、Reed-Solomon 誤り訂正、8 種マスクのペナルティ選択、バージョン 1-40）で `value` をエンコードし、行列をインライン SVG（`span.lh-qrcode > svg.__svg`）として描画します。各黒モジュールは 1 つの `<path>` 内の 1×1 矩形となります（`qrcodeToSvgPath`）。
+
+- **空状態**：空の `value`、または指定 `level` でバージョン 40 の容量を超える `value` は、安全に低下させます — ルートノードは（アクセシビリティ属性を保持したまま）マウントされ続け、`<svg>` は描画されません。`encodeQrcode` は容量超過で例外を投げるため、コンポーネント層が `try/catch` で守ります。
+- **決定性**：行列は `[value, level, version, margin]` でメモ化されるため、同じ props で再描画すれば常に同一のパスになります。
+- `version` は 1-40 を指定可能。`0`（既定）は収まる最小バージョンを自動選択します。`margin` はモジュール単位のクワイエットゾーン（既定 4、仕様の最小値）です。
+- SVG の `viewBox` は `0 0 total total`（`total = size + 2 * margin`、クワイエットゾーン込みのモジュール数）のため、クワイエットゾーンは常に描画され、どのような `size` でもスキャン可能なまま保たれます。
+
+## 基本的な使い方
+
+<DemoBlock title="Qrcode（既定 / 高誤り訂正 / 中国語 / バージョン固定）">
+  <QrcodeBasic />
+</DemoBlock>
+
+```tsx
+import { LhQrcode } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhQrcode value="https://lh-ui.lhgb.top" />
+      <LhQrcode value="https://lh-ui.lhgb.top" level="H" color="#E4007E" />
+      <LhQrcode value="lh-ui 跨端组件库家族" size={160} margin={2} />
+      <LhQrcode value="version 锁定 v5" version={5} bgColor="#F2F3F5" />
+    </>
+  )
+}
+```
+
+## 誤り訂正レベル
+
+レベルが高いほど容量を犠牲にして耐性を高めます：`L` はコード語の約 7%、`M` は約 15%、`Q` は約 25%、`H` は約 30% を復旧します。ロゴの重なりや印刷の摩耗で一部が隠れる可能性がある場合は `H` を、 dense な内容には `L` を選んでください。レベルはインターリーブされたブロック構成を変えるため、同じ `value` でも描画されるパスは異なります。
+
+## Qrcode API
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| value | エンコードするテキスト（UTF-8、中国語対応。空 = 空状態） | `string` | `''` |
+| level | 誤り訂正レベル | `'L' \| 'M' \| 'Q' \| 'H'` | `'M'` |
+| version | QR バージョン 1-40（0 = 自動、収まる最小版） | `number` | `0` |
+| margin | モジュール単位のクワイエットゾーン | `number` | `4` |
+| color | モジュール（前景）色 | `string` | テーマトークン |
+| bgColor | 背景色（省略 = 背景矩形なし） | `string` | — |
+| size | 描画サイズ px（svg の幅 / 高さ） | `number` | `120` |
+| sx | レイアウト用 props | `LhSxProps` | — |
+
+## アクセシビリティ
+
+- ルートには `role="img"` と `aria-label` があります：空でない場合はエンコードされたテキスト自体が設定され、支援技術がコードの内容（例えば URL）を読み上げられます。空状態はローカライズされた汎用ラベルにフォールバックします。
+- インタラクティブな挙動はありません：このコンポーネントは表示専用です。

@@ -26,7 +26,13 @@ export {
   type LhThemeableComponent,
 } from './components/config-provider'
 
-export { LhButton, useLhButton, type LhButtonProps, type LhButtonType, type LhButtonSize } from './components/button'
+export {
+  LhButton,
+  useLhButton,
+  type LhButtonProps,
+  type LhButtonType,
+  type LhButtonSize,
+} from './components/button'
 
 export { LhIcon, useLhIcon, type LhIconProps, type LhIconSize } from './components/icon'
 
@@ -80,12 +86,7 @@ export { LhSwitch, useLhSwitch, type LhSwitchProps, type LhSwitchSize } from './
 
 export { LhRate, useLhRate, type LhRateProps } from './components/rate'
 
-export {
-  LhSlider,
-  useLhSlider,
-  type LhSliderProps,
-  type LhSliderValue,
-} from './components/slider'
+export { LhSlider, useLhSlider, type LhSliderProps, type LhSliderValue } from './components/slider'
 
 export {
   LhInput,
@@ -132,6 +133,34 @@ export {
 } from './components/select'
 
 export {
+  LhColorPicker,
+  useLhColorPicker,
+  type LhColorPickerProps,
+  type LhColorPickerInstance,
+} from './components/color-picker'
+
+export {
+  LhInputTag,
+  useLhInputTag,
+  type LhInputTagProps,
+  type LhInputTagInstance,
+} from './components/input-tag'
+
+export {
+  LhCountdown,
+  useLhCountdown,
+  type LhCountdownProps,
+  type LhCountdownInstance,
+} from './components/countdown'
+
+export {
+  LhCarousel,
+  useLhCarousel,
+  type LhCarouselProps,
+  type LhCarouselInstance,
+} from './components/carousel'
+
+export {
   LhCascader,
   useLhCascader,
   type LhCascaderProps,
@@ -141,11 +170,7 @@ export {
   type LhCascaderItemConfig,
 } from './components/cascader'
 
-export {
-  LhDatePicker,
-  useLhDatePicker,
-  type LhDatePickerProps,
-} from './components/date-picker'
+export { LhDatePicker, useLhDatePicker, type LhDatePickerProps } from './components/date-picker'
 
 export {
   LhTimePicker,
@@ -207,12 +232,7 @@ export {
   type LhGridSpan,
 } from './components/grid'
 
-export {
-  LhCard,
-  useLhCard,
-  type LhCardProps,
-  type LhCardShadow,
-} from './components/card'
+export { LhCard, useLhCard, type LhCardProps, type LhCardShadow } from './components/card'
 
 export { LhEmpty, useLhEmpty, type LhEmptyProps } from './components/empty'
 
@@ -235,11 +255,16 @@ export {
   type LhAvatarFit,
 } from './components/avatar'
 
+export { LhStatistic, useLhStatistic, type LhStatisticProps } from './components/statistic'
+
 export {
-  LhStatistic,
-  useLhStatistic,
-  type LhStatisticProps,
-} from './components/statistic'
+  LhChart,
+  useLhChart,
+  type LhChartProps,
+  type LhChartType,
+  type LhChartData,
+  type LhChartLegendItem,
+} from './components/chart'
 
 export {
   LhSkeleton,
@@ -253,7 +278,14 @@ export {
 
 export { LhAlert, useLhAlert, type LhAlertProps, type LhAlertType } from './components/alert'
 
-export { LhSpinner, useLhSpinner, type LhSpinnerProps, type LhSpinnerSize } from './components/spinner'
+export { LhResult, useLhResult, type LhResultProps } from './components/result'
+
+export {
+  LhSpinner,
+  useLhSpinner,
+  type LhSpinnerProps,
+  type LhSpinnerSize,
+} from './components/spinner'
 
 export {
   LhSegmented,
@@ -499,11 +531,84 @@ export {
 } from './components/upload'
 
 // ── VirtualList 虚拟列表 ────────────────────────────────────────────────
+export { LhVirtualList, useLhVirtualList, type LhVirtualListProps } from './components/virtual-list'
+
+// ── List 滚动列表 ───────────────────────────────────────────────────────
+export { LhList, useLhList, type LhListProps } from './components/list'
+export { LhSearch, useLhSearch, type LhSearchProps } from './components/search'
+export { LhPullRefresh, useLhPullRefresh, type LhPullRefreshProps } from './components/pull-refresh'
 export {
-  LhVirtualList,
-  useLhVirtualList,
-  type LhVirtualListProps,
-} from './components/virtual-list'
+  LhIndexBar,
+  LhIndexBarGroup,
+  LhIndexBarItem,
+  useLhIndexBar,
+  LhIndexBarContext,
+  type LhIndexBarProps,
+  type LhIndexBarGroupProps,
+  type LhIndexBarItemProps,
+  type LhIndexBarContextValue,
+} from './components/index-bar'
+export { LhWatermark, useLhWatermark, type LhWatermarkProps } from './components/watermark'
+export {
+  LhCircleProgress,
+  useLhCircleProgress,
+  type LhCircleProgressProps,
+  type LhCircleProgressFormatter,
+  type LhCircleProgressLinecap,
+} from './components/circle-progress'
+export { LhEllipsis, useLhEllipsis, type LhEllipsisProps } from './components/ellipsis'
+export { LhHighlight, useLhHighlight, type LhHighlightProps } from './components/highlight'
+export {
+  LhImagePreview,
+  useLhImagePreview,
+  type LhImagePreviewProps,
+  type LhImagePreviewRef,
+} from './components/image-preview'
+export {
+  LhQrcode,
+  useLhQrcode,
+  type LhQrcodeProps,
+  type LhQrcodeEccLevel,
+} from './components/qrcode'
+export {
+  LhSignature,
+  useLhSignature,
+  type LhSignatureProps,
+  type LhSignatureRef,
+  type LhSignaturePoint,
+} from './components/signature'
+export {
+  LhFloatingPanel,
+  useLhFloatingPanel,
+  type LhFloatingPanelProps,
+  type LhFloatingPanelAnchor,
+} from './components/floating-panel'
+export { LhNavbar, useLhNavbar, type LhNavbarProps } from './components/navbar'
+export {
+  LhTabbar,
+  useLhTabbar,
+  TABBAR_HEIGHT,
+  type LhTabbarProps,
+  type LhTabbarItem,
+} from './components/tabbar'
+export {
+  LhActionSheet,
+  useLhActionSheet,
+  type LhActionSheetProps,
+  type LhActionSheetItem,
+} from './components/action-sheet'
+export {
+  LhNoticeBar,
+  useLhNoticeBar,
+  type LhNoticeBarProps,
+  type LhNoticeBarMode,
+} from './components/notice-bar'
+export {
+  LhBarcode,
+  useLhBarcode,
+  type LhBarcodeProps,
+  type LhBarcodeType,
+} from './components/barcode'
 
 // ── Hooks ───────────────────────────────────────────────────────────────
 export {

@@ -1,0 +1,81 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import DatePickerBasic from '@site/demos/date-picker/basic'
+
+# DatePicker 日期選擇器
+
+日期選擇器，支援日期 / 月份 / 年份三種面板模式、受控 / 非受控、鍵盤網格導航與清空。
+
+## 基礎用法
+
+<DemoBlock title="受控選擇">
+  <DatePickerBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhDatePicker } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState<Date | null>(null)
+
+  return (
+    <LhDatePicker
+      value={value}
+      onChange={(val) => setValue(val as Date | null)}
+    />
+  )
+}
+```
+
+## DatePicker Props
+
+| 屬性 | 說明 | 類型 | 可選值 | 預設值 |
+| --- | --- | --- | --- | --- |
+| value | 受控值 | `Date \| [Date, Date] \| null` | — | — |
+| defaultValue | 非受控預設值 | `Date \| [Date, Date] \| null` | — | `null` |
+| mode | 面板模式 | `'date' \| 'month' \| 'year' \| 'datetime' \| 'range'` | — | `'date'` |
+| size | 尺寸 | `'large' \| 'medium' \| 'small'` | — | 跟隨 ConfigProvider |
+| disabled | 禁用 | `boolean` | — | `false` |
+| clearable | 可清空 | `boolean` | — | `true` |
+| placeholder | 佔位符 | `string` | — | 由 format 結合語言包推導 |
+| format | 顯示格式 | `string` | — | `'yyyy-MM-dd'` |
+| readonly | 內部輸入框唯讀 | `boolean` | — | `true` |
+| rangeSeparator | 區間值分隔符 | `string` | — | `'~'` |
+| cellClassName | 日期儲存格自訂類別 | `(date: Date) => string` | — | — |
+| popperClass | 面板追加類別 | `string` | — | — |
+| sx | 快速佈局屬性 | `SxProps` | — | — |
+
+:::note 與 lh-ui-plus 的差異
+
+- `modelValue` / `update:modelValue` 映射為 `value` / `defaultValue` / `onChange` 三件套（React 慣用命名）；
+- 面板定位改用 `useLhPopper`（幾何計算 + 溢出翻轉），Vue 版為手寫 fixed 定位且無翻轉；
+- `mode` 的 `datetime` / `range` 兩類專屬 UI 在 plus 側也未實現（台帳 P-08），目前行為等同 `date`；
+  傳入陣列區間值時確認只關面板不覆蓋，防止靜默丟失區間資料。
+
+:::
+
+## DatePicker 事件
+
+| 事件 | 說明 | 回呼簽名 | Vue 對照 |
+| --- | --- | --- | --- |
+| onChange | 確認選中或清除時觸發 | `(value: Date \| [Date, Date] \| null) => void` | `@change` |
+
+## 面板互動
+
+- 點標題逐級下鑽：日期 → 月份 → 年份；年份檢視點標題回到月份檢視；
+- 底部「今天」跳到今天所在月份並暫選今天，「確定」提交暫選值；
+- 點選相鄰月份的填充格時，面板跟隨跳到該月。
+
+## 鍵盤互動
+
+觸發器：`Enter` / `Space` / 方向鍵 / `Home` / `End` 展開面板，`Escape` 收起。日期網格：方向鍵移動焦點（橫向溢出自動翻月）、`PageUp` / `PageDown` 翻月並保持列位、`Enter` / `Space` 選中、`Escape` 收起；月份 / 年份網格在網格內循環移動。觸發器為 `role="combobox"`，面板為 `role="dialog"`，日曆為 `role="grid"` 並以 roving tabindex 管理焦點。
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— 觸發器根元素。
+
+## 樣式
+
+```ts
+import '@lh-ui/react/style/date-picker'
+```

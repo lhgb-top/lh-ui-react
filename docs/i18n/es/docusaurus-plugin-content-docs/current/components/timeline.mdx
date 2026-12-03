@@ -1,0 +1,72 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TimelineBasic from '@site/demos/timeline/basic'
+
+# Línea de tiempo
+
+Flujo de eventos vertical. Lista semántica `<ol>`, donde el orden temporal equivale al orden del documento.
+
+## Uso básico
+
+<DemoBlock title="Uso básico">
+  <TimelineBasic />
+</DemoBlock>
+
+```tsx
+import { LhTimeline, LhTimelineItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhTimeline>
+      <LhTimelineItem timestamp="2026-09-01">Revisión del proyecto</LhTimelineItem>
+      <LhTimelineItem timestamp="2026-09-15" type="success">
+        Primera fase entregada
+      </LhTimelineItem>
+      <LhTimelineItem timestamp="2026-09-25" type="warning">
+        Aceptación en curso
+      </LhTimelineItem>
+    </LhTimeline>
+  )
+}
+```
+
+`mode="alternate"` activa la distribución alternada izquierda / derecha; `hollow` hace que el nodo se muestre como un círculo hueco, utilizado habitualmente para estados no completados.
+
+## Timeline Props
+
+| Prop | Descripción | Tipo | Predeterminado |
+| --- | --- | --- | --- |
+| mode | Modo de diseño (alternate alterna los lados) | `'left' \| 'alternate'` | `'left'` |
+| sx | Propiedades de diseño rápido | `SxProps` | — |
+
+### TimelineItem Props
+
+| Prop | Descripción | Tipo | Predeterminado |
+| --- | --- | --- | --- |
+| timestamp | Marca de tiempo | `ReactNode` | — |
+| type | Tipo semántico del nodo (colorea el punto) | `'primary' \| 'success' \| 'warning' \| 'danger'` | — |
+| hollow | Nodo hueco | `boolean` | `false` |
+| dot | Contenido personalizado del punto | `ReactNode` | — |
+| sx | Propiedades de diseño rápido | `SxProps` | — |
+
+:::tip[Correspondencia de slots]
+Los tres slots de plus se fusionan en props de React: #default → `children`, #timestamp → `timestamp`, #dot → `dot`.
+:::
+
+:::warning[Restricción de nodos hijos]
+`children` debe ser directamente `LhTimelineItem` (puede renderizarse con `.map`); no se puede envolver en un componente personalizado —— el padre inyecta index / isLast filtrando los tipos de los hijos con `Children.toArray`, y envolverlos desajusta la línea del último elemento y el cálculo del lado alternado.
+:::
+
+## Accesibilidad
+
+- Lista semántica `<ol>`, donde el orden temporal equivale al orden del documento, de modo que los lectores de pantalla lo anuncian en secuencia
+- El punto del nodo es puramente decorativo (`aria-hidden="true"`); el punto personalizado tampoco entra en el árbol de accesibilidad
+
+## ref
+
+`forwardRef<HTMLOListElement>` —— el elemento raíz `<ol>`. `LhTimelineItem` reenvía `HTMLLIElement`.
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/timeline'
+```

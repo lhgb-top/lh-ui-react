@@ -1,0 +1,92 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TreeSelectBasic from '@site/demos/tree-select/basic'
+
+# TreeSelect Древовидный селектор
+
+Селектор, сочетающий выпадающий триггер с панелью дерева: одиночный выбор возвращает `string`, множественный (флажки) — `string[]`.
+
+## Базовое использование
+
+<DemoBlock title="Одиночный / множественный выбор">
+  <TreeSelectBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhTreeSelect } from '@lh-ui/react'
+import type { LhTreeNode } from '@lh-ui/react'
+
+const data: LhTreeNode[] = [
+  {
+    key: 'frontend',
+    label: 'Фронтенд',
+    children: [
+      { key: 'vue', label: 'Vue' },
+      { key: 'react', label: 'React' },
+    ],
+  },
+  {
+    key: 'backend',
+    label: 'Бэкенд',
+    children: [{ key: 'node', label: 'Node' }],
+  },
+]
+
+export default function Demo() {
+  const [value, setValue] = useState<string>()
+
+  return (
+    <LhTreeSelect
+      data={data}
+      value={value}
+      placeholder="Выберите стек технологий"
+      onChange={(next) => setValue(next as string | undefined)}
+    />
+  )
+}
+```
+
+## TreeSelect Props
+
+| Свойство | Описание | Тип | Значения | По умолчанию |
+| --- | --- | --- | --- | --- |
+| data | Данные дерева | `LhTreeNode[]` | — | `[]` |
+| value | Управляемое значение (одиночный string / множественный string[]) | `string \| string[]` | — | — |
+| defaultValue | Неуправляемое значение по умолчанию | `string \| string[]` | — | — |
+| multiple | Множественный выбор (показывает флажки; значение — массив отмеченных ключей) | `boolean` | — | `false` |
+| disabled | Отключить | `boolean` | — | `false` |
+| placeholder | Подсказка | `string` | — | Фолбэк языкового пакета |
+| teleported | Монтируется ли панель в body (false рендерит на месте) | `boolean` | — | `true` |
+| sx | Свойства быстрой разметки | `SxProps` | — | — |
+
+### LhTreeNode
+
+| Свойство | Описание | Тип |
+| --- | --- | --- |
+| key | Уникальный ключ | `string` |
+| label | Отображаемый текст | `string` |
+| children | Дочерние узлы | `LhTreeNode[]` |
+| disabled | Отключить этот узел (отключённые поддеревья пропускаются при каскадной отметке) | `boolean` |
+| isLeaf | Признак листа (выводится из children, если не задан) | `boolean` |
+
+## События TreeSelect
+
+| Событие | Описание | Сигнатура колбэка | Аналог в Vue |
+| --- | --- | --- | --- |
+| onChange | Срабатывает при изменении выбора (одиночный `string` / множественный `string[]`; `undefined` при очистке одиночного выбора) | `(value: string \| string[] \| undefined) => void` | `update:modelValue` / `@change` |
+
+## Взаимодействие с клавиатурой
+
+Триггер — настоящий `<button>`: `aria-haspopup="tree"` и `aria-expanded` отражают состояние открытия, а Enter / Space используют нативную активацию кнопки. Панель — `role="listbox"` (с `aria-multiselectable` в режиме множественного выбора) и содержит клавиатурную навигацию LhTree по паттерну APG tree: стрелки вверх / вниз перемещают фокус, стрелка вправо разворачивает / заходит к потомкам, стрелка влево сворачивает / возвращается к родителю, `Home` / `End` перескакивают к краям, `Enter` выбирает, `Space` отмечает в режиме множественного выбора. Клик вне компонента или `Escape` закрывают панель, фокус возвращается триггеру.
+
+Правила взаимодействия: в одиночном режиме первый клик по узлу-не-листу только разворачивает его (уже развёрнутый родитель выбирается повторным кликом); в множественном режиме значение управляется только флажками, панель остаётся открытой для непрерывной отметки, отметки родитель / потомок каскадируются (отключённые поддеревья пропускаются).
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— корневой элемент. `LhTreeSelectInstance` предоставляет `open()` / `close()` / `toggle()` / `clear()` / `isOpen`.
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/tree-select'
+```

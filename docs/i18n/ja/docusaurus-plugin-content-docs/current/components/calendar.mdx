@@ -1,0 +1,76 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CalendarBasic from '@site/demos/calendar/basic'
+
+# Calendar カレンダー
+
+月表示のカレンダー。DatePicker core の月グリッド生成アルゴリズム（前後月の埋め、today 判定）を再利用し、単一選択 / 期間選択 / 複数選択、選択可能範囲の制約、方向キーによるグリッドナビゲーションをサポートします。
+
+## 基本的な使い方
+
+<DemoBlock title="基本的な使い方">
+  <CalendarBasic />
+</DemoBlock>
+
+1 つ目は単一選択（デフォルト、制御あり）。2 つ目は `selection="range"` で 2 回クリックして期間を確定し、`panels={2}` で 2 枚の月パネルを並べます。3 つ目は `selection="multiple"` でクリックして複数日を切り替え（時刻順にソート）。4 つ目は `range` で選択可能な日付を当月 10 日〜 20 日に制限し、範囲外はネイティブに無効化します。5 つ目は `mode="input"` で常設パネルを入力欄に収め、クリックで展開、選択後に自動で閉じます（`closeOnSelect={false}` で開いたまま維持）。
+
+```tsx
+import { useState } from 'react'
+import { LhCalendar } from '@lh-ui/react'
+
+export default function Demo() {
+  const [date, setDate] = useState(new Date())
+
+  return <LhCalendar value={date} onChange={setDate} />
+}
+```
+
+## Calendar Props
+
+| プロパティ | 説明 | 型 | 選択肢 | デフォルト |
+| --- | --- | --- | --- | --- |
+| value | 現在の選択値（制御あり。単一は Date、range / multiple は Date[]） | `Date \| Date[]` | — | — |
+| defaultValue | 非制御のデフォルト選択値 | `Date \| Date[]` | — | — |
+| selection | 選択モード | `string` | single / range / multiple | `single` |
+| range | 選択可能な日付範囲の制約 | `[Date, Date]` | — | — |
+| mode | 表示形態：panel 常設パネル / input クリックで入力欄から展開 | `string` | panel / input | `panel` |
+| panels | 同時に表示する月パネル数（flex 折り返し） | `number` | — | `1` |
+| placeholder | input モードのプレースホルダー | `string` | — | — |
+| closeOnSelect | input モードで選択後にパネルを自動で閉じるか | `boolean` | — | `true` |
+| sx | レイアウト簡易指定 | `SxProps` | — | — |
+
+## Calendar イベント
+
+| イベント | 説明 | コールバックシグネチャ | Vue 対応 |
+| --- | --- | --- | --- |
+| onChange | 選択値の変化（クリック・キーボード操作の両方で発火） | `(value: Date \| Date[]) => void` | `@update:modelValue` / `@change` |
+| onSelect | 日付が選択された | `(date: Date) => void` | `@select` |
+
+:::tip[制御 / 非制御]
+`value` を渡すと制御モード（選択状態は完全に外部駆動）。渡さない（または `defaultValue` を渡す）と非制御の内部状態になります。どちらのモードでも `onChange` は発火し、コールバック値の形は `selection` に従います：単一は `Date`、range / multiple は `Date[]`。
+:::
+
+:::tip[スロット → render props]
+plus の `#header` / `#cell` スコープ付きスロットは、本ライブラリでは `renderHeader({ year, month })` と `renderCell(date)` レンダリング関数に対応します。未指定の場合はデフォルトのタイトルと日番号を描画します。
+:::
+
+## キーボード操作
+
+グリッドにフォーカスした後：方向キーで日付フォーカスを移動（左右 ±1 日、上下 ±7 日）、`Home` / `End` で行頭・行末へ、`PageUp` / `PageDown` で月を切り替えます。フォーカス位置は即座に選択されます（範囲外の日付は選択可能区間へクランプされ、それでも無効なら選択されません）。
+
+## アクセシビリティ
+
+- グリッドセマンティクス `role="grid"`（行 `row`、セル `gridcell`）、当日は `aria-current="date"`、選択セルは `aria-selected`、`aria-label` は `yyyy-MM-dd`
+- roving tabindex：フォーカス日は `tabindex=0`、その他の日は `-1`
+- 範囲外の日付はネイティブ `disabled` で操作対象から除外
+- input モードの入力欄は `role="combobox"` で、`aria-expanded` と `aria-haspopup="grid"` を出力
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— ルート要素（panel モードではパネルコンテナ、input モードでは入力欄と展開パネルを含みます）。
+
+## スタイル
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/calendar'
+```

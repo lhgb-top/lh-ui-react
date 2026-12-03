@@ -1,0 +1,101 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ChartBasic from '@site/demos/chart/basic'
+
+# Chart 統計圖
+
+輕量統計圖元件：柱狀 / 折線 / 面積 / 餅 / 環五種類型，純 SVG 渲染、零第三方依賴，
+序列色走主題 CSS 變數，明暗與預設主題切換零適配。
+
+## 市面方案對比與取捨
+
+| 方案 | 特點 | 本庫取捨 |
+| --- | --- | --- |
+| ECharts | 功能全面、生態成熟 | 體積大（壓縮後仍數百 KB）、主題需重新註冊；不引 |
+| @ant-design/charts | React 宣告式封裝 | 封裝 G2 執行時重、依賴鏈長；不引 |
+| Recharts | 純 React 宣告式 SVG | 取其「幾何即資料」思路；不取每個圖形一個 React 元件——大資料量下 React 調和開銷大，本庫幾何由純函式算好後直接寫 SVG DOM |
+| Chart.js | canvas 效能好 | 命令式 API、a11y 弱、與 CSS 主題體系脫節；不引 |
+| Element Plus / Naive / Arco | 均不自帶圖表 | 圖表是主流 UI 庫的空白帶，作為本庫的差異化能力 |
+
+**本元件的優點**：幾何 / 刻度 / 命中檢測全部是 `@lh-ui/share/core/chart` 的純函式（與 Vue3 / Vue2 / 小程式端同構共享，單測唯一一份在 share 倉）：
+
+- 零依賴純 SVG，引擎源碼（types + logic + render）共 1659 行；d3 式 nice 刻度（1/2/5×10ⁿ）與單調三次貝塞爾平滑（Fritsch–Carlson 防過衝）
+- 序列色內聯 `var(--lh-chart-series-N)` token：明暗主題、五套預設主題、元件級 `themeVars` 經 CSS 層聯自動生效，引擎不讀樣式
+- `ResizeObserver` + rAF 合併、僅寬度變化重繪：標籤頁切換、容器顯隱自動適配，免手動 resize
+- 無障礙一等：`role="img"` 可達名稱 + 視覺隱藏的原始資料表（屏讀器讀數），`prefers-reduced-motion` 自動降級動畫
+- 空資料 / 載入態內建佔位，文案經 locale（十語言）響應式更新
+
+## 基礎用法
+
+<DemoBlock title="基礎用法">
+  <ChartBasic />
+</DemoBlock>
+
+```tsx
+import { LhChart } from '@lh-ui/react'
+
+export default function Demo() {
+  const data = {
+    labels: ['週一', '週二', '週三', '週四', '週五'],
+    series: [
+      { name: '訪問量', data: [120, 200, 150, 80, 170] },
+      { name: '下單量', data: [40, 65, 50, 30, 60] },
+    ],
+  }
+  return <LhChart type="line" data={data} />
+}
+```
+
+:::tip[與 Vue 版的對應]
+`type` / `data` / `height` / `smooth` / `stack` / `round` / `legend` / `tooltip` / `grid`
+/ `animated` / `precision` / `innerRadius` / `loading` 與 lh-ui-plus 的 `LhChart` 同名同義；
+plus 的 `@legend-change` 事件對應 React 的 `onLegendChange` 回調 prop。
+:::
+
+:::tip[效能建議]
+`data` 是元件 props 中的物件參照，變化會觸發重繪。若父元件每次 render 都內聯新的
+`data` 字面量，建議用 `useMemo` 穩定參照，避免無關重渲染觸發圖表重算。內部幾何計算
+在 share core 純函式中完成，資料更新時全量重建 SVG（資料量小，重建成本遠低於 diff）。
+:::
+
+:::tip[pie / donut 的資料口徑]
+餅圖與環圖取**首個可視系列**的 `data`，`labels` 即扇區標籤（單系列佔比圖）；
+多系列資料請優先用柱狀 / 折線 / 面積。
+:::
+
+:::tip[無障礙]
+圖表根容器帶 `role="img"`，`ariaLabel` 缺省時用「系列名 + 圖表類型」兜底；原始資料
+以視覺隱藏的表格形式保留在 DOM 中，屏讀器可逐項讀數。複雜數字場景建議顯式傳 `ariaLabel`。
+:::
+
+## Chart Props
+
+| 屬性 | 說明 | 類型 | 可選值 | 預設值 |
+| --- | --- | --- | --- | --- |
+| type | 圖表類型 | `LhChartType` | `'bar' \| 'line' \| 'area' \| 'pie' \| 'donut'` | `'line'` |
+| data | 圖表資料（類目標籤 + 資料系列；pie / donut 取首個系列） | `LhChartData` | — | — |
+| height | 畫布高度 px | `number` | — | `320` |
+| smooth | 折線 / 面積平滑（單調三次貝塞爾，防過衝） | `boolean` | — | `false` |
+| stack | 堆疊（僅 bar / area 生效；負值按 0 計入） | `boolean` | — | `false` |
+| round | 柱圓角（僅 bar 生效） | `boolean` | — | `false` |
+| legend | 顯示圖例（可點擊顯隱系列） | `boolean` | — | `true` |
+| tooltip | 顯示懸浮提示層 | `boolean` | — | `true` |
+| grid | 顯示網格線與座標軸標籤 | `boolean` | — | `true` |
+| animated | 入場動畫（僅首次渲染，資料更新不重播） | `boolean` | — | `true` |
+| precision | 數值小數位上限 | `number` | — | `2` |
+| innerRadius | 餅圖內半徑比例（donut 預設 0.6，pie 預設 0，由引擎按 type 兜底） | `number` | `0 - 0.95` | — |
+| loading | 載入遮罩 | `boolean` | — | `false` |
+| ariaLabel | 無障礙可達名稱（缺省由資料兜底） | `string` | — | — |
+| onLegendChange | 圖例顯隱變化回調（非受控，顯隱狀態在引擎內部維護） | `(legend: LhChartLegendItem[]) => void` | — | — |
+| themeVars | 元件級主題變數（覆蓋 ConfigProvider 與全域） | `Record<string, string>` | — | — |
+| sx | 快速佈局屬性 | `SxProps` | — | — |
+
+## 樣式
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/chart'
+```
+
+序列色 token 為 `--lh-chart-series-1` ~ `-6`，以及 `--lh-chart-grid-color` /
+`--lh-chart-axis-color` / `--lh-chart-tooltip-bg` / `--lh-chart-bar-radius` 等，
+均可在 `themeVars` 中覆蓋。

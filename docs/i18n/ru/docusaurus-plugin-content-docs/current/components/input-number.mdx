@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import InputNumberBasic from '@site/demos/input-number/basic'
+
+# InputNumber Счётчик
+
+Поле только для чисел: ограничение диапазона, управление шагом и точностью, инкремент кнопками или клавишами со стрелками.
+
+## Базовое использование
+
+<DemoBlock title="Диапазон / точность / шаг / размеры">
+  <InputNumberBasic />
+</DemoBlock>
+
+Первая строка — управляемое использование (шаг кнопками или стрелками; ручной ввод фиксируется при потере фокуса или по Enter); вторая строка ограничивает значение диапазоном `min` / `max` с автоматическим удержанием выхода за границы; третья строка фиксирует десятичные знаки через `precision`, принудительно выравнивает ввод по сетке шага через `stepStrictly` (кратные шага) и отключает через `disabled`; четвёртая строка — три размера и `controls={false}` для скрытия кнопок управления.
+
+```tsx
+import { useState } from 'react'
+import { LhInputNumber } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState<number | null>(1)
+
+  return <LhInputNumber value={value} onChange={setValue} min={1} max={10} />
+}
+```
+
+## InputNumber Props
+
+| Свойство | Описание | Тип | Варианты | По умолчанию |
+| --- | --- | --- | --- | --- |
+| value | Управляемое значение (null — пусто) | `number \| null` | — | — |
+| defaultValue | Неуправляемое значение по умолчанию | `number \| null` | — | `null` |
+| min | Минимальное значение | `number` | — | `-Infinity` |
+| max | Максимальное значение | `number` | — | `Infinity` |
+| step | Шаг (используется его абсолютное значение) | `number` | — | `1` |
+| stepStrictly | Выравнивать ввод по сетке шага от min | `boolean` | — | `false` |
+| precision | Точность числа (десятичные знаки) | `number` | — | — |
+| disabled | Отключено | `boolean` | — | `false` |
+| size | Размер | `'large' \| 'medium' \| 'small'` | — | `'medium'` |
+| controls | Показывать кнопки увеличения / уменьшения | `boolean` | — | `true` |
+| placeholder | Текст-подсказка | `string` | — | `''` |
+| name | Нативный атрибут name | `string` | — | — |
+| sx | Быстрые свойства раскладки | `SxProps` | — | — |
+
+## События InputNumber
+
+| Событие | Описание | Сигнатура callback | Аналог в Vue |
+| --- | --- | --- | --- |
+| onChange | Изменение значения (срабатывает и при шаге, и при фиксации; null при фиксации пустого) | `(value: number \| null) => void` | `@update:modelValue` / `@change` |
+
+:::tip[Клавиатура и доступность]
+Поле ввода несёт `role="spinbutton"` и семантику диапазона aria-valuemin / aria-valuemax / aria-valuenow. В фокусе нажимайте ↑ / ↓ для шага на `step`; ручной ввод фиксируется при потере фокуса или по Enter — пустая строка очищает значение в null, некорректные числа возвращают прежнее значение, а корректные проходят округление `precision` и удержание min / max, затем при включённом `stepStrictly` округляются до сетки шага.
+:::
+
+## ref
+
+`forwardRef<HTMLInputElement>` — фокусируемый нативный элемент ввода.
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/input-number'
+```

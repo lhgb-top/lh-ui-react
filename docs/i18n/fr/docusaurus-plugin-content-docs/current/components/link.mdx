@@ -1,0 +1,57 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import LinkBasic from '@site/demos/link/basic'
+
+# Link Lien
+
+Lien hypertexte pour naviguer entre les pages ou déclencher des actions.
+
+## Utilisation de base
+
+<DemoBlock title="Utilisation de base">
+  <LinkBasic />
+</DemoBlock>
+
+```tsx
+import { LhLink } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhLink href="/docs">Lien de base</LhLink>
+      <LhLink href="/docs" type="primary">Lien principal</LhLink>
+      <LhLink href="/docs" underline="always">Souligné en permanence</LhLink>
+      <LhLink href="/docs" disabled>Lien désactivé</LhLink>
+    </>
+  )
+}
+```
+
+## Link Props
+
+| Propriété | Description | Type | Valeurs | Par défaut |
+| --- | --- | --- | --- | --- |
+| type | Type sémantique | `'default' \| 'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'` | — | `'default'` |
+| underline | Mode de soulignement | `'always' \| 'hover' \| 'none'` | — | `'hover'` |
+| disabled | Désactivé (rendu en a sans href, bloque le clic et la navigation native) | `boolean` | — | `false` |
+| href | URL cible (ignorée lorsque désactivé) | `string` | — | — |
+| prefixIcon | Nœud d’icône en tête | `ReactNode` | — | — |
+| suffixIcon | Nœud d’icône en queue | `ReactNode` | — | — |
+| sx | props de mise en page sx | `SxProps` | — | — |
+
+Les autres attributs natifs d’ancre (`target`, `rel`, `download`…) sont transmis à la racine `<a>`.
+
+## Link Événements
+
+| Événement | Description | Callback | Équivalent Vue |
+| --- | --- | --- | --- |
+| onClick | Déclenché au clic (bloqué si désactivé) | `(event: MouseEvent) => void` | `@click` |
+
+:::tip[Accessibilité]
+L’état désactivé conserve `role="link"` et émet `aria-disabled="true"` : les lecteurs d’écran annoncent toujours « lien » tout en marquant l’indisponibilité. L’anneau de focus est piloté par le jeton `focus-ring`.
+:::
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/link'
+```

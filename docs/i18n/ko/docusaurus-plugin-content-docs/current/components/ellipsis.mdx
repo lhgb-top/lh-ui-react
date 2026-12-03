@@ -1,0 +1,56 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import EllipsisBasic from '@site/demos/ellipsis/basic'
+
+# Ellipsis
+
+텍스트 생략: 여러 줄은 CSS line-clamp 우선, position="middle"은 JS 잘라내기(모든 포트 공통). 잘라내기와 상태 계산은 모두 @lh-ui/share/core/ellipsis 순수 함수를 사용합니다.
+
+## 기본 사용법
+
+<DemoBlock title="텍스트 생략 (1줄 / 2줄 / middle / 확장 가능)">
+  <EllipsisBasic />
+</DemoBlock>
+
+```tsx
+import { LhEllipsis } from '@lh-ui/react'
+
+export default function Demo() {
+  const longText = 'lh-ui 是一个跨端组件库家族'
+
+  return (
+    <>
+      <LhEllipsis content={longText} />
+      <LhEllipsis content={longText} rows={2} />
+      <LhEllipsis content={longText} position="middle" />
+    </>
+  )
+}
+```
+
+## 제어형 확장
+
+expanded를 전달하면 제어 상태로; onExpandedChange는 action 클릭마다 발화(콜백 포함):
+
+```tsx
+const [open, setOpen] = useState(false)
+<LhEllipsis content={longText} rows={2} expandable expanded={open} onExpandedChange={setOpen} />
+```
+
+## Ellipsis API
+
+| 속성 | 설명 | 타입 | 기본값 |
+| --- | --- | --- | --- |
+| content | string | `string` | — |
+| rows | number | `number` | `1` |
+| expandable | boolean | `boolean` | `false` |
+| expanded | boolean | `boolean` | — |
+| actionText | string | `string` | — |
+| position | 'end' \| 'middle' | `'end' \| 'middle'` | `'end'` |
+| ellipsisLabel | string | `string` | — |
+| sx | LhSxProps | `LhSxProps` | — |
+| onExpandedChange | (expanded: boolean) => void | `(expanded: boolean) => void` | — |
+| onClickAction | () => void | `() => void` | — |
+
+## 접근성
+
+- action은 독립 포커스 가능 요소(role="button" + tabIndex={0}, Enter / Space 동작)이며 aria-expanded가 상태와 동기화됩니다.

@@ -1,0 +1,76 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CalendarBasic from '@site/demos/calendar/basic'
+
+# التقويم Calendar
+
+تقويم بعرض شهري. يعيد استخدام خوارزمية توليد شبكة الشهر من نواة DatePicker (تعبئة الشهرين المجاورين وكشف اليوم الحالي)، ويدعم الاختيار المفرد / نطاق زمني / متعدد، مع قيد نطاق التواريخ المسموح بها والتنقل داخل الشبكة بمفاتيح الأسهم.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي">
+  <CalendarBasic />
+</DemoBlock>
+
+المجموعة الأولى هي الاختيار المفرد (الافتراضي، مُتحكم به)؛ الثانية تستخدم `selection="range"` حيث يحدد نقرتان بداية المدة ونهايتها، مع `panels={2}` لعرض لوحتي شهر جنبًا إلى جنب؛ الثالثة تستخدم `selection="multiple"` حيث تبدّل النقرات التواريخ (مرتبة زمنيًا)؛ الرابعة تقيّد التواريخ القابلة للاختيار بين اليوم 10 و20 من الشهر الحالي عبر `range` مع تعطيل الأيام خارج النطاق تعطيلًا أصليًا؛ الخامسة تستخدم `mode="input"` لطي اللوحة الدائمة داخل حقل إدخال يتوسع عند النقر ويُغلق بعد التحديد (`closeOnSelect={false}` يُبقيه مفتوحًا).
+
+```tsx
+import { useState } from 'react'
+import { LhCalendar } from '@lh-ui/react'
+
+export default function Demo() {
+  const [date, setDate] = useState(new Date())
+
+  return <LhCalendar value={date} onChange={setDate} />
+}
+```
+
+## خصائص Calendar
+
+| الخاصية | الوصف | النوع | القيم المتاحة | الافتراضي |
+| --- | --- | --- | --- | --- |
+| value | التحديد الحالي (مُتحكم به؛ Date للاختيار المفرد وDate[] لـ range / multiple) | `Date \| Date[]` | — | — |
+| defaultValue | التحديد الافتراضي (غير مُتحكم به) | `Date \| Date[]` | — | — |
+| selection | نمط الاختيار | `string` | single / range / multiple | `single` |
+| range | قيد نطاق التواريخ المسموح بها | `[Date, Date]` | — | — |
+| mode | شكل العرض: panel لوحة دائمة / input لوحة تتوسع من حقل الإدخال | `string` | panel / input | `panel` |
+| panels | عدد لوحات الشهر المعروضة في آن واحد (ترتيب flex مع لفّ) | `number` | — | `1` |
+| placeholder | نص العنصر النائب في نمط input | `string` | — | — |
+| closeOnSelect | ما إذا كانت اللوحة تُغلق تلقائيًا بعد التحديد في نمط input | `boolean` | — | `true` |
+| sx | خصائص التصميم المختصرة | `SxProps` | — | — |
+
+## أحداث Calendar
+
+| الحدث | الوصف | توقيع الدالة | المقابل في Vue |
+| --- | --- | --- | --- |
+| onChange | تغيّر التحديد (يُطلق عند النقر والتنقل بلوحة المفاتيح على حد سواء) | `(value: Date \| Date[]) => void` | `@update:modelValue` / `@change` |
+| onSelect | اختيار تاريخ | `(date: Date) => void` | `@select` |
+
+:::tip[مُتحكم به / غير مُتحكم به]
+تمرير `value` يجعل المكوّن مُتحكمًا به (التحديد يقوده الخارج بالكامل)؛ عدم تمريره (أو تمرير `defaultValue`) يستخدم الحالة الداخلية غير المُتحكم بها. `onChange` يُطلق في النمطين، وشكل القيمة يتبع `selection`: `Date` للاختيار المفرد و`Date[]` لـ range / multiple.
+:::
+
+:::tip[الـ Slots → render props]
+تقابل الـ slots ذات النطاق `#header` / `#cell` في plus دوال التصيير `renderHeader({ year, month })` و`renderCell(date)` في هذه المكتبة؛ وبدونهما تُصيَّر العنوان الافتراضي ورقم اليوم.
+:::
+
+## التفاعل مع لوحة المفاتيح
+
+بعد تركيز الشبكة: مفاتيح الأسهم تنقل تركيز التاريخ (يمين / يسار ±1 يوم، أعلى / أسفل ±7 أيام)، و`Home` / `End` يقفزان إلى بداية السطر ونهايته، و`PageUp` / `PageDown` يبدّلان الشهر؛ والتاريخ المُركَّز عليه يُحدد فورًا (تُقيد الأهداف خارج النطاق إلى النطاق المسموح ولا تُحدد إذا بقيت معطلة).
+
+## إمكانية الوصول
+
+- دلالات الشبكة `role="grid"` (صفوف `row` وخلايا `gridcell`)، ويُطلق اليوم الحالي `aria-current="date"` والخلايا المحددة `aria-selected`، و`aria-label` بصيغة `yyyy-MM-dd`
+- roving tabindex: يوم التركيز `tabindex=0` وبقية الأيام `-1`
+- التواريخ خارج النطاق معطلة `disabled` تعطيلًا أصليًا وتخرج من التفاعل
+- حقل الإدخال في نمط input هو `role="combobox"` ويُطلق `aria-expanded` و`aria-haspopup="grid"`
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— العنصر الجذر (حاوية اللوحة في نمط panel؛ حقل الإدخال واللوحة الموسعة في نمط input).
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/calendar'
+```

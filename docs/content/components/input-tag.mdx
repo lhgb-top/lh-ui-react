@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import InputTagBasic from '@site/demos/input-tag/basic'
+
+# InputTag 标签输入
+
+以标签形态录入多项内容：Enter / 逗号 / 空格触发提交，Backspace 空输入删除末位标签。
+
+## 基础用法
+
+<DemoBlock title="基础用法">
+  <InputTagBasic />
+</DemoBlock>
+
+```tsx
+import { LhInputTag } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhInputTag
+      defaultValue={['水墨', '留白']}
+      placeholder="输入后回车创建标签"
+    />
+  )
+}
+```
+
+## InputTag Props
+
+| 属性 | 说明 | 类型 | 可选值 | 默认值 |
+| --- | --- | --- | --- | --- |
+| value / defaultValue | 标签列表（受控 / 非受控） | `string[]` | — | — |
+| onChange | 标签列表变化 | `(value: string[]) => void` | — | — |
+| onAdd | 提交单个标签 | `(tag: string) => void` | — | — |
+| onRemove | 移除单个标签 | `(tag: string) => void` | — | — |
+| trigger | 提交标签的触发键 | `LhInputTagTrigger` | `'enter' \| 'space' \| 'comma'` | `'enter'` |
+| placeholder | 占位提示（仅无标签时显示） | `string` | — | `''` |
+| max | 标签上限（非正数表示不限） | `number` | — | `0` |
+| allowDuplicate | 允许重复标签 | `boolean` | — | `false` |
+| readonly | 只读（不生成标签、不响应删除键） | `boolean` | — | `false` |
+| disabled | 禁用 | `boolean` | — | `false` |
+| ariaLabel | 无障碍名称（未传时取语言包 `inputTag.label`） | `string` | — | — |
+| sx | 快速布局属性 | `SxProps` | — | — |
+
+## Ref（LhInputTagInstance）
+
+| 方法 | 说明 |
+| --- | --- |
+| focus() | 聚焦输入框（点击容器同样触发） |
+| commit() | 提交当前输入 |
+
+:::tip[提交语义]
+空串静默忽略；重复 / 超上限时清掉输入但不触发 onChange，交由业务层按 `onAdd` / `onRemove` 自行感知。
+:::
+
+:::tip[无障碍]
+输入框 `aria-label` 走语言包（可被 `ariaLabel` 覆盖）；删除按钮 `aria-label` 走语言包 `ariaLabels.removeTag`。
+:::
+
+## 样式
+
+```ts
+import '@lh-ui/react/style/input-tag'
+```

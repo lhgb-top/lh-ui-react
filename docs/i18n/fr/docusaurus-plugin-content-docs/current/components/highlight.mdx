@@ -1,0 +1,62 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import HighlightBasic from '@site/demos/highlight/basic'
+
+# Highlight
+
+Surlignage de mots-clés : découpe le contenu en segments simple / correspondant via `splitByKeywords` de `@lh-ui/share/core/highlight` (insensible à la casse par défaut, la correspondance la plus longue l'emporte pour les mots-clés chevauchants, caractères regex échappés) et rend les correspondances sous forme de `<mark class="lh-highlight__mark">`. Toute la logique est consommée depuis `@lh-ui/share/core/highlight`, la sémantique de découpage est donc identique sur toutes les plateformes.
+
+## Utilisation de base
+
+<DemoBlock title="Highlight (un mot-clé / plusieurs / sensible à la casse / troncature)">
+  <HighlightBasic />
+</DemoBlock>
+
+```tsx
+import { LhHighlight } from '@lh-ui/react'
+
+const content = 'lh-ui 是一个跨端组件库家族，双血脉架构，八仓齐发'
+
+export default function Demo() {
+  return (
+    <>
+      <LhHighlight content={content} keywords="跨端" />
+      <LhHighlight content={content} keywords={['lh-ui', '家族', '不存在']} />
+      <LhHighlight content={content} keywords="LH-UI" caseSensitive />
+      <LhHighlight content={content} keywords="双血脉" maxLength={16} />
+    </>
+  )
+}
+```
+
+## Rendu personnalisé des correspondances
+
+`renderMark` prend en charge les segments correspondants (le `<mark>` par défaut n'est pas rendu pour ces segments) et reçoit le `LhHighlightSegment` agnostique du framework (`text` / `hit` / `keyword` / `index`) :
+
+```tsx
+<LhHighlight
+  content={content}
+  keywords="跨端"
+  renderMark={(segment) => <em className="my-hit">{segment.text}</em>}
+/>
+```
+
+`highlightClass` / `highlightStyle` ajoutent une classe / chaîne de style en ligne au `<mark>` par défaut au lieu de le remplacer.
+
+## API Highlight
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| content | Contenu textuel (obbligatoire) | `string` | — |
+| keywords | Mot(s)-clé(s) à surligner ; la correspondance la plus longue gagne pour les chevauchements | `string | string[]` | — |
+| caseSensitive | Correspondance sensible à la casse (par défaut : insensible) | `boolean` | — |
+| highlightClass | Classe supplémentaire ajoutée à l’élément mark | `string` | — |
+| highlightStyle | Chaîne de style en ligne pour l’élément mark | `string` | — |
+| maxLength | Tronque le contenu à cette longueur (ajoute `…`) avant le découpage | `number` | — |
+| highlightLabel | Nom d'accessibilité (par défaut : résumé de 40 caractères du contenu) | `string` | — |
+| renderMark | Rendu personnalisé des segments correspondants (remplace le mark par défaut) | `(segment: LhHighlightSegment) => ReactNode` | — |
+| sx | Props de mise en page rapide | `LhSxProps` | — |
+
+## Accessibilité
+
+- La racine porte `aria-label` (`highlightLabel` s'il est fourni, sinon les 40 premiers caractères du contenu).
+- Les segments correspondants utilisent l'élément natif `<mark>`, les lecteurs d'écran les annoncent donc comme surlignés.

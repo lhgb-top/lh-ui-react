@@ -1,0 +1,82 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ImagePreviewBasic from '@site/demos/image-preview/basic'
+
+# ImagePreview
+
+전체 화면 이미지 뷰어(`createPortal`로 `document.body`에 마운트): 오버레이(`lh-image-preview__overlay`), 제스처 영역(`lh-image-preview__wrapper`)이 이미지(`lh-image-preview__image`, `transform: translate() scale()`)를 담고, 인덱스 표시(`lh-image-preview__index`), 닫기 버튼(`lh-image-preview__close`), 데스크톱 이전 / 다음 버튼(`lh-image-preview__nav--prev` / `--next`)을 갖습니다. 모든 인덱스 계산, 클램핑, 마스크는 `@lh-ui/share/core/image-preview` 순수 함수를 소비하므로 모든 플랫폼에서 의미가 완전히 동일합니다.
+
+- 표시 여부는 `modelValue`로 구동됩니다: `>= 0`이 열린 이미지 인덱스, `-1`(또는 미전달)은 닫힘을 의미합니다. `onIndexChange`는 인덱스가 변경될 때마다(페이징, 닫힌 상태에서 열릴 때) 발생하며, 모든 닫기 경로(오버레이 탭, `Esc`, 닫기 버튼, 명령형 `close()`)가 `onClose`를 발생시킵니다.
+- 명령형 핸들(`LhImagePreviewRef`)은 `open(index?)`(기본 `0`, `resolveImagePreviewIndex`로 정규화)과 `close()`를 노출하여 `modelValue` 없이 비제어 모드에서도 사용할 수 있습니다.
+- 제스처(web 자체 렌더링 형태): `scale > 1`일 때 드래그로 이동(놓을 때 `clampPan`으로 클램핑), `scale === 1`일 때 수평 스와이프로 페이징(50px 임계값), 휠 줌(`clampScale`, `minZoom` / `maxZoom`으로 제한), 두 손가락 핀치 줌(포인터 거리 비율), 키보드 탐색(`←` / `→` 페이징, `Esc` 닫기, 뷰어 포커스 후 동작).
+
+## 기본 사용법
+
+<DemoBlock title="ImagePreview(명령형 ref / 제어 modelValue / 비루프)">
+  <ImagePreviewBasic />
+</DemoBlock>
+
+```tsx
+import { useRef } from 'react'
+import { LhImagePreview, type LhImagePreviewRef } from '@lh-ui/react'
+
+const IMAGES = ['ink-1.jpg', 'ink-2.jpg', 'ink-3.jpg']
+
+export default function Demo() {
+  const ref = useRef<LhImagePreviewRef>(null)
+  return (
+    <>
+      <button type="button" onClick={() => ref.current?.open(0)}>
+        打开预览
+      </button>
+      <LhImagePreview ref={ref} images={IMAGES} />
+    </>
+  )
+}
+```
+
+## 제어 modelValue
+
+```tsx
+const [index, setIndex] = useState(-1)
+
+<LhImagePreview
+  images={IMAGES}
+  modelValue={index}
+  onIndexChange={setIndex}
+  onClose={() => setIndex(-1)}
+/>
+```
+
+## ImagePreview API
+
+| Prop | 설명 | 타입 | 기본값 |
+| --- | --- | --- | --- |
+| images | 이미지 url 목록(빈 목록은 열리지 않음) | `string[]` | `[]` |
+| modelValue | 현재 인덱스(-1 / 미전달 = 닫힘) | `number` | `-1` |
+| loop | 루프 페이징 | `boolean` | `true` |
+| showIndex | 인덱스 배지 표시 | `boolean` | `true` |
+| swipeDuration | 스와이프 / 이동 전환 시간 ms | `number` | `300` |
+| closeOnPressOverlay | 오버레이 클릭 시 닫기 | `boolean` | `true` |
+| showClose | 데스크톱 닫기 버튼 표시 | `boolean` | `true` |
+| minZoom | 최소 줌 | `number` | `1` |
+| maxZoom | 최대 줌 | `number` | `3` |
+| label | 접근성 이름(aria-label, 미전달 시 `图片预览 第 i / N 张` 폴백) | `string` | — |
+| sx | 레이아웃 간편 prop | `LhSxProps` | — |
+| onIndexChange | 인덱스 변경 시 발생(페이징, 열릴 때) | `(index: number) => void` | — |
+| onClose | 모든 닫기 경로에서 발생(오버레이 / Esc / 닫기 버튼 / `close()`) | `() => void` | — |
+
+## 명령형 핸들
+
+```ts
+export interface LhImagePreviewRef {
+  /** Open at index (defaults to 0, normalized by resolveImagePreviewIndex) */
+  open: (index?: number) => void
+  /** Close (sets index to -1 and fires onClose) */
+  close: () => void
+}
+```
+
+## 접근성
+
+- portal 루트는 `role="dialog"`과 `aria-modal="true"`를 가지며, `aria-label`은 `getImagePreviewAria`에서 가져옵니다(사용자 지정 `label`이 우선, 그렇지 않으면 `图片预览 第 i / N 张`). 열릴 때 포커스하여 방향키와 `Esc`가 뷰어에 전달됩니다.
+- 탐색 및 닫기 버튼은 aria-label을 가지며(`image.prev` / `image.next` / `image.close` 로케일 키), 대상 인덱스가 `-1`이면 숨겨집니다(비루프 목록의 경계 또는 단일 이미지).

@@ -1,0 +1,97 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ImageBasic from '@site/demos/image/basic'
+
+# Image 画像
+
+読み込み失敗時のプレースホルダー付き画像コンポーネント。全画面プレビュー（ズーム / 回転 / 複数画像切り替え）は任意。ネイティブの `loading="lazy"` + `decoding="async"`。
+
+## 基本的な使い方
+
+<DemoBlock title="基本的な使い方">
+  <ImageBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhImage, LhImageViewer } from '@lh-ui/react'
+
+export default function Demo() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <LhImage src="/images/ink.png" alt="サンプル画像" sx={{ w: 240, h: 140 }} />
+      <LhImage src="/missing.png" alt="サンプル画像" />
+      <LhImage src="/images/ink.png" alt="サンプル画像" fit="contain" sx={{ w: 110, h: 80 }} />
+      <LhImage src="/images/ink.png" alt="サンプル画像" lazy />
+      <LhImage
+        src="/images/thumb.png"
+        alt="プレビュー可能な画像"
+        preview
+        previewSrcList={['/images/a.png', '/images/b.png']}
+      />
+      {open && (
+        <LhImageViewer
+          images={['/images/a.png', '/images/b.png']}
+          initialIndex={1}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  )
+}
+```
+
+## LhImage Props
+
+| プロパティ | 説明 | 型 | 選択肢 | デフォルト |
+| --- | --- | --- | --- | --- |
+| src | 画像のアドレス | `string` | — | — |
+| alt | 代替テキスト（a11y の強い制約、TS レベルで必須） | `string` | — | — |
+| fit | 切り抜きモード（ネイティブ object-fit） | `'contain' \| 'cover' \| 'fill' \| 'none' \| 'scale-down'` | — | `'cover'` |
+| preview | クリックでプレビューするか | `boolean` | — | `false` |
+| previewSrcList | プレビュー画像リスト（未指定時は `[src]` に縮退） | `string[]` | — | — |
+| lazy | ネイティブ遅延読み込み（ビューポートに入ったら読み込む） | `boolean` | — | `false` |
+| error | 読み込み失敗プレースホルダー（plus の `#error` スロットに対応） | `ReactNode` | — | 言語パックの「読み込み失敗」 |
+| sx | レイアウト簡易プロパティ | `SxProps` | — | — |
+
+## LhImageViewer Props
+
+全画面画像ビューアーは独立してエクスポート：**描画した時点で開きます**（plus の `teleport` + `v-if` と同型）。表示制御は親の条件付きレンダーで行います。
+
+| プロパティ | 説明 | 型 | 選択肢 | デフォルト |
+| --- | --- | --- | --- | --- |
+| images | プレビュー画像リスト | `string[]` | — | — |
+| initialIndex | 初期表示の画像インデックス | `number` | — | `0` |
+| sx | レイアウト簡易プロパティ（プレビュー画像に適用） | `SxProps` | — | — |
+
+## LhImage イベント
+
+| イベント | 説明 | コールバック署名 | Vue 対応 |
+| --- | --- | --- | --- |
+| onLoad | 画像の読み込み成功時に発火 | `(event: SyntheticEvent<HTMLImageElement>) => void` | `@load` |
+| onError | 画像の読み込み失敗時に発火（失敗プレースホルダーに切り替え） | `(event: SyntheticEvent<HTMLImageElement>) => void` | `@error` |
+
+## LhImageViewer イベント
+
+| イベント | 説明 | コールバック署名 | Vue 対応 |
+| --- | --- | --- | --- |
+| onClose | プレビューを閉じたときに発火（閉じるボタン / Esc） | `() => void` | `@close` |
+| onSwitch | 画像を切り替えたときに発火（方向キー含む） | `(index: number) => void` | `@switch` |
+
+:::tip[失敗プレースホルダーとリセット]
+画像の読み込みに失敗すると全体が失敗プレースホルダーに置き換わります（`error` prop を優先、未指定時は言語パックの「読み込み失敗」）。`src` が変わると失敗フラグは自動でリセットされ、新しい画像で再試行します（plus にはこのリセットがなく、React 版は avatar の失敗リセット規律に合わせています）。
+:::
+
+:::tip[Vue 版との対応]
+`src` / `alt` / `fit` / `preview` / `previewSrcList` / `lazy` / `sx` は lh-ui-plus の `LhImage` と同名同義。React にスロットはないため、plus の `#error` スロットは `error` prop に、`load` / `error` イベントは `onLoad` / `onError` に対応します。ビューアー `LhImageViewer` は同型（`teleport` → `createPortal`）。React 版は内部の表示状態を持たず、描画した時点で開くため、単体利用では条件付きレンダーで制御してください。plus ドキュメントの「ボタンで包んで開く」書き方は React では state 駆動に置き換えてください。
+:::
+
+:::tip[アクセシビリティ]
+`alt` は TS レベルで必須であり、代替テキストのない画像を防ぎます。ビューアーは `role="dialog"` + `aria-modal="true"`、フォーカストラップ、Esc で閉じる、方向キーで切り替えに対応し、ツールバーボタンはすべて命名されています（拡大 / 縮小 / 回転 / 前へ / 次へ / 閉じる）。ズームと回転のトランジションは `prefers-reduced-motion` を尊重します。
+:::
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/image'
+```

@@ -1,0 +1,68 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import GridBasic from '@site/demos/grid/basic'
+
+# Grille
+
+Grille de 24 colonnes construite sur CSS Grid (`grid-template-columns: repeat(24, 1fr)`) ; span / offset se mappent directement sur `grid-column`, sans conversion en pourcentages flex.
+
+## Utilisation de base
+
+<DemoBlock title="Utilisation de base">
+  <GridBasic />
+</DemoBlock>
+
+```tsx
+import { LhRow, LhCol } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhRow gutter={12}>
+      <LhCol span={12}>span 12</LhCol>
+      <LhCol span={12}>span 12</LhCol>
+      <LhCol span={8}>span 8</LhCol>
+      <LhCol span={8}>span 8</LhCol>
+      <LhCol span={8}>span 8</LhCol>
+    </LhRow>
+  )
+}
+```
+
+## Row Props
+
+| Prop | Description | Type | Options | Défaut |
+| --- | --- | --- | --- | --- |
+| justify | Disposition sur l'axe principal | `'start' \| 'center' \| 'end' \| 'space-between' \| 'space-around'` | — | `'start'` |
+| align | Alignement sur l'axe croisé | `'top' \| 'middle' \| 'bottom'` | — | `'top'` |
+| gutter | Espacement des colonnes (px ou [horizontal, vertical]) | `number \| [number, number]` | — | `0` |
+| wrap | Renvoi à la ligne ou non | `boolean` | — | `true` |
+| sx | Propriétés de mise en page rapides | `SxProps` | — | — |
+
+## Col Props
+
+| Prop | Description | Type | Options | Défaut |
+| --- | --- | --- | --- | --- |
+| span | Nombre de colonnes occupées (grille de 24) | `number` | — | — |
+| offset | Nombre de colonnes de décalage à gauche | `number` | — | — |
+| push | Nombre de colonnes de décalage à droite | `number` | — | — |
+| pull | Nombre de colonnes de décalage à gauche | `number` | — | — |
+| xs | Effectif en dessous de 640px (retombe sur les paliers inférieurs si non déclaré) | `LhColSize` | — | — |
+| sm | Effectif à partir de 640px | `LhColSize` | — | — |
+| md | Effectif à partir de 768px | `LhColSize` | — | — |
+| lg | Effectif à partir de 1024px | `LhColSize` | — | — |
+| xl | Effectif à partir de 1280px | `LhColSize` | — | — |
+| sizes | Tailles responsives déclarées par breakpoint (équivalent à xs~xl, au choix) | `Partial<Record<LhGridBreakpoint, LhColSize>>` | — | — |
+| sx | Propriétés de mise en page rapides | `SxProps` | — | — |
+
+:::tip[Breakpoints responsives]
+xs / sm / md / lg / xl suivent les seuils Tailwind (640 / 768 / 1024 / 1280) ; les paliers non déclarés retombent sur les paliers inférieurs (xs est toujours le dernier recours) et si aucun breakpoint n'est déclaré, `span` s'applique. `offset / push / pull` fonctionnent aussi par breakpoint (déclarez les tailles sous forme d'objets). Redimensionnez la fenêtre du navigateur pour observer les changements.
+:::
+
+## Accessibilité
+
+- Composants de mise en page purs, sans sémantique interactive ; n'utilisez pas la grille pour porter des listes nécessitant une structure sémantique (utilisez List / Table)
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/grid'
+```

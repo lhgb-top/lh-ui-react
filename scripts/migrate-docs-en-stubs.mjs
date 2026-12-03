@@ -36,7 +36,6 @@ for (const dir of ['components', 'guide']) {
   for (const f of readdirSync(srcDir)) {
     if (!f.endsWith('.md') && !f.endsWith('.mdx')) continue
     const title = extractTitle(resolve(srcDir, f))
-    const slug = f.replace(/\.(md|mdx)$/, '')
     // 只保留纯文本说明：跨目录的相对链接在 i18n 镜像目录下解析不稳定
     // （Docusaurus 对 i18n 文件的相对链接以源文件位置计算，指向不存在路径），
     // 且硬编码 baseUrl 会在 en 下产生 /lhui/react/en/lhui/react/... 双重前缀

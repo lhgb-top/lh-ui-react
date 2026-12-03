@@ -1,0 +1,80 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import LayoutBasic from '@site/demos/layout/basic'
+
+# Layout 版面配置
+
+頁面級骨架：`LhLayout` + `LhLayoutHeader` / `LhLayoutAside` / `LhLayoutMain` / `LhLayoutFooter`，全部使用語義標籤（`header` / `aside` / `main` / `footer`），landmark 由標籤天然獲得。
+
+## 基礎用法
+
+<DemoBlock title="上中下版面">
+  <LayoutBasic />
+</DemoBlock>
+
+```tsx
+import { LhLayout, LhLayoutHeader, LhLayoutMain, LhLayoutFooter } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhLayout direction="vertical">
+      <LhLayoutHeader>頁首</LhLayoutHeader>
+      <LhLayoutMain>內容區</LhLayoutMain>
+      <LhLayoutFooter>頁尾</LhLayoutFooter>
+    </LhLayout>
+  )
+}
+```
+
+## 側欄版面
+
+`direction` 可明確控制子項排列方向：預設 `horizontal`（並排），也可手動指定 `vertical`（堆疊）。含 `LhLayoutAside` 時父級自動切換為垂直方向（頁首在上、側欄與內容並排）。
+
+```tsx
+import {
+  LhLayout,
+  LhLayoutHeader,
+  LhLayoutAside,
+  LhLayoutMain,
+  LhLayoutFooter,
+} from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhLayout direction="vertical">
+      <LhLayoutHeader>頁首</LhLayoutHeader>
+      <LhLayout>
+        <LhLayoutAside width={140} ariaLabel="側邊導覽">
+          側欄
+        </LhLayoutAside>
+        <LhLayoutMain>內容區</LhLayoutMain>
+      </LhLayout>
+      <LhLayoutFooter>頁尾</LhLayoutFooter>
+    </LhLayout>
+  )
+}
+```
+
+## LhLayout Props
+
+| 屬性 | 說明 | 類型 | 可選值 | 預設值 |
+| --- | --- | --- | --- | --- |
+| direction | 排列方向（含 Aside 時自動為 vertical） | `'horizontal' \| 'vertical'` | — | `'horizontal'` |
+| sx | 快速版面屬性 | `SxProps` | — | — |
+
+## LhLayoutAside Props
+
+| 屬性 | 說明 | 類型 | 可選值 | 預設值 |
+| --- | --- | --- | --- | --- |
+| width | 側欄寬度 | `number \| string` | — | — |
+| ariaLabel | 無障礙名稱（landmark 命名） | `string` | — | — |
+| sx | 快速版面屬性 | `SxProps` | — | — |
+
+:::tip[無障礙]
+全部使用語義標籤，`header` / `main` / `footer` / `aside` 直接對應到 landmark role，無需額外 ARIA；多個 `aside` 時建議用 `ariaLabel` 區分（如「側邊導覽」「相關連結」）。
+:::
+
+## 樣式
+
+```ts
+import '@lh-ui/react/style/layout'
+```

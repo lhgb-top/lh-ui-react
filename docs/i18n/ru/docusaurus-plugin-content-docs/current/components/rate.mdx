@@ -1,0 +1,56 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import RateBasic from '@site/demos/rate/basic'
+
+# Rate Оценка
+
+Оценка звёздами: режим только для чтения, интерактивная оценка, полузвёзды, пользовательские символ и количество.
+
+## Базовое использование
+
+<DemoBlock title="Базовое использование">
+  <RateBasic />
+</DemoBlock>
+
+Первая строка — интерактивная оценка; во второй строке `allowHalf` включает полузвёзды (клик по левой половине даёт 0.5), а `readonly` показывает оценку только для чтения, которая выводит текст баллов с помощью `showScore`; третья строка демонстрирует `max` для количества звёзд, `disabled` для блокировки взаимодействия и `character` для замены звезды любым символом.
+
+```tsx
+import { useState } from 'react'
+import { LhRate } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState(3)
+
+  return <LhRate value={value} onChange={setValue} />
+}
+```
+
+## LhRate Props
+
+| Свойство | Описание | Тип | Варианты | По умолчанию |
+| --- | --- | --- | --- | --- |
+| value | Управляемое значение оценки | `number` | — | — |
+| defaultValue | Неконтролируемое значение по умолчанию | `number` | — | `0` |
+| max | Максимальное количество звёзд | `number` | — | `5` |
+| allowHalf | Разрешить полузвёзды | `boolean` | — | `false` |
+| readonly | Только для чтения (выводит текст звёзд для скринридеров) | `boolean` | — | `false` |
+| disabled | Отключено | `boolean` | — | `false` |
+| character | Пользовательский символ | `string` | — | `★` |
+| showScore | Показывать текст баллов | `boolean` | — | `false` |
+| scoreTemplate | Шаблон баллов (плейсхолдер `{n}`) | `string` | — | `rate.stars` из локали |
+| sx | Быстрые свойства компоновки | `SxProps` | — | — |
+
+## События LhRate
+
+| Событие | Описание | Сигнатура колбэка | Аналог в Vue |
+| --- | --- | --- | --- |
+| onChange | Изменение оценки (срабатывает и по клику, и с клавиатуры) | `(value: number) => void` | `@update:modelValue` / `@change` |
+
+:::tip[Доступность]
+Интерактивный режим — это `role="radiogroup"` из настоящих фокусируемых кнопок (roving tabindex): стрелки меняют оценку (шаг 0.5 в режиме полузвёзд), Home сбрасывает в 0, End заполняет до максимума. Режим только для чтения выводит `role="img"` + `aria-label` (например «4.5 звезды») для скринридеров.
+:::
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/rate'
+```

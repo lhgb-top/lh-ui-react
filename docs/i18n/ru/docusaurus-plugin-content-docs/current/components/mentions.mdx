@@ -1,0 +1,65 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import MentionsBasic from '@site/demos/mentions/basic'
+
+# Mentions Упоминания
+
+Многострочный ввод с предложениями участников по префиксу `@`; выбор вставляет упоминание обратно в текст.
+
+## Базовое использование
+
+<DemoBlock title="Базовое использование">
+  <MentionsBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhMentions } from '@lh-ui/react'
+
+const members = [
+  { label: 'Иван', value: 'ivan' },
+  { label: 'Анна', value: 'anna' },
+]
+
+export default function Demo() {
+  const [text, setText] = useState('')
+  return <LhMentions options={members} onValueChange={setText} />
+}
+```
+
+## Mentions Props
+
+| Свойство | Описание | Тип | Значения | По умолчанию |
+| --- | --- | --- | --- | --- |
+| options | Кандидаты-участники | `MentionOption[]` | — | `[]` |
+| value | Значение текста (управляемое) | `string` | — | — |
+| defaultValue | Значение по умолчанию (неуправляемое) | `string` | — | — |
+| onValueChange | Коллбек изменения текста | `(value: string) => void` | — | — |
+| onSelect | Кандидат выбран (второй аргумент — полный текст после вставки) | `(option, insertText) => void` | — | — |
+| prefix | Префикс триггера | `string` | — | `'@'` |
+| rows | Строки textarea | `number` | — | `3` |
+| disabled | Отключено | `boolean` | — | `false` |
+| name | Имя нативной формы (скрытый input) | `string` | — | — |
+| placeholder / ariaLabel / sx | Общие props | — | — | — |
+
+`MentionOption`: `{ label: string; value?: string; disabled?: boolean }`. В текст вставляется читаемый `@label`; машинный `value` доходит до приложения через `onSelect`.
+
+## Mentions События
+
+| Событие | Описание | Коллбек | Аналог Vue |
+| --- | --- | --- | --- |
+| onValueChange | Изменение текста | `(value: string) => void` | `@input` |
+| onSelect | Кандидат выбран | `(option, insertText) => void` | `@select` |
+
+:::tip[Правила распознавания контекста]
+Панель активируется, когда курсор находит ближайший префикс без пробелов между ним и курсором. Псевдопрефиксы email (`a@b.com`, перед ASCII-буквоцифрой / `._%+-`) не срабатывают; CJK-символы рядом с префиксом (`你好@张三`) работают как обычно.
+:::
+
+:::tip[Клавиатурное взаимодействие]
+При открытой панели `ArrowUp` / `ArrowDown` перемещают подсветку, `Enter` выбирает подсказку (без переноса строки), `Esc` закрывает. Поле выводит aria-атрибуты combobox.
+:::
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/mentions'
+```

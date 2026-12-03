@@ -1,0 +1,54 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import QrcodeBasic from '@site/demos/qrcode/basic'
+
+# Qrcode
+
+Renderizador de códigos QR: codifica `value` mediante el codificador puro en JS autocontenido en `@lh-ui/share/core/qrcode` (pipeline completo ISO/IEC 18004: UTF-8 en modo byte, corrección de errores Reed-Solomon, selección de las 8 máscaras por penalización, versión 1-40) y renderiza la matriz como un SVG en línea (`span.lh-qrcode > svg.__svg`), donde cada módulo oscuro se convierte en un rectángulo de 1×1 en un único `<path>` (`qrcodeToSvgPath`).
+
+- **Estado vacío**: un `value` vacío, o un `value` que excede la capacidad de la versión 40 en el `level` indicado, degrada con elegancia — el nodo raíz permanece montado (con sus atributos de accesibilidad) y no se renderiza el `<svg>`. `encodeQrcode` lanza una excepción para entradas que exceden la capacidad, por lo que la capa del componente lo protege con `try/catch`.
+- **Determinista**: la matriz se memoiza en `[value, level, version, margin]`, de modo que volver a renderizar con las mismas props produce siempre la misma ruta.
+- `version` acepta 1-40; `0` (predeterminado) elige la versión más pequeña que cabe. `margin` es la zona de silencio en módulos (predeterminado 4, el mínimo de la especificación).
+- El `viewBox` del SVG es `0 0 total total` donde `total = size + 2 * margin` (recuento de módulos incluyendo la zona de silencio), por lo que la zona de silencio siempre se renderiza y el código sigue siendo escaneable en cualquier `size`.
+
+## Uso básico
+
+<DemoBlock title="Qrcode (predeterminado / alta corrección / chino / versión fija)">
+  <QrcodeBasic />
+</DemoBlock>
+
+```tsx
+import { LhQrcode } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhQrcode value="https://lh-ui.lhgb.top" />
+      <LhQrcode value="https://lh-ui.lhgb.top" level="H" color="#E4007E" />
+      <LhQrcode value="lh-ui 跨端组件库家族" size={160} margin={2} />
+      <LhQrcode value="version 锁定 v5" version={5} bgColor="#F2F3F5" />
+    </>
+  )
+}
+```
+
+## Nivel de corrección de errores
+
+Los niveles más altos sacrifican capacidad por resistencia: `L` recupera ~7% de las palabras de código, `M` ~15%, `Q` ~25%, `H` ~30%. Elige `H` cuando el código pueda estar parcialmente oculto (p. ej. un logotipo superpuesto o desgaste de impresión); elige `L` para contenido denso. El nivel cambia la disposición de bloques entrelazados, por lo que la ruta renderizada difiere incluso para el mismo `value`.
+
+## Qrcode API
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| value | Texto a codificar (UTF-8, admite chino; vacío = estado vacío) | `string` | `''` |
+| level | Nivel de corrección de errores | `'L' \| 'M' \| 'Q' \| 'H'` | `'M'` |
+| version | Versión QR 1-40 (0 = automática, la más pequeña que cabe) | `number` | `0` |
+| margin | Zona de silencio en módulos | `number` | `4` |
+| color | Color del módulo (primer plano) | `string` | token del tema |
+| bgColor | Color de fondo (omitido = sin rectángulo de fondo) | `string` | — |
+| size | Tamaño renderizado en px (ancho / alto del svg) | `number` | `120` |
+| sx | Props rápidas de diseño | `LhSxProps` | — |
+
+## Accesibilidad
+
+- La raíz lleva `role="img"` con `aria-label`: el propio texto codificado cuando no está vacío, de modo que la tecnología de asistencia anuncia lo que contiene el código (una URL, por ejemplo). El estado vacío recurre a la etiqueta genérica localizada.
+- Sin comportamiento interactivo: el componente es únicamente de presentación.

@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CountdownBasic from '@site/demos/countdown/basic'
+
+# Countdown Cuenta regresiva
+
+Cuenta regresiva en tiempo real: impulsada por diferencias de reloj (sin deriva al cambiar
+de pestaña), con modos de visualización directa controlada y autónoma no controlada, y
+tokens de formato `DD / HH / mm / ss / S`.
+
+## Uso básico
+
+<DemoBlock title="Uso básico">
+  <CountdownBasic />
+</DemoBlock>
+
+```tsx
+import { LhCountdown } from '@lh-ui/react'
+
+export default function Demo() {
+  return <LhCountdown time={2 * 3600 * 1000} />
+}
+```
+
+## Countdown Props
+
+| Propiedad | Descripción | Tipo | Opciones | Predeterminado |
+| --- | --- | --- | --- | --- |
+| value | Milisegundos restantes (visualización directa controlada: el componente no avanza solo) | `number` | — | — |
+| time | Duración total no controlada ms (autoarranque al montar si autoStart) | `number` | — | — |
+| format | Cadena de formato (tokens `DD/HH/mm/ss/S`; sin DD, HH lleva las horas totales) | `string` | — | `'HH:mm:ss'` |
+| autoStart | Autoarranque al montar en modo no controlado | `boolean` | — | `true` |
+| millisecond | Actualización por fotograma (recomendado al mostrar milisegundos) | `boolean` | — | `false` |
+| disabled | Deshabilitado (atenuado y pausa el conteo) | `boolean` | — | `false` |
+| ariaLabel | Nombre accesible (usa el texto formateado si se omite) | `string` | — | — |
+| onChange | Cambio de milisegundos restantes (cada paso en modo no controlado) | `(value: number) => void` | — | — |
+| onFinish | La cuenta llegó a cero | `() => void` | — | — |
+| sx | Propiedades de diseño rápido | `SxProps` | — | — |
+
+## Ref (LhCountdownInstance)
+
+| Método | Descripción |
+| --- | --- |
+| start() | Iniciar / reanudar (continúa desde la pausa) |
+| pause() | Pausar (conserva el restante) |
+| reset() | Restablecer a la duración total de time (reinicia al instante si autoStart) |
+
+:::tip[Semántica de reloj]
+El tiempo restante se calcula por diferencias de reloj (objetivo − now), nunca por resta
+acumulada — los cambios de pestaña y la limitación del temporizador no producen deriva;
+active `millisecond` al mostrar milisegundos (pasos de 16ms).
+:::
+
+:::tip[Accesibilidad]
+El elemento raíz es `role="timer"` con el nombre accesible tomado de `ariaLabel` o del
+texto formateado; los dígitos usan cifras tabulares (tabular-nums) para que el conteo
+no tiemble.
+:::
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/countdown'
+```

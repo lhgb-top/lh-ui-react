@@ -1,0 +1,69 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TransferBasic from '@site/demos/transfer/basic'
+
+# Transfer 穿梭框
+
+雙欄列表 + 勾選遷移，資料分區與移動邏輯在 core 層以不可變方式完成。雙欄均為 `role="listbox"`（APG listbox pattern）。
+
+值語義與 lh-ui-plus 一致：受控值是**左側（源）保留的鍵列表**——鍵在值中即位於左欄，不在即位於右欄。
+
+## 基礎用法
+
+<DemoBlock title="勾選遷移">
+  <TransferBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhTransfer } from '@lh-ui/react'
+import type { LhTransferItem } from '@lh-ui/react'
+
+const data: LhTransferItem[] = [
+  { key: 'ink', label: '水墨' },
+  { key: 'danqing', label: '丹青' },
+  { key: 'gongbi', label: '工筆' },
+  { key: 'blank', label: '留白' },
+  { key: 'xieyi', label: '寫意' },
+  { key: 'seal', label: '鈐印（禁用）', disabled: true },
+]
+
+export default function Demo() {
+  const [value, setValue] = useState<(string | number)[]>([])
+
+  return <LhTransfer data={data} value={value} onChange={(next) => setValue(next)} />
+}
+```
+
+## Transfer Props
+
+| 屬性 | 說明 | 類型 | 可選值 | 預設值 |
+| --- | --- | --- | --- | --- |
+| data | 全量資料 | `LhTransferItem[]` | — | — |
+| value | 受控值（左側保留的鍵列表，對應 plus 的 `modelValue`） | `(string \| number)[]` | — | — |
+| defaultValue | 非受控預設值（缺省為空陣列，即全部在右欄） | `(string \| number)[]` | — | `[]` |
+| disabled | 禁用整個穿梭框 | `boolean` | — | `false` |
+| sx | 快速佈局屬性 | `SxProps` | — | — |
+
+### LhTransferItem
+
+| 屬性 | 說明 | 類型 |
+| --- | --- | --- |
+| key | 唯一鍵 | `string \| number` |
+| label | 顯示文字（缺失時回退顯示 key） | `string` |
+| disabled | 禁用（不可勾選、不可移動） | `boolean` |
+
+## Transfer 事件
+
+| 事件 | 說明 | 回呼簽名 | Vue 對照 |
+| --- | --- | --- | --- |
+| onChange | 勾選遷移後觸發（新源側鍵列表 + 遷移方向） | `(keys: (string \| number)[], direction: 'left-to-right' \| 'right-to-left') => void` | `@change` |
+
+## 鍵盤互動
+
+每個面板為 `role="listbox"` 且 `aria-multiselectable`，採用 roving tabindex：每欄只有一個可 Tab 落點，焦點錨定最近勾選項（錨點禁用時回落到首個可用項）。`ArrowUp` / `ArrowDown` 在過濾後的列表內移動（跳過禁用項、首尾截停），`Enter` / `Space` 勾選當前項，左欄 `ArrowRight` / 右欄 `ArrowLeft` 跨欄跳焦，`Escape` 重置焦點回錨點。頭部全選框支援 `indeterminate` 半選態。
+
+## 樣式
+
+```ts
+import '@lh-ui/react/style/transfer'
+```

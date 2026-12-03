@@ -1,0 +1,57 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import LinkBasic from '@site/demos/link/basic'
+
+# Link رابط
+
+ارتباط نصي للتنقل بين الصفحات أو تشغيل الإجراءات.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي">
+  <LinkBasic />
+</DemoBlock>
+
+```tsx
+import { LhLink } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhLink href="/docs">رابط أساسي</LhLink>
+      <LhLink href="/docs" type="primary">رابط رئيسي</LhLink>
+      <LhLink href="/docs" underline="always">تسطير دائم</LhLink>
+      <LhLink href="/docs" disabled>رابط معطل</LhLink>
+    </>
+  )
+}
+```
+
+## Link Props
+
+| الخاصية | الوصف | النوع | القيم | الافتراضي |
+| --- | --- | --- | --- | --- |
+| type | النوع الدلالي | `'default' \| 'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'` | — | `'default'` |
+| underline | وضع التسطير | `'always' \| 'hover' \| 'none'` | — | `'hover'` |
+| disabled | معطل (يُعرض كـ a بدون href، ويحجب النقر والتنقل الأصلي) | `boolean` | — | `false` |
+| href | عنوان الوجهة (يُتجاهل عند التعطيل) | `string` | — | — |
+| prefixIcon | عقدة الأيقونة الأمامية | `ReactNode` | — | — |
+| suffixIcon | عقدة الأيقونة الخلفية | `ReactNode` | — | — |
+| sx | خصائص التخطيط sx | `SxProps` | — | — |
+
+تُمرر بقية سمات المرسى الأصلية (`target`، `rel`، `download`…) إلى الجذر `<a>`.
+
+## Link الأحداث
+
+| الحدث | الوصف | _CALLBACK | مقابل Vue |
+| --- | --- | --- | --- |
+| onClick | يُطلق عند النقر (يُحجب عند التعطيل) | `(event: MouseEvent) => void` | `@click` |
+
+:::tip[إمكانية الوصول]
+تحتفظ الحالة المعطلة بدور `role="link"` وتُخرج `aria-disabled="true"`: يعلن قارئ الشاشة "رابط" مع وضع علامة عدم التوفر. تدور حلقة التركيز بواسطة رمز `focus-ring`.
+:::
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/link'
+```

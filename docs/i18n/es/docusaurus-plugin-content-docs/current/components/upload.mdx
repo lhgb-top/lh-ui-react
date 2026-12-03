@@ -1,0 +1,109 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import UploadBasic from '@site/demos/upload/basic'
+
+# Upload
+
+Subida basada en el `<input type="file">` nativo + zona de arrastre. **La petición de subida la
+proporciona quien usa la librería mediante la prop `request`** (cero dependencias en tiempo de
+ejecución; sin cliente HTTP integrado).
+
+## Uso básico
+
+<DemoBlock title="Upload">
+  <UploadBasic />
+</DemoBlock>
+
+```tsx
+import { LhUpload } from '@lh-ui/react'
+
+export default function Demo() {
+  return <LhUpload maxSize={1024 * 1024} accept={['.png', '.jpg']} />
+}
+```
+
+`accept` también acepta una cadena separada por comas (p. ej. `accept=".png,.jpg"`).
+
+## Arrastrar y soltar + petición personalizada
+
+`request` recibe `{ file, onProgress }` y devuelve `Promise<{ url?: string }>`: el progreso se
+impulsa con el callback `onProgress` (en una subida real con XHR, llámalo desde el evento
+`onprogress` de tu XHR); resuelve con la URL del servidor en caso de éxito o lanza un error en
+caso contrario.
+
+```tsx
+import { LhUpload } from '@lh-ui/react'
+import type { LhUploadRequest } from '@lh-ui/react'
+
+const fakeRequest: LhUploadRequest = ({ file, onProgress }) =>
+  new Promise((resolve) => {
+    let percent = 0
+    const timer = setInterval(() => {
+      percent += 20
+      onProgress(percent)
+      if (percent >= 100) {
+        clearInterval(timer)
+        resolve({ url: `https://example.com/${file.name}` })
+      }
+    }, 200)
+  })
+
+export default function Demo() {
+  return <LhUpload drag multiple request={fakeRequest} />
+}
+```
+
+## Deshabilitado y límite de cantidad
+
+`disabled` deshabilita la subida; `maxCount` limita el número máximo de archivos subidos.
+
+```tsx
+import { LhUpload } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhUpload disabled />
+      <LhUpload maxCount={2} />
+    </>
+  )
+}
+```
+
+## LhUpload Props
+
+| Propiedad | Descripción | Tipo | Opciones | Por defecto |
+| --- | --- | --- | --- | --- |
+| children | Contenido personalizado del disparador (slot default de plus) | `ReactNode` | — | — |
+| multiple | Permitir varios archivos | `boolean` | — | `false` |
+| drag | Zona de arrastre | `boolean` | — | `false` |
+| disabled | Deshabilitado | `boolean` | — | `false` |
+| accept | Extensiones / MIME permitidos: array (`['.png', 'image/*']`) o cadena separada por comas (`'.png,.jpg'`) | `string \| string[]` | — | — |
+| maxSize | Tamaño máximo por archivo en bytes | `number` | — | `5 * 1024 * 1024` (`LH_UPLOAD_MAX_SIZE`) |
+| maxCount | Límite de archivos (0 = sin límite) | `number` | — | `0` |
+| request | Función de petición de subida (sin ella solo selección y validación locales) | `(options: { file: File; onProgress: (percent: number) => void }) => Promise<{ url?: string }>` | — | — |
+| onChange | Se dispara cuando cambia la lista de archivos (tras añadir, al terminar la subida, tras eliminar) | `(files: LhUploadFile[]) => void` | — | — |
+| onSuccess | Se dispara cuando un archivo se sube correctamente | `(file: LhUploadFile) => void` | — | — |
+| onError | Se dispara cuando falla la subida de un archivo | `(file: LhUploadFile, reason: string) => void` | — | — |
+| onRemove | Se dispara tras eliminar un archivo | `(uid: string) => void` | — | — |
+| sx | Layout rápido | `SxProps` | — | — |
+
+:::tip[Equivalente en Vue]
+`multiple` / `drag` / `disabled` / `accept` / `maxSize` / `maxCount` / `request` coinciden con las
+props de `LhUpload` de lh-ui-plus; los emits `@change` / `@success` / `@error` / `@remove` de plus
+se corresponden con `onChange` / `onSuccess` / `onError` / `onRemove`, y el slot default pasa a ser `children`.
+:::
+
+:::tip[Accesibilidad]
+El `<input type="file">` nativo está oculto visualmente pero permanece en el árbol de
+accesibilidad (nombrado con `aria-label`); el disparador lleva `role="button"` + `tabindex`, abre
+el selector de archivos con Enter / Espacio y sale de la interacción cuando está deshabilitado
+(`aria-disabled`); los archivos en subida incluyen un `role="progressbar"` con `aria-valuenow` /
+`aria-valuemin` / `aria-valuemax`; los fallos de validación se anuncian con `role="alert"`; cada
+botón de eliminar se nombra «Eliminar + nombre del archivo».
+:::
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/upload'
+```

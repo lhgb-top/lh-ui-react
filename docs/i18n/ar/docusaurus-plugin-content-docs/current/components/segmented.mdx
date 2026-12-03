@@ -1,0 +1,52 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SegmentedBasic from '@site/demos/segmented/basic'
+
+# Segmented محدّد مقسّم
+
+محدّد مقسّم لخيارات لا تجتمع معًا، مناسب لسيناريوهات تبديل العرض.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي">
+  <SegmentedBasic />
+</DemoBlock>
+
+الصف الأول استخدام مُتحكَّم به يعرض القيمة الحالية؛ الصف الثاني يستخدم `block` لملء الحاوية، و`disabled: true` داخل كائن خيار لتعطيل ذلك الخيار وحده؛ الصف الثالث يستخدم `disabled` لتعطيل المجموعة كاملة. تدعم الخيارات أيضًا الاختصار النصي:
+
+```tsx
+import { useState } from 'react'
+import { LhSegmented } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState('list')
+
+  return <LhSegmented value={value} onChange={setValue} options={['قائمة', 'بطاقة', 'جدول']} />
+}
+```
+
+## LhSegmented Props
+
+| الخاصية | الوصف | النوع | القيم الممكنة | الافتراضي |
+| --- | --- | --- | --- | --- |
+| value | القيمة الحالية المُتحكَّم بها (مقابل modelValue في plus) | `string \| number` | — | — |
+| defaultValue | القيمة الافتراضية غير المُتحكَّم بها | `string \| number` | — | — |
+| options | الخيارات (اختصار نصي أو كائن) | `LhSegmentedInput[]` | — | — |
+| disabled | تعطيل المجموعة كاملة | `boolean` | — | `false` |
+| block | ملء الحاوية | `boolean` | — | `false` |
+| sx | خصائص التخطيط المختصرة | `SxProps` | — | — |
+
+## أحداث LhSegmented
+
+| الحدث | الوصف | توقيع الدالة | المقابل في Vue |
+| --- | --- | --- | --- |
+| onChange | تغيّر الخيار المحدّد (يُطلق بالنقر وبأسهم لوحة المفاتيح معًا) | `(value: string \| number) => void` | `@update:modelValue` / `@change` |
+
+:::tip[إمكانية الوصول]
+العنصر الجذر هو `role="radiogroup"` وكل خيار زر حقيقي قابل للتركيز (`role="radio"` + `aria-checked`). مع roving tabindex لا يصل Tab إلا إلى موضع التركيز؛ وتحرّك أسهم لوحة المفاتيح في الاتجاهات الأربعة متجاوزة الخيارات المعطّلة مع الدوران بين الطرفين.
+:::
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/segmented'
+```

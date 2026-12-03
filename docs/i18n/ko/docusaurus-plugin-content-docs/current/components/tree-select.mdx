@@ -1,0 +1,92 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TreeSelectBasic from '@site/demos/tree-select/basic'
+
+# TreeSelect 트리 선택기
+
+드롭다운 트리거 + 트리 패널을 조합한 선택기: 단일 선택은 `string`을, 다중 선택(체크박스)은 `string[]`을 반환합니다.
+
+## 기본 사용법
+
+<DemoBlock title="단일 선택 / 다중 선택">
+  <TreeSelectBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhTreeSelect } from '@lh-ui/react'
+import type { LhTreeNode } from '@lh-ui/react'
+
+const data: LhTreeNode[] = [
+  {
+    key: 'frontend',
+    label: '프런트엔드',
+    children: [
+      { key: 'vue', label: 'Vue' },
+      { key: 'react', label: 'React' },
+    ],
+  },
+  {
+    key: 'backend',
+    label: '백엔드',
+    children: [{ key: 'node', label: 'Node' }],
+  },
+]
+
+export default function Demo() {
+  const [value, setValue] = useState<string>()
+
+  return (
+    <LhTreeSelect
+      data={data}
+      value={value}
+      placeholder="기술 스택을 선택하세요"
+      onChange={(next) => setValue(next as string | undefined)}
+    />
+  )
+}
+```
+
+## TreeSelect Props
+
+| 속성 | 설명 | 타입 | 값 | 기본값 |
+| --- | --- | --- | --- | --- |
+| data | 트리 데이터 | `LhTreeNode[]` | — | `[]` |
+| value | 제어 값(단일 선택 string / 다중 선택 string[]) | `string \| string[]` | — | — |
+| defaultValue | 비제어 기본값 | `string \| string[]` | — | — |
+| multiple | 다중 선택(체크박스 표시, 값은 체크된 키 배열) | `boolean` | — | `false` |
+| disabled | 비활성화 | `boolean` | — | `false` |
+| placeholder | 플레이스홀더 | `string` | — | 언어 팩 폴백 |
+| teleported | 패널을 body에 마운트할지(false면 그 자리에 렌더링) | `boolean` | — | `true` |
+| sx | 간편 레이아웃 속성 | `SxProps` | — | — |
+
+### LhTreeNode
+
+| 속성 | 설명 | 타입 |
+| --- | --- | --- |
+| key | 고유 키 | `string` |
+| label | 표시 텍스트 | `string` |
+| children | 자식 노드 | `LhTreeNode[]` |
+| disabled | 이 노드 비활성화(비활성 서브트리는 연쇄 체크에서 제외) | `boolean` |
+| isLeaf | 리프 표식(생략 시 children으로 추론) | `boolean` |
+
+## TreeSelect 이벤트
+
+| 이벤트 | 설명 | 콜백 시그니처 | Vue 대응 |
+| --- | --- | --- | --- |
+| onChange | 선택 변경 시(단일 선택 `string` / 다중 선택 `string[]`; 단일 선택 해제는 `undefined`) | `(value: string \| string[] \| undefined) => void` | `update:modelValue` / `@change` |
+
+## 키보드 인터랙션
+
+트리거는 실제 `<button>`이며 `aria-haspopup="tree"`와 `aria-expanded`가 열림 상태를 표시하고, Enter / Space는 네이티브 버튼 활성화를 사용합니다. 패널은 `role="listbox"`(다중 선택 시 `aria-multiselectable` 추가)이며 내부는 LhTree의 APG tree pattern 키보드 내비게이션: 위/아래 키로 포커스 이동, 오른쪽 키로 펼치기 / 하위로 진입, 왼쪽 키로 접기 / 상위로 복귀, `Home` / `End`으로 처음과 끝으로 이동, `Enter`로 선택, 다중 선택에서 `Space`로 체크합니다. 컴포넌트 외부 클릭 또는 `Escape`로 닫으며, 닫으면 포커스가 트리거로 돌아갑니다.
+
+인터랙션 규칙: 단일 선택에서 리프가 아닌 노드의 첫 클릭은 펼치기만 하고(이미 펼쳐진 부모 노드를 다시 클릭해야 선택됨), 다중 선택에서는 값이 체크박스로만 구동되며 패널이 열린 채로 연속 체크할 수 있고 부모 / 자식 체크가 연쇄됩니다(비활성 서브트리는 건너뜀).
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— 루트 요소. `LhTreeSelectInstance`는 `open()` / `close()` / `toggle()` / `clear()` / `isOpen`을 노출합니다.
+
+## 스타일
+
+```ts
+import '@lh-ui/react/style/tree-select'
+```

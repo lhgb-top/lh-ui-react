@@ -1,0 +1,53 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SpinnerBasic from '@site/demos/spinner/basic'
+
+# Spinner (вращающийся индикатор)
+
+Базовый вращающийся индикатор, обозначающий выполняющееся состояние. Маска загрузки (сервис Loading) отображает его внутри себя.
+
+## Базовое использование
+
+<DemoBlock title="Базовое использование">
+  <SpinnerBasic />
+</DemoBlock>
+
+```tsx
+import { LhSpinner } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhSpinner size="small" />
+      <LhSpinner size="medium" />
+      <LhSpinner size="large" />
+      <LhSpinner color="#8f9779" />
+    </>
+  )
+}
+```
+
+## Spinner Props
+
+| Свойство | Описание | Тип | Значения | По умолчанию |
+| --- | --- | --- | --- | --- |
+| size | Размер | `'mini' \| 'small' \| 'medium' \| 'large' \| 'x-large'` | — | `'medium'` |
+| color | Цвет вращения (значение CSS color; при отсутствии наследует currentColor) | `string` | — | — |
+| sx | Быстрые свойства компоновки | `SxProps` | — | — |
+
+:::tip[Соответствие версии Vue]
+`size` / `color` / `sx` совпадают по имени и смыслу с `LhSpinner` из lh-ui-plus; структура
+графики также совпадает с шаблоном plus (svg-кольцо + анимация обводки).
+:::
+
+:::tip[Доступность]
+Графика чисто декоративная: корневой элемент выводит `aria-hidden="true"` и исключается из
+дерева доступности; семантику «выполняется» несёт внешний контейнер (например,
+`role="status"`). Анимация вращения учитывает `prefers-reduced-motion` и вырождается в
+статичную дугу.
+:::
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/spinner'
+```

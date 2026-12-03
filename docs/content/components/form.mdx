@@ -71,7 +71,7 @@ export default function Demo() {
 | model | 表单数据对象（必填） | `Record<string, unknown>` | — |
 | rules | 校验规则，键为字段名 | `Record<string, LhFormRule[]>` | — |
 | labelWidth | 标签宽度 | `string \| number` | — |
-| labelPosition | 标签位置 | `'left' \| 'right' \| 'top'` | `'right'` |
+| labelPosition | 标签位置（left / right=控件左侧 label 的文字对齐方式；top=上方；bottom=label 位于控件下方） | `'left' \| 'right' \| 'top' \| 'bottom'` | `'right'` |
 | inline | 行内布局 | `boolean` | `false` |
 | disabled | 禁用全部子项 | `boolean` | `false` |
 | size | 子项尺寸 | `'large' \| 'middle' \| 'small'` | 跟随 ConfigProvider |

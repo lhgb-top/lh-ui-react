@@ -1,0 +1,80 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import LayoutBasic from '@site/demos/layout/basic'
+
+# Layout
+
+Esqueleto a nivel de página: `LhLayout` más `LhLayoutHeader` / `LhLayoutAside` / `LhLayoutMain` / `LhLayoutFooter`. Todos usan etiquetas semánticas (`header` / `aside` / `main` / `footer`), por lo que los roles de landmark se obtienen de forma natural.
+
+## Uso básico
+
+<DemoBlock title="Arriba · contenido · abajo">
+  <LayoutBasic />
+</DemoBlock>
+
+```tsx
+import { LhLayout, LhLayoutHeader, LhLayoutMain, LhLayoutFooter } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhLayout direction="vertical">
+      <LhLayoutHeader>Encabezado</LhLayoutHeader>
+      <LhLayoutMain>Área de contenido</LhLayoutMain>
+      <LhLayoutFooter>Pie de página</LhLayoutFooter>
+    </LhLayout>
+  )
+}
+```
+
+## Layout lateral
+
+`direction` controla explícitamente cómo se disponen los hijos: `horizontal` en paralelo (predeterminado) o `vertical` apilados. Cuando hay un `LhLayoutAside`, el padre cambia a vertical automáticamente (encabezado arriba, lateral y contenido en paralelo).
+
+```tsx
+import {
+  LhLayout,
+  LhLayoutHeader,
+  LhLayoutAside,
+  LhLayoutMain,
+  LhLayoutFooter,
+} from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhLayout direction="vertical">
+      <LhLayoutHeader>Encabezado</LhLayoutHeader>
+      <LhLayout>
+        <LhLayoutAside width={140} ariaLabel="Navegación lateral">
+          Lateral
+        </LhLayoutAside>
+        <LhLayoutMain>Área de contenido</LhLayoutMain>
+      </LhLayout>
+      <LhLayoutFooter>Pie de página</LhLayoutFooter>
+    </LhLayout>
+  )
+}
+```
+
+## LhLayout Props
+
+| Propiedad | Descripción | Tipo | Opciones | Predeterminado |
+| --- | --- | --- | --- | --- |
+| direction | Dirección de disposición (vertical automático con Aside) | `'horizontal' \| 'vertical'` | — | `'horizontal'` |
+| sx | Propiedades rápidas de layout | `SxProps` | — | — |
+
+## LhLayoutAside Props
+
+| Propiedad | Descripción | Tipo | Opciones | Predeterminado |
+| --- | --- | --- | --- | --- |
+| width | Ancho del lateral | `number \| string` | — | — |
+| ariaLabel | Nombre accesible (nominación de landmark) | `string` | — | — |
+| sx | Propiedades rápidas de layout | `SxProps` | — | — |
+
+:::tip[Accesibilidad]
+Las etiquetas semánticas se asignan directamente a los roles de landmark (`header` / `main` / `footer` / `aside`) sin ARIA adicional; con varios `aside`, distínguelos con `ariaLabel` (p. ej. «Navegación lateral», «Enlaces relacionados»).
+:::
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/layout'
+```

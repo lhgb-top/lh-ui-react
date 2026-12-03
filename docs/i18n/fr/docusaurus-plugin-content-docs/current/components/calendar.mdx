@@ -1,0 +1,76 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CalendarBasic from '@site/demos/calendar/basic'
+
+# Calendar
+
+Calendrier en vue mensuelle. Réutilise l'algorithme de génération de la grille mensuelle du cœur de DatePicker (remplissage des mois adjacents et détection du jour courant), avec sélection simple / par plage / multiple, une contrainte de plage de dates optionnelle et la navigation par grille aux touches fléchées.
+
+## Utilisation de base
+
+<DemoBlock title="Utilisation de base">
+  <CalendarBasic />
+</DemoBlock>
+
+Le premier groupe est la sélection simple (par défaut, contrôlée) ; le second utilise `selection="range"` — deux clics définissent la plage — avec `panels={2}` pour afficher deux panneaux mensuels côte à côte ; le troisième utilise `selection="multiple"` où les clics basculent les dates (triées par ordre chronologique) ; le quatrième restreint les dates sélectionnables du 10 au 20 du mois courant via `range`, les jours hors plage étant nativement désactivés ; le cinquième utilise `mode="input"` pour replier le panneau permanent dans un champ qui s'ouvre au clic et se referme après la sélection (`closeOnSelect={false}` le maintient ouvert).
+
+```tsx
+import { useState } from 'react'
+import { LhCalendar } from '@lh-ui/react'
+
+export default function Demo() {
+  const [date, setDate] = useState(new Date())
+
+  return <LhCalendar value={date} onChange={setDate} />
+}
+```
+
+## Calendar Props
+
+| Prop | Description | Type | Options | Défaut |
+| --- | --- | --- | --- | --- |
+| value | Sélection actuelle (contrôlée ; un Date pour le mode simple, un Date[] pour range / multiple) | `Date \| Date[]` | — | — |
+| defaultValue | Sélection par défaut (non contrôlée) | `Date \| Date[]` | — | — |
+| selection | Mode de sélection | `string` | single / range / multiple | `single` |
+| range | Contrainte de plage de dates sélectionnables | `[Date, Date]` | — | — |
+| mode | Mode d'affichage : panneau permanent / input qui s'ouvre depuis le champ | `string` | panel / input | `panel` |
+| panels | Nombre de panneaux mensuels affichés simultanément (disposition flex) | `number` | — | `1` |
+| placeholder | Texte indicatif en mode input | `string` | — | — |
+| closeOnSelect | Le panneau se referme-t-il après la sélection en mode input | `boolean` | — | `true` |
+| sx | Raccourci de mise en page | `SxProps` | — | — |
+
+## Événements de Calendar
+
+| Événement | Description | Signature du callback | Équivalent Vue |
+| --- | --- | --- | --- |
+| onChange | La sélection a changé (déclenché aussi bien au clic qu'au clavier) | `(value: Date \| Date[]) => void` | `@update:modelValue` / `@change` |
+| onSelect | Une date a été sélectionnée | `(date: Date) => void` | `@select` |
+
+:::tip[Contrôlé / non contrôlé]
+Passer `value` rend le composant contrôlé (la sélection est entièrement pilotée de l'extérieur) ; l'omettre (ou passer `defaultValue`) utilise l'état interne non contrôlé. `onChange` se déclenche dans les deux modes, et la forme de la valeur suit `selection` : un `Date` pour le mode simple, un `Date[]` pour range / multiple.
+:::
+
+:::tip[Slots → render props]
+Les slots à portée `#header` / `#cell` de plus correspondent ici aux fonctions de rendu `renderHeader({ year, month })` et `renderCell(date)` ; sans elles, le titre par défaut et le numéro du jour sont affichés.
+:::
+
+## Interaction clavier
+
+Une fois la grille focus : les touches fléchées déplacent le focus de date (gauche / droite ±1 jour, haut / bas ±7 jours), `Home` / `End` sautent au début ou à la fin de la ligne, et `PageUp` / `PageDown` changent de mois ; la date ciblée est sélectionnée immédiatement (les cibles hors plage sont ramenées dans l'intervalle sélectionnable et restent non sélectionnées si elles restent désactivées).
+
+## Accessibilité
+
+- Sémantique de grille `role="grid"` (lignes `row`, cellules `gridcell`) ; le jour courant émet `aria-current="date"`, les cellules sélectionnées émettent `aria-selected`, et `aria-label` vaut `yyyy-MM-dd`
+- Roving tabindex : la date avec focus a `tabindex=0`, toutes les autres dates `-1`
+- Les dates hors plage sont nativement `disabled` et retirées de l'interaction
+- Le champ en mode input est `role="combobox"` avec `aria-expanded` et `aria-haspopup="grid"`
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— l'élément racine (le conteneur du panneau en mode panel ; le champ et le panneau déplié en mode input).
+
+## Styles
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/calendar'
+```

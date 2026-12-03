@@ -1,0 +1,65 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CarouselBasic from '@site/demos/carousel/basic'
+
+# Carousel Carrusel
+
+Carrusel horizontal: arrastre táctil (doble umbral de distancia / velocidad), reproducción
+automática (en pausa durante hover y arrastre), modos de retorno circular y límite
+fijado, indicador de puntos (bottom / overlay) y flechas de escritorio. La matemática de
+páginas consume íntegramente `@lh-ui/share/core/carousel`.
+
+## Uso básico
+
+<DemoBlock title="Uso básico">
+  <CarouselBasic />
+</DemoBlock>
+
+```tsx
+import { LhCarousel } from '@lh-ui/react'
+
+export default function Demo() {
+  return <LhCarousel items={[<div>Página 1</div>, <div>Página 2</div>]} autoplay={3000} height={160} />
+}
+```
+
+## Carousel Props
+
+| Propiedad | Descripción | Tipo | Opciones | Predeterminado |
+| --- | --- | --- | --- | --- |
+| value | Índice de página actual (controlado; autónomo si se omite) | `number` | — | — |
+| autoplay | Intervalo de reproducción automática ms (0 / omitido = apagado) | `number` | — | `0` |
+| loop | Retorno circular | `boolean` | — | `true` |
+| indicator | Forma del indicador | `'dots' \| 'none'` | — | `'dots'` |
+| indicatorPosition | Posición del indicador | `'bottom' \| 'overlay'` | — | `'bottom'` |
+| height | Altura px | `number` | — | `200` |
+| showArrow | Mostrar flechas (escritorio) | `boolean` | — | `false` |
+| disabled | Deshabilitado | `boolean` | — | `false` |
+| ariaLabel | Nombre accesible (anuncio de página si se omite) | `string` | — | — |
+| items | Contenido de páginas (un elemento por página) | `ReactNode[]` | — | — |
+| onChange | Página cambiada | `(value: number) => void` | — | — |
+| sx | Propiedades de diseño rápido | `SxProps` | — | — |
+
+## Ref (LhCarouselInstance)
+
+| Método | Descripción |
+| --- | --- |
+| prev() / next() | Página anterior / siguiente |
+| goTo(index) | Saltar a la página |
+
+:::tip[Umbrales de gesto]
+Arrastrar más del 20 % del ancho de página o una velocidad superior a 0.5px/ms pasa la
+página; la reproducción automática se pausa durante arrastre y hover, y se detiene sola
+en la última página en modo no circular.
+:::
+
+:::tip[Accesibilidad]
+El elemento raíz es `role="region"` + `aria-roledescription="carousel"`, las flechas
+←/→ cambian de página, las páginas no actuales llevan `aria-hidden`; los puntos son
+botones dentro de `role="tablist"`.
+:::
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/carousel'
+```

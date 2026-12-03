@@ -1,0 +1,170 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import MenuBasic from '@site/demos/menu/basic'
+
+# Menu menú de navegación
+
+Un componente de menú que proporciona navegación al sitio, con modos de diseño horizontal / vertical, expansión en línea de submenús y paneles flotantes, plegado en barra de iconos, modo acordeón y navegación completa por teclado.
+
+## Uso básico
+
+<DemoBlock title="Uso básico">
+  <MenuBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhMenu, LhMenuItem, LhSubMenu } from '@lh-ui/react'
+
+export default function Demo() {
+  const [active, setActive] = useState('gallery')
+
+  return (
+    <LhMenu defaultValue="gallery" defaultOpeneds={['works']} onSelect={(key) => setActive(key)}>
+      <LhMenuItem index="gallery">Inicio de la galería</LhMenuItem>
+      <LhSubMenu index="works" title="Obras">
+        <LhMenuItem index="works-list">Lista de obras</LhMenuItem>
+        <LhMenuItem index="works-upload">Subir obra</LhMenuItem>
+      </LhSubMenu>
+      <LhMenuItem index="coming" disabled>
+        Próximamente
+      </LhMenuItem>
+    </LhMenu>
+  )
+}
+```
+
+## Modo horizontal
+
+Con `mode="horizontal"` la raíz se convierte en un menú de barra superior (`role="menubar"`); los submenús se despliegan bajo el disparador al pasar el cursor o hacer clic, y los submenús anidados se despliegan hacia la derecha.
+
+```tsx
+import { LhMenu, LhMenuItem, LhSubMenu } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhMenu mode="horizontal" defaultValue="home">
+      <LhMenuItem index="home">Inicio</LhMenuItem>
+      <LhSubMenu index="works" title="Obras">
+        <LhMenuItem index="works-list">Lista de obras</LhMenuItem>
+        <LhMenuItem index="works-upload">Subir obra</LhMenuItem>
+      </LhSubMenu>
+    </LhMenu>
+  )
+}
+```
+
+## Modo plegado y acordeón
+
+En modo vertical, pasa `collapse` para plegar el menú en una barra de iconos (los submenús pasan a ser paneles flotantes); `uniqueOpened` activa el acordeón: como máximo hay un submenú expandido a la vez, y al pulsarlo de nuevo se pliega (se permite plegar todos).
+
+```tsx
+import { LhMenu, LhMenuItem, LhSubMenu } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhMenu collapse uniqueOpened defaultValue="works-list" defaultOpeneds={['works']}>
+      <LhSubMenu index="works" title="Obras">
+        <LhMenuItem index="works-list">Lista de obras</LhMenuItem>
+        <LhMenuItem index="works-upload">Subir obra</LhMenuItem>
+      </LhSubMenu>
+      <LhSubMenu index="settings" title="Ajustes de la cuenta">
+        <LhMenuItem index="profile">Perfil</LhMenuItem>
+      </LhSubMenu>
+    </LhMenu>
+  )
+}
+```
+
+## Grupos
+
+`LhMenuItemGroup` renderiza un título de grupo no seleccionable encima de sus hijos.
+
+```tsx
+import { LhMenu, LhMenuItem, LhMenuItemGroup } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhMenu>
+      <LhMenuItemGroup title="Grupo uno">
+        <LhMenuItem index="a">Elemento A</LhMenuItem>
+        <LhMenuItem index="b">Elemento B</LhMenuItem>
+      </LhMenuItemGroup>
+      <LhMenuItemGroup title="Grupo dos">
+        <LhMenuItem index="c">Elemento C</LhMenuItem>
+      </LhMenuItemGroup>
+    </LhMenu>
+  )
+}
+```
+
+## Menu Props
+
+| Propiedad | Descripción | Tipo | Opciones | Por defecto |
+| --- | --- | --- | --- | --- |
+| value | Elemento activo (controlado; equivalente al `modelValue` de plus) | `string` | — | — |
+| defaultValue | Elemento activo (valor por defecto no controlado) | `string` | — | — |
+| mode | Modo de diseño | `'horizontal' \| 'vertical'` | — | `'vertical'` |
+| collapse | Plegar el menú vertical en barra de iconos (los submenús pasan a paneles flotantes) | `boolean` | — | `false` |
+| defaultOpeneds | Claves de submenús expandidos por defecto (no controlado) | `string[]` | — | `[]` |
+| openeds | Claves de submenús expandidos (controlado) | `string[]` | — | — |
+| uniqueOpened | Acordeón: expande como máximo un submenú a la vez | `boolean` | — | `false` |
+| sx | Propiedades de diseño rápidas | `SxProps` | — | — |
+
+### MenuItem Props
+
+| Propiedad | Descripción | Tipo | Por defecto |
+| --- | --- | --- | --- |
+| index | Identificador único (obligatorio; usado como clave del estado activo) | `string` | — |
+| disabled | Si se desactiva (tabindex -1 + aria-disabled) | `boolean` | `false` |
+| children | Contenido del elemento | `ReactNode` | — |
+| sx | Propiedades de diseño rápidas | `SxProps` | — |
+
+### LhSubMenu Props
+
+| Propiedad | Descripción | Tipo | Por defecto |
+| --- | --- | --- | --- |
+| index | Identificador único (obligatorio; usado como clave del estado expandido) | `string` | — |
+| title | Título (ReactNode, equivalente al slot `#title` de plus) | `ReactNode` | — |
+| disabled | Si se desactiva (no se puede expandir) | `boolean` | `false` |
+| children | Contenido hijo (LhMenuItem / LhSubMenu, anidable recursivamente) | `ReactNode` | — |
+| sx | Propiedades de diseño rápidas | `SxProps` | — |
+
+### MenuItemGroup Props
+
+| Propiedad | Descripción | Tipo | Por defecto |
+| --- | --- | --- | --- |
+| title | Título del grupo (ReactNode, equivalente al slot `#title` de plus) | `ReactNode` | — |
+| children | Elementos dentro del grupo | `ReactNode` | — |
+| sx | Propiedades de diseño rápidas | `SxProps` | — |
+
+## Eventos de Menu
+
+| Evento | Descripción | Firma del callback | Equivalente en Vue |
+| --- | --- | --- | --- |
+| onSelect | Se emite al seleccionar un elemento hoja (`indexPath` es la cadena de claves de submenús, p. ej. `['works', 'works-list']`) | `(index: string, indexPath: string[]) => void` | `@select` |
+| onOpen | Se emite al expandirse un submenú | `(index: string, indexPath: string[]) => void` | `@open` |
+| onClose | Se emite al plegarse un submenú | `(index: string, indexPath: string[]) => void` | `@close` |
+| onOpenedsChange | Se emite cuando cambian las claves de los submenús expandidos | `(openeds: string[]) => void` | `@update:openeds` |
+
+:::tip[Controlado / no controlado]
+Pasar `value` hace el componente controlado; pasar `defaultValue` usa el estado interno no controlado. Las claves de submenús expandidos funcionan igual (`openeds` / `defaultOpeneds` / `onOpenedsChange`). Los callbacks se emiten en ambos modos. El `onSelect` de un submenú anidado burbujea por la cadena (igual que el re-provide anidado de plus), con `indexPath` acumulado anteponiendo el index de cada nivel.
+:::
+
+## Interacción con el teclado
+
+En modo vertical el nodo raíz delega el recorrido de foco con ↑/↓: los elementos visibles son los elementos hoja más los títulos de submenús (el orden del DOM equivale al orden visual), ciclando a través de los bordes título de submenú ↔ elemento del panel y saltando los elementos desactivados y los que están dentro de paneles plegados; `Home` / `End` saltan al primer / último elemento visible. Los elementos hoja se activan con `Enter` / `Space`; los títulos de submenús se expanden con `Enter` / `Space` / `→` (y se pliegan con `←` / `Escape`). El modo horizontal conserva la semántica propia de `→` / `←` del título y no usa el recorrido vertical de la raíz.
+
+## Accesibilidad
+
+La raíz es `role="menu"` en modo vertical y `role="menubar"` en modo horizontal; los elementos hoja son `role="menuitem"` con `aria-disabled` cuando están desactivados; los títulos de submenús son `role="menuitem"` con `aria-expanded` / `aria-haspopup` / `aria-controls`, y los paneles son `role="menu"` etiquetados mediante `aria-label` (de la clave de idioma compartida `menu.submenuLabel`); los paneles en línea plegados se retiran del árbol de accesibilidad con `aria-hidden`.
+
+## ref
+
+`forwardRef<HTMLUListElement>` — el elemento de lista raíz.
+
+## Estilos
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/menu'
+```

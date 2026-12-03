@@ -1,0 +1,59 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ResultBasic from '@site/demos/result/basic'
+
+# Result Page de résultat
+
+Page de retour pour le résultat d'une opération : le statut détermine l'icône et la coloration, avec sous-titre et zone d'actions optionnels.
+
+## Utilisation de base
+
+<DemoBlock title="Utilisation de base">
+  <ResultBasic />
+</DemoBlock>
+
+```tsx
+import { LhResult, LhButton } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhResult
+        status="success"
+        title="Envoi réussi"
+        subTitle="Livraison conforme au planning ; les fichiers importants sont archivés."
+      />
+      <LhResult
+        status="warning"
+        title="Avertissement"
+        extra={<LhButton type="primary">Recharger</LhButton>}
+      />
+    </>
+  )
+}
+```
+
+## Result Props
+
+| Propriété | Description | Type | Options | Défaut |
+| --- | --- | --- | --- | --- |
+| status | Statut du résultat (détermine l'icône et la coloration) | `LhResultStatus` | `'success' \| 'warning' \| 'info' \| 'error'` | `'info'` |
+| icon | Nom d'icône personnalisé (remplace l'icône par défaut ; chaîne vide = pas d'icône) | `string` | jeu LhIcon | — |
+| iconSize | Taille de l'icône (transmise à LhIcon) | `string \| number` | — | `64` |
+| title | Titre | `ReactNode` | — | — |
+| subTitle | Sous-titre (rendu s'il est fourni) | `ReactNode` | — | — |
+| extra | Zone d'actions en bas (boutons, etc.) | `ReactNode` | — | — |
+| sx | Propriétés de mise en page rapide | `SxProps` | — | — |
+
+:::tip[Statut invalide]
+Un `status` invalide retombe sur `info` via la liste blanche du core ; aucune classe modificateur `--xxx` inconnue n'est émise.
+:::
+
+:::tip[Accessibilité]
+L'élément racine est `role="status"` (annonce douce qui n'interrompt pas le lecteur d'écran) ; la zone d'icône hérite de la sémantique accessible de LhIcon.
+:::
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/result'
+```

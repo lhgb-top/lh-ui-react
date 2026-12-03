@@ -1,0 +1,97 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ImageBasic from '@site/demos/image/basic'
+
+# Image
+
+صورة مع بديل عند فشل التحميل ومعاينة ملء الشاشة الاختيارية (تكبير / تدوير / تبديل بين عدة صور). `loading="lazy"` + `decoding="async"` أصليان.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي">
+  <ImageBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhImage, LhImageViewer } from '@lh-ui/react'
+
+export default function Demo() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <LhImage src="/images/ink.png" alt="صورة توضيحية" sx={{ w: 240, h: 140 }} />
+      <LhImage src="/missing.png" alt="صورة توضيحية" />
+      <LhImage src="/images/ink.png" alt="صورة توضيحية" fit="contain" sx={{ w: 110, h: 80 }} />
+      <LhImage src="/images/ink.png" alt="صورة توضيحية" lazy />
+      <LhImage
+        src="/images/thumb.png"
+        alt="صورة قابلة للمعاينة"
+        preview
+        previewSrcList={['/images/a.png', '/images/b.png']}
+      />
+      {open && (
+        <LhImageViewer
+          images={['/images/a.png', '/images/b.png']}
+          initialIndex={1}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  )
+}
+```
+
+## LhImage Props
+
+| الخاصية | الوصف | النوع | الخيارات | الافتراضي |
+| --- | --- | --- | --- | --- |
+| src | عنوان الصورة | `string` | — | — |
+| alt | النص البديل (إلزامي على مستوى TS لإمكانية الوصول) | `string` | — | — |
+| fit | وضع القص (object-fit الأصلي) | `'contain' \| 'cover' \| 'fill' \| 'none' \| 'scale-down'` | — | `'cover'` |
+| preview | ما إذا كان النقر يفتح المعاينة | `boolean` | — | `false` |
+| previewSrcList | قائمة صور المعاينة (تتدهور إلى `[src]` عند غيابها) | `string[]` | — | — |
+| lazy | تحميل مؤجل أصلي (يُحمَّل عند دخول نطاق العرض) | `boolean` | — | `false` |
+| error | محتوى بديل فشل التحميل (يقابل `#error` في plus) | `ReactNode` | — | نص «فشل التحميل» من حزمة اللغة |
+| sx | خصائص التخطيط السريع | `SxProps` | — | — |
+
+## LhImageViewer Props
+
+عارض الصور بملء الشاشة يُصدَّر بشكل مستقل: **يفتح عند التصيير** (مكافئ لـ `teleport` + `v-if` في plus)؛ الرؤية يتحكم فيها المكوّن الأب.
+
+| الخاصية | الوصف | النوع | الخيارات | الافتراضي |
+| --- | --- | --- | --- | --- |
+| images | قائمة صور المعاينة | `string[]` | — | — |
+| initialIndex | فهرس الصورة الابتدائي للمعاينة | `number` | — | `0` |
+| sx | خصائص التخطيط السريع (تُطبَّق على صورة المعاينة) | `SxProps` | — | — |
+
+## أحداث LhImage
+
+| الحدث | الوصف | توقيع الاستدعاء | المقابل في Vue |
+| --- | --- | --- | --- |
+| onLoad | يُطلق عند نجاح تحميل الصورة | `(event: SyntheticEvent<HTMLImageElement>) => void` | `@load` |
+| onError | يُطلق عند فشل تحميل الصورة (ينتقل إلى البديل) | `(event: SyntheticEvent<HTMLImageElement>) => void` | `@error` |
+
+## أحداث LhImageViewer
+
+| الحدث | الوصف | توقيع الاستدعاء | المقابل في Vue |
+| --- | --- | --- | --- |
+| onClose | يُطلق عند إغلاق المعاينة (زر الإغلاق / Esc) | `() => void` | `@close` |
+| onSwitch | يُطلق عند تبديل الصورة (بما في ذلك مفاتيح الأسهم) | `(index: number) => void` | `@switch` |
+
+:::tip[بديل الفشل وإعادة الضبط]
+عند فشل تحميل الصورة تُستبدل بالكامل بالبديل (خاصية `error` لها الأولوية، وإلا يُستخدم نص «فشل التحميل» من حزمة اللغة)؛ تُعاد ضبط علامة الفشل تلقائيًا عند تغيّر `src` فتُعاد محاولة الصورة الجديدة (plus لا يملك إعادة الضبط هذه، وقد وجهت نسخة React نفسها مع انضباط إعادة الضبط في avatar).
+:::
+
+:::tip[المقابل في نسخة Vue]
+`src` / `alt` / `fit` / `preview` / `previewSrcList` / `lazy` / `sx` تطابق خصائص `LhImage` في lh-ui-plus؛ لا توجد slots في React، لذا يقابل slot `#error` الاحتياطي في plus الخاصية `error`، ويقابل حدثا `load` / `error` الحدثين `onLoad` / `onError`. العارض `LhImageViewer` مكافئ (`teleport` → `createPortal`)؛ نسخة React لا تحتفظ بحالة رؤية داخلية وتفتح عند التصيير — تحكّم بها بالتصيير الشرطي، وحوّل نمط «الزر الغلاف» في plus إلى نمط يقوده state.
+:::
+
+:::tip[إمكانية الوصول]
+`alt` إلزامي على مستوى TS، ما يمنع الصور بلا نص بديل؛ يُخرج العارض `role="dialog"` + `aria-modal="true"`، وحصر التركيز، والإغلاق بـ Esc، والتبديل بمفاتيح الأسهم، مع تسمية كل أزرار شريط الأدوات (تكبير / تصغير / تدوير / السابق / التالي / إغلاق)؛ وتحترم انتقالات التكبير والتدوير `prefers-reduced-motion`.
+:::
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/image'
+```

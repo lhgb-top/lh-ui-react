@@ -1,0 +1,97 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import DescriptionsBasic from '@site/demos/descriptions/basic'
+
+# Descriptions
+
+Групповое отображение пар «ключ — значение» (метка + содержимое) с числом колонок в строке, объединением колонок и табличным макетом с рамкой. Изоморфно `LhDescriptions` из lh-ui-plus: массив `items` плюс-версии в React превращается в дочерний компонент `LhDescriptionsItem`, а нормализация строк использует те же чистые функции из ядра share.
+
+## Базовое использование
+
+<DemoBlock title="Базовое использование">
+  <DescriptionsBasic />
+</DemoBlock>
+
+```tsx
+import { LhDescriptions, LhDescriptionsItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhDescriptions title="Карточка произведения">
+      <LhDescriptionsItem label="Название">Панорама весенней реки</LhDescriptionsItem>
+      <LhDescriptionsItem label="Автор">Мо Бай</LhDescriptionsItem>
+      <LhDescriptionsItem label="Стиль">Сеи (свободная кисть)</LhDescriptionsItem>
+      <LhDescriptionsItem label="О работе" span={2}>
+        Далёкие горы написаны размывом светлой туши, ближний план — плотными мазками.
+      </LhDescriptionsItem>
+    </LhDescriptions>
+  )
+}
+```
+
+## С рамкой и объединением колонок
+
+`border` включает табличный макет; `column` задаёт число колонок элементов в строке; `span` элемента объединяет колонки — если он превышает оставшуюся ширину строки, значение срезается до неё, заполненные строки переносятся автоматически, а последняя неполная строка дополняется элементом-заполнителем.
+
+```tsx
+import { LhDescriptions, LhDescriptionsItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhDescriptions title="С рамкой (две колонки)" border column={2}>
+      <LhDescriptionsItem label="Название">Панорама весенней реки</LhDescriptionsItem>
+      <LhDescriptionsItem label="Автор">Мо Бай</LhDescriptionsItem>
+      <LhDescriptionsItem label="О работе" span={2}>Светлая тушь вдали, плотные точки вблизи.</LhDescriptionsItem>
+    </LhDescriptions>
+  )
+}
+```
+
+## Соответствие API с plus
+
+Массив данных `items` и слоты plus в React объединяются в форму дочернего компонента:
+
+| plus | React |
+| --- | --- |
+| Тройка label / value / span массива `items` | `<LhDescriptionsItem label span>Содержимое</LhDescriptionsItem>` |
+| Именованный слот `#title` | Проп `title` (`ReactNode`) |
+| Слот-область `item-*` (своё содержимое элемента) | children у `LhDescriptionsItem` (`ReactNode`) |
+
+## LhDescriptions Props
+
+| Проп | Описание | Тип | По умолчанию |
+| --- | --- | --- | --- |
+| title | Заголовок списка описаний (ReactNode, объединяет слот `#title` из plus) | `ReactNode` | — |
+| column | Число колонок элементов в строке | `number` | `3` |
+| border | Показывать рамку | `boolean` | `false` |
+| sx | Краткие свойства раскладки | `SxProps` | — |
+
+### LhDescriptionsItem Props
+
+| Проп | Описание | Тип | По умолчанию |
+| --- | --- | --- | --- |
+| label | Метка элемента (рендерится как `<dt>`) | `string` | — |
+| span | Число занимаемых колонок (срезается при превышении column или оставшейся ширины) | `number` | `1` |
+| children | Содержимое элемента (рендерится как `<dd>`, объединяет value из plus и слот-область по элементу) | `ReactNode` | — |
+
+## Правила разбиения на строки и объединения
+
+Строки нормализуются чистой функцией `buildDescriptionRows` из ядра share (тот же источник, что у plus): `span` по умолчанию равен 1, недопустимые значения (не числа / ≤ 0) трактуются как 1; при превышении оставшейся ширины строки значение срезается до неё (минимум 1 колонка); заполненные строки переносятся автоматически; последняя неполная строка дополняется заполнителем `lh-descriptions__filler`.
+
+:::tip[Сбор элементов]
+Элементы собираются через `React.Children`: группировка через Fragment и условный рендеринг (`{cond && <LhDescriptionsItem />}`) выравниваются, а потомки, не являющиеся `LhDescriptionsItem`, игнорируются. `LhDescriptionsItem` — компонент-дескриптор, сам он не рендерит DOM — раскладку строк и срезание объединений должна вычислять целая строка целиком, поэтому структуру dl / dt / dd рендерит `LhDescriptions`.
+:::
+
+## Доступность
+
+Семантическая структура списка описаний: каждая строка — `<dl>`, метки — `<dt>`, содержимое — `<dd>`; скринридер озвучивает её с семантикой списка описаний. Элемент-заполнитель несёт `aria-hidden="true"` и исключён из дерева скринридера. Браузерные отступы по умолчанию у `dl` / `dt` / `dd` обнулены в источнике стилей и не ломают flex-строки.
+
+## ref
+
+`forwardRef<HTMLDivElement>` — корневой элемент. `LhDescriptionsItem` — компонент-дескриптор: не рендерит DOM и не пробрасывает ref.
+
+## Стили
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/descriptions'
+```

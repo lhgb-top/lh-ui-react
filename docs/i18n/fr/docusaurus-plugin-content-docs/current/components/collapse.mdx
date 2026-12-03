@@ -1,0 +1,115 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CollapseBasic from '@site/demos/collapse/basic'
+
+# Collapse Panneau pliable
+
+Groupe de contenu pliable avec mode accordéon à ouverture unique, usage contrôlé / non contrôlé et éléments désactivés, strictement aligné sur le patron accordion d’APG.
+
+## Utilisation de base
+
+<DemoBlock title="Utilisation de base">
+  <CollapseBasic />
+</DemoBlock>
+
+```tsx
+import { LhCollapse, LhCollapseItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhCollapse>
+      <LhCollapseItem name="a" title="Cohérence et variété">
+        Restez cohérent avec l’apparence et les interactions de l’ensemble de la page.
+      </LhCollapseItem>
+      <LhCollapseItem name="b" title="Retour d’information">
+        Fournissez un retour d’état clair et rapide après chaque action.
+      </LhCollapseItem>
+    </LhCollapse>
+  )
+}
+```
+
+## Accordéon
+
+Activez le mode à ouverture unique avec `accordion` : un seul panneau peut être déployé à la fois, et un nouveau clic le replie (le repli complet est autorisé).
+
+```tsx
+import { LhCollapse, LhCollapseItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhCollapse accordion>
+      <LhCollapseItem name="a" title="Un seul ouvert">Un seul panneau peut être déployé à la fois.</LhCollapseItem>
+      <LhCollapseItem name="b" title="Cliquez à nouveau pour replier">Le repli complet est autorisé.</LhCollapseItem>
+    </LhCollapse>
+  )
+}
+```
+
+## Déploiement contrôlé et éléments désactivés
+
+Passer `value` rend le composant contrôlé (un tableau en mode normal, une valeur unique en mode accordéon) ; `disabled` désactive un panneau individuel.
+
+```tsx
+import { useState } from 'react'
+import { LhCollapse, LhCollapseItem } from '@lh-ui/react'
+import type { LhCollapseKey } from '@lh-ui/react'
+
+export default function Demo() {
+  const [activeKeys, setActiveKeys] = useState<LhCollapseKey[]>(['a'])
+
+  return (
+    <LhCollapse value={activeKeys} onChange={setActiveKeys}>
+      <LhCollapseItem name="a" title="Panneau A">Contenu contrôlé A</LhCollapseItem>
+      <LhCollapseItem name="b" title="Panneau B (désactivé)" disabled>Contenu désactivé</LhCollapseItem>
+      <LhCollapseItem name="c" title="Panneau C">Contenu contrôlé C</LhCollapseItem>
+    </LhCollapse>
+  )
+}
+```
+
+## Collapse Props
+
+| Propriété | Description | Type | Défaut |
+| --- | --- | --- | --- |
+| value | Panneaux actuellement déployés (contrôlé ; valeur unique ou tableau) | `LhCollapseKey \| LhCollapseKey[]` | — |
+| defaultValue | Panneaux actuellement déployés (valeur par défaut non contrôlée) | `LhCollapseKey \| LhCollapseKey[]` | — |
+| accordion | Mode accordéon : un seul panneau déployé à la fois | `boolean` | `false` |
+| sx | Propriétés de mise en page abrégées | `SxProps` | — |
+
+### CollapseItem Props
+
+| Propriété | Description | Type | Défaut |
+| --- | --- | --- | --- |
+| name | Identifiant unique du panneau (clé de l’état de déploiement) | `string \| number` | — |
+| title | Titre (ReactNode, fusionne le slot `#title` de plus) | `ReactNode` | — |
+| disabled | Si désactivé | `boolean` | `false` |
+| children | Contenu du panneau | `ReactNode` | — |
+
+## Événements
+
+| Événement | Description | Signature du callback | Équivalent Vue |
+| --- | --- | --- | --- |
+| onChange | Émis lorsque les panneaux déployés changent (le mode normal rappelle avec le tableau complet de clés ; le mode accordéon rappelle avec une valeur unique, `undefined` quand tout est replié) | `(value: LhCollapseKey \| LhCollapseKey[]) => void` | `@change` / `v-model` |
+
+:::tip[Contrôlé / non contrôlé]
+Passer `value` rend le composant contrôlé ; passer `defaultValue` utilise l’état interne non contrôlé. `onChange` se déclenche dans les deux modes. Le v-model `modelValue` de plus se mappe sur le trio React `value` / `defaultValue` / `onChange` avec la même sémantique.
+:::
+
+## Animation de déploiement
+
+La transition de hauteur est pilotée par la technique `grid-template-rows: 0fr / 1fr` de la source de styles (`lh-collapse__wrap` bascule la hauteur de ligne avec `lh-collapse__item--active`, sans mesure de hauteur en JS) et respecte `prefers-reduced-motion`. La couche React se contente de basculer les noms de classes — aucune machine à états de transition supplémentaire n’est nécessaire.
+
+## Accessibilité
+
+Aligné sur le patron accordion d’APG : l’en-tête est un vrai `<button aria-expanded aria-controls>` (placé dans la sémantique de titre `<h3>`), et la zone de contenu est `role="region"` avec `aria-labelledby` ; le contenu replié est retiré de l’arbre du lecteur d’écran via `aria-hidden`. Entrée / Espace basculent via la sémantique native de bouton ; les éléments désactivés sortent de l’interaction via le `disabled` natif.
+
+## ref
+
+`forwardRef<HTMLDivElement>` — l’élément racine. `LhCollapseItem` ne transmet pas de ref (conformément à la forme du tab-pane de plus).
+
+## Styles
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/collapse'
+```

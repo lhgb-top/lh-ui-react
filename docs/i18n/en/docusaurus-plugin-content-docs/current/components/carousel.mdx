@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CarouselBasic from '@site/demos/carousel/basic'
+
+# Carousel
+
+Horizontal carousel: touch drag (offset / velocity thresholds), autoplay (paused during
+hover and dragging), loop wrapping and clamped boundary modes, dots indicator
+(bottom / overlay) and desktop arrows. Page math fully consumes
+`@lh-ui/share/core/carousel`.
+
+## Basic usage
+
+<DemoBlock title="Basic usage">
+  <CarouselBasic />
+</DemoBlock>
+
+```tsx
+import { LhCarousel } from '@lh-ui/react'
+
+export default function Demo() {
+  return <LhCarousel items={[<div>Page 1</div>, <div>Page 2</div>]} autoplay={3000} height={160} />
+}
+```
+
+## Carousel Props
+
+| Prop | Description | Type | Options | Default |
+| --- | --- | --- | --- | --- |
+| value | Current page index (controlled; uncontrolled self-driving when omitted) | `number` | — | — |
+| autoplay | Autoplay interval ms (0 / omitted = off) | `number` | — | `0` |
+| loop | Wrap-around | `boolean` | — | `true` |
+| indicator | Indicator form | `'dots' \| 'none'` | — | `'dots'` |
+| indicatorPosition | Indicator position | `'bottom' \| 'overlay'` | — | `'bottom'` |
+| height | Height px | `number` | — | `200` |
+| showArrow | Show prev/next arrows (desktop) | `boolean` | — | `false` |
+| disabled | Disabled | `boolean` | — | `false` |
+| ariaLabel | Accessible name (falls back to page announcement) | `string` | — | — |
+| items | Page content array (one element per page) | `ReactNode[]` | — | — |
+| onChange | Page changed | `(value: number) => void` | — | — |
+| sx | Shorthand layout props | `SxProps` | — | — |
+
+## Ref (LhCarouselInstance)
+
+| Method | Description |
+| --- | --- |
+| prev() / next() | Previous / next page |
+| goTo(index) | Jump to page |
+
+:::tip[Gesture thresholds]
+Dragging past 20% of page width or a velocity above 0.5px/ms flips the page; autoplay
+pauses during drag and hover, and self-stops at the last page in non-loop mode.
+:::
+
+:::tip[Accessibility]
+Root element `role="region"` + `aria-roledescription="carousel"`, arrow keys ←/→ flip
+pages, non-current pages are `aria-hidden`; dots are buttons inside `role="tablist"`.
+:::
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/carousel'
+```

@@ -1,0 +1,52 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SpinnerBasic from '@site/demos/spinner/basic'
+
+# Spinner (مؤشر دوّار)
+
+شكل دوّار أساسي يشير إلى حالة قيد التنفيذ. قناع التحميل (خدمة Loading) يعرضه داخليًا أيضًا.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي">
+  <SpinnerBasic />
+</DemoBlock>
+
+```tsx
+import { LhSpinner } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhSpinner size="small" />
+      <LhSpinner size="medium" />
+      <LhSpinner size="large" />
+      <LhSpinner color="#8f9779" />
+    </>
+  )
+}
+```
+
+## Spinner Props
+
+| الخاصية | الوصف | النوع | القيم | الافتراضي |
+| --- | --- | --- | --- | --- |
+| size | الحجم | `'mini' \| 'small' \| 'medium' \| 'large' \| 'x-large'` | — | `'medium'` |
+| color | لون الدوران (قيمة CSS color؛ يرث currentColor عند عدم التحديد) | `string` | — | — |
+| sx | خصائص التخطيط السريع | `SxProps` | — | — |
+
+:::tip[المقابلة مع نسخة Vue]
+`size` / `color` / `sx` تطابق خصائص `LhSpinner` في lh-ui-plus بالاسم والمعنى؛ وبنية الشكل مطابقة
+أيضًا لقالب plus (حلقة svg + حركة الحدود).
+:::
+
+:::tip[إمكانية الوصول]
+الشكل زخرفي بحت، والعنصر الجذر يُصدر `aria-hidden="true"` لاستبعاده من شجرة الوصول؛ ودلالة
+«قيد التنفيذ» يتولاها حاوية خارجية (مثل `role="status"`). حركة الدوران تحترم
+`prefers-reduced-motion` وتتراجع إلى قوس ثابت.
+:::
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/spinner'
+```

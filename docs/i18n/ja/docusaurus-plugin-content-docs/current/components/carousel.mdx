@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CarouselBasic from '@site/demos/carousel/basic'
+
+# Carousel カルーセル
+
+横方向カルーセル：タッチドラッグ（距離 / 速度の二重閾値）、自動再生（hover と
+ドラッグ中は一時停止）、ループ回帰と境界クランプの 2 モード、dots インジケーター
+（bottom / overlay）、デスクトップ矢印。ページ数理はすべて
+`@lh-ui/share/core/carousel` を消費します。
+
+## 基本的な使い方
+
+<DemoBlock title="基本的な使い方">
+  <CarouselBasic />
+</DemoBlock>
+
+```tsx
+import { LhCarousel } from '@lh-ui/react'
+
+export default function Demo() {
+  return <LhCarousel items={[<div>ページ 1</div>, <div>ページ 2</div>]} autoplay={3000} height={160} />
+}
+```
+
+## Carousel Props
+
+| プロパティ | 説明 | 型 | 選択肢 | デフォルト |
+| --- | --- | --- | --- | --- |
+| value | 現在ページ（制御；未指定なら非制御自走） | `number` | — | — |
+| autoplay | 自動再生間隔 ms（0 / 未指定 = 無効） | `number` | — | `0` |
+| loop | ループ回帰 | `boolean` | — | `true` |
+| indicator | インジケーター形態 | `'dots' \| 'none'` | — | `'dots'` |
+| indicatorPosition | インジケーター位置 | `'bottom' \| 'overlay'` | — | `'bottom'` |
+| height | 高さ px | `number` | — | `200` |
+| showArrow | 左右矢印を表示（デスクトップ） | `boolean` | — | `false` |
+| disabled | 無効 | `boolean` | — | `false` |
+| ariaLabel | アクセシビリティ名称（未指定時はページ播報） | `string` | — | — |
+| items | ページ内容配列（1 要素 = 1 ページ） | `ReactNode[]` | — | — |
+| onChange | ページ切替 | `(value: number) => void` | — | — |
+| sx | 簡易レイアウトプロパティ | `SxProps` | — | — |
+
+## Ref（LhCarouselInstance）
+
+| メソッド | 説明 |
+| --- | --- |
+| prev() / next() | 前ページ / 次ページ |
+| goTo(index) | 指定ページへ移動 |
+
+:::tip[ジェスチャ閾値]
+ページ幅の 20% を超えるドラッグ、または速度 0.5px/ms 超（フリック）でめくります。
+ドラッグと hover 中は自動再生を一時停止し、非 loop では最終ページで自停します。
+:::
+
+:::tip[アクセシビリティ]
+ルート要素は `role="region"` + `aria-roledescription="carousel"`、矢印キー ←/→ で
+めくり、非表示ページは `aria-hidden`；インジケーターは `role="tablist"` 内のボタンです。
+:::
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/carousel'
+```

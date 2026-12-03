@@ -1,0 +1,83 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SearchBasic from '@site/demos/search/basic'
+
+# Search
+
+Caja de búsqueda: una capa semántica de búsqueda sobre input (forma + tecla de
+envío + cancelar). El disparador antirrebote (múltiples entradas dentro de la
+ventana se fusionan en un único `onChange`), la detección de la tecla de envío
+(Enter / confirm-type=search en mini-programas), los nombres de clase y la
+visibilidad del botón de borrado son toda lógica pura consumida de
+`@lh-ui/share/core/search`; el botón de borrado reutiliza la apariencia
+`__clear` de input.
+
+## Uso básico
+
+<DemoBlock title="Búsqueda (escritura antirrebote + envío con Enter + borrar / cancelar)">
+  <SearchBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhSearch } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState('')
+  return (
+    <LhSearch
+      modelValue={value}
+      onChange={setValue}
+      placeholder="Introduce una palabra clave"
+      onSearch={(v) => console.log('enviar', v)}
+    />
+  )
+}
+```
+
+## Deshabilitado y solo lectura
+
+```tsx
+<LhSearch modelValue="fijo" disabled />
+<LhSearch modelValue="solo lectura" readonly />
+```
+
+## API de Search
+
+### Props
+
+| Nombre | Descripción | Tipo | Por defecto |
+| --- | --- | --- | --- |
+| modelValue | Palabra de búsqueda (controlada) | `string` | `''` |
+| placeholder | Texto del marcador de posición | `string` | `''` |
+| shape | Forma | `"round" \| "square"` | `'round'` |
+| clearable | Mostrar el botón de borrado cuando hay valor | `boolean` | `true` |
+| disabled | Deshabilitado | `boolean` | `false` |
+| readonly | Solo lectura (enfocable pero no editable) | `boolean` | `false` |
+| maxLength | Longitud máxima de entrada | `number` | — |
+| cancelText | Texto del botón cancelar (no se renderiza si está vacío) | `string` | — |
+| ariaLabel | Nombre accesible (retrocede a placeholder / valor) | `string` | — |
+| sx | Props de diseño rápido | `LhSxProps` | — |
+| prefix | Área de prefijo (plus #prefix; icono de búsqueda por defecto ⌕) | `ReactNode` | — |
+
+### Eventos
+
+| Nombre | Descripción | Tipo |
+| --- | --- | --- |
+| onChange | Cambio de palabra (antirrebote; ruta de escritura de modelValue) | `(value: string) => void` |
+| onSearch | Enviar búsqueda (Enter / tecla de búsqueda en mini-programa) | `(value: string) => void` |
+| onCancel | Clic en el botón cancelar | `() => void` |
+| onClear | Clic en el botón de borrado (escribe cadena vacía) | `() => void` |
+| onFocus | Foco | `() => void` |
+| onBlur | Desenfoque (expulsa el valor antirrebote pendiente) | `() => void` |
+
+### Accesibilidad
+
+- El `aria-label` de la raíz retrocede por `ariaLabel > placeholder > valor`; el
+  botón de borrado lleva su propio `aria-label="清除"`
+
+### Diferencias entre plataformas
+
+- plus / vue2: escritura v-model + envío con Enter, el prefijo es un slot con nombre
+- React: v-model se divide en `modelValue` + `onChange`, el prefijo es una prop ReactNode
+- uniapp / wxapp / alipay: input nativo `confirm-type="search"` + `bindconfirm`
+  mapeado al evento search (consulta la documentación de cada plataforma)

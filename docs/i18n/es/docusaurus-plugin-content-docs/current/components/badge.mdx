@@ -1,0 +1,65 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import BadgeBasic from '@site/demos/badge/basic'
+
+# Badge
+
+Insignia de recuento o estado que flota en la esquina superior derecha del elemento hijo.
+
+## Uso básico
+
+<DemoBlock title="Uso básico">
+  <BadgeBasic />
+</DemoBlock>
+
+```tsx
+import { LhBadge, LhButton } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhBadge value={5}>
+        <LhButton>Mensajes</LhButton>
+      </LhBadge>
+      <LhBadge value={120} max={99}>
+        <LhButton>Respuestas</LhButton>
+      </LhBadge>
+      <LhBadge isDot>
+        <LhButton>Notificaciones</LhButton>
+      </LhBadge>
+    </>
+  )
+}
+```
+
+## Badge Props
+
+| Prop | Descripción | Tipo | Opciones | Predeterminado |
+| --- | --- | --- | --- | --- |
+| type | Tipo de insignia (color) | `'primary' \| 'success' \| 'warning' \| 'danger' \| 'info' \| 'default'` | — | `'danger'` |
+| value | Valor a mostrar; los números por encima de `max` se muestran como `max+`, las cadenas no numéricas se muestran tal cual | `string \| number` | — | — |
+| size | Tamaño | `'mini' \| 'small' \| 'medium' \| 'large' \| 'x-large'` | — | `'medium'` |
+| max | Valor máximo para `value` numérico | `number` | — | `99` |
+| isDot | Renderizar solo un punto (sin contenido; el punto se oculta a los lectores de pantalla) | `boolean` | — | `false` |
+| hidden | Si la insignia está oculta | `boolean` | — | `false` |
+| offset | Desplazamiento `[x, y]` (píxeles respecto a la posición por defecto) | `[number, number]` | — | — |
+| showZero | Si un `value` de 0 sigue mostrándose | `boolean` | — | `false` |
+| content | Contenido personalizado (prevalece sobre `value`) | `string` | — | — |
+| sx | Propiedades rápidas de diseño | `SxProps` | — | — |
+
+:::tip[Equivalente en Vue]
+`value` / `max` / `isDot` / `hidden` / `showZero` / `content` / `offset` coinciden con los
+props de `LhBadge` de lh-ui-plus; React no tiene slots, por lo que el elemento envuelto se
+pasa como `children`.
+:::
+
+:::tip[Accesibilidad]
+En modo `isDot` el punto es puramente decorativo y emite `aria-hidden`, por lo que los
+lectores de pantalla lo omiten; las insignias con texto sí se leen, mantén `value` / `content`
+con significado.
+:::
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/badge'
+```

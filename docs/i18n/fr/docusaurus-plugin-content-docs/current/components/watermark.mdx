@@ -1,0 +1,50 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import WatermarkBasic from '@site/demos/watermark/basic'
+
+# Watermark
+
+Filigrane : la tuile unitaire est générée hors écran en dataURL canvas puis répétée en fond sur le contenu protégé (pointer-events: none, non sélectionnable). Modes texte et image ; H5 intègre l'auto-guérison par MutationObserver.
+
+## Utilisation de base
+
+<DemoBlock title="Filigrane de texte (plusieurs lignes via \n)">
+  <WatermarkBasic />
+</DemoBlock>
+
+```tsx
+import { LhWatermark } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhWatermark content="lh-ui 家族" fontSize={16} gapX={120}>
+      <div>受保护内容</div>
+    </LhWatermark>
+  )
+}
+```
+
+## Filigrane d'image et plein écran
+
+image est prioritaire sur content ; fullscreen couvre le viewport (fixed) :
+
+```tsx
+<LhWatermark image="/logo.png" opacity={0.2} fullscreen />
+```
+
+## Watermark API
+
+| Propriété | Description | Type | Par défaut |
+| --- | --- | --- | --- |
+| content | string | `string` | — |
+| image | string | `string` | — |
+| opacity | number | `number` | `0.15` |
+| rotate | number | `number` | `-22` |
+| gapX | number | `number` | `100` |
+| gapY | number | `number` | — |
+| fontSize | number | `number` | `14` |
+| fontColor | string | `string` | — |
+| zIndex | number | `number` | `100` |
+| fullscreen | boolean | `boolean` | `false` |
+| disabled | boolean | `boolean` | `false` |
+| sx | LhSxProps | `LhSxProps` | — |
+| children | ReactNode | `ReactNode` | — |

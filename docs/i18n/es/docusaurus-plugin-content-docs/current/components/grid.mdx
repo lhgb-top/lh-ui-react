@@ -1,0 +1,68 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import GridBasic from '@site/demos/grid/basic'
+
+# Rejilla
+
+Cuadrícula de 24 columnas implementada con CSS Grid (`grid-template-columns: repeat(24, 1fr)`); span / offset se mapean directamente a `grid-column`, sin cálculos porcentuales de flex.
+
+## Uso básico
+
+<DemoBlock title="Uso básico">
+  <GridBasic />
+</DemoBlock>
+
+```tsx
+import { LhRow, LhCol } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhRow gutter={12}>
+      <LhCol span={12}>span 12</LhCol>
+      <LhCol span={12}>span 12</LhCol>
+      <LhCol span={8}>span 8</LhCol>
+      <LhCol span={8}>span 8</LhCol>
+      <LhCol span={8}>span 8</LhCol>
+    </LhRow>
+  )
+}
+```
+
+## Row Props
+
+| Propiedad | Descripción | Tipo | Opciones | Por defecto |
+| --- | --- | --- | --- | --- |
+| justify | Distribución en el eje principal | `'start' \| 'center' \| 'end' \| 'space-between' \| 'space-around'` | — | `'start'` |
+| align | Alineación en el eje cruzado | `'top' \| 'middle' \| 'bottom'` | — | `'top'` |
+| gutter | Espaciado de columnas (px o [horizontal, vertical]) | `number \| [number, number]` | — | `0` |
+| wrap | Si se ajusta a varias líneas | `boolean` | — | `true` |
+| sx | Propiedades abreviadas de diseño | `SxProps` | — | — |
+
+## Col Props
+
+| Propiedad | Descripción | Tipo | Opciones | Por defecto |
+| --- | --- | --- | --- | --- |
+| span | Número de columnas ocupadas (cuadrícula de 24) | `number` | — | — |
+| offset | Número de columnas de desplazamiento a la izquierda | `number` | — | — |
+| push | Número de columnas a desplazar a la derecha | `number` | — | — |
+| pull | Número de columnas a desplazar a la izquierda | `number` | — | — |
+| xs | Efectivo por debajo de 640px (retrocede a niveles menores si no se declara) | `LhColSize` | — | — |
+| sm | Efectivo a partir de 640px | `LhColSize` | — | — |
+| md | Efectivo a partir de 768px | `LhColSize` | — | — |
+| lg | Efectivo a partir de 1024px | `LhColSize` | — | — |
+| xl | Efectivo a partir de 1280px | `LhColSize` | — | — |
+| sizes | Tamaños responsivos declarados por punto de ruptura (equivalente a xs~xl, elija uno) | `Partial<Record<LhGridBreakpoint, LhColSize>>` | — | — |
+| sx | Propiedades abreviadas de diseño | `SxProps` | — | — |
+
+:::tip[Puntos de ruptura responsivos]
+xs / sm / md / lg / xl siguen los umbrales de Tailwind (640 / 768 / 1024 / 1280); los niveles no declarados retroceden a niveles menores (xs es siempre el último recurso) y si no se declara ningún punto de ruptura se aplica `span`. `offset / push / pull` también funcionan por punto de ruptura (declare los tamaños como objetos). Redimensione la ventana del navegador para observar los cambios.
+:::
+
+## Accesibilidad
+
+- Componentes de diseño puro, sin semántica interactiva; no use la cuadrícula para albergar listas que requieran estructura semántica (use List / Table)
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/grid'
+```

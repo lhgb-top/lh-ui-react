@@ -1,0 +1,68 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CircleProgressBasic from '@site/demos/circle-progress/basic'
+
+# CircleProgress
+
+Кольцевой индикатор прогресса: рендерит встроенный SVG (`viewBox 0 0 size size`) с кругом дорожки (`lh-circle-progress__track`) и кругом дуги (`lh-circle-progress__arc`), заполнение которого управляется `stroke-dasharray`. Вся геометрия, ограничение, нормализация цветов и форматирование текста потребляются из чистых функций `@lh-ui/share/core/circle-progress`, поэтому семантика одинакова на всех платформах.
+
+- `modelValue` ограничивается диапазоном `[0, 100]` (выход за пределы не вызывает ошибок).
+- `startAngle` использует часовое соглашение: `0` = 12 часов, положительное направление — по часовой стрелке. Стартовая точка SVG по умолчанию (3 часа) компенсируется инлайн-трансформацией `rotate(startAngle - 90deg)` на элементе svg.
+- `clockwise` по умолчанию `true`; при `false` к той же инлайн-трансформации добавляется `scaleX(-1)`, чтобы дуга шла против часовой стрелки из той же начальной точки.
+- `color` принимает один цвет или массив; массивы из 2+ элементов рендерят `defs > linearGradient` (id генерируется через `React.useId()`, уникален для каждого экземпляра), а дуга ссылается на него через `stroke="url(#id)"`.
+
+## Базовое использование
+
+<DemoBlock title="CircleProgress (по умолчанию / градиент / против часовой стрелки / начальный угол / свой формат / без текста)">
+  <CircleProgressBasic />
+</DemoBlock>
+
+```tsx
+import { LhCircleProgress } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhCircleProgress modelValue={70} />
+      <LhCircleProgress modelValue={100} color="#E4007E" />
+      <LhCircleProgress modelValue={60} color={['#2B4C7C', '#E4007E']} size={80} />
+      <LhCircleProgress modelValue={50} clockwise={false} startAngle={90} />
+      <LhCircleProgress modelValue={88} format={(v) => `${v} 分`} />
+      <LhCircleProgress modelValue={40} showText={false} />
+    </>
+  )
+}
+```
+
+## Пользовательский текст
+
+По умолчанию в центре отображается округлённый процент (через `formatCircleText`). `format` заменяет текст, а `children` полностью переопределяет текст по умолчанию (в соответствии с семантикой слота по умолчанию на других платформах):
+
+```tsx
+<LhCircleProgress modelValue={42} format={(v) => `${v} / 100 分`} />
+<LhCircleProgress modelValue={50}>
+  <em className="my-text">自定义</em>
+</LhCircleProgress>
+```
+
+## CircleProgress API
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| modelValue | Процент прогресса 0-100 (ограничивается; по умолчанию 0) | `number` | `0` |
+| size | Диаметр кольца в px | `number` | `120` |
+| strokeWidth | Толщина обводки в px | `number` | `6` |
+| color | Цвет прогресса: один цвет или массив (2+ элементов — градиент) | `string | string[]` | токен темы |
+| trackColor | Цвет дорожки (по умолчанию токен дорожки) | `string` | токен темы |
+| clockwise | По часовой стрелке (false добавляет `scaleX(-1)` к трансформации svg) | `boolean` | `true` |
+| startAngle | Начальный угол в градусах (0 = 12 часов, по часовой — положительный) | `number` | `0` |
+| showText | Показывать текст процента по умолчанию | `boolean` | `true` |
+| format | Форматтер текста (получает ограниченный процент) | `(percentage: number) => string` | округлённый `%` |
+| linecap | Форма концов обводки | `'butt' | 'round' | 'square'` | `'round'` |
+| label | Доступное имя (aria-label) | `string` | — |
+| children | Переопределяет текст по умолчанию (семантика слота по умолчанию) | `ReactNode` | — |
+| sx | Быстрые props разблокировки | `LhSxProps` | — |
+
+## Доступность
+
+- Корневой элемент несёт `role="progressbar"` с `aria-valuemin` / `aria-valuemax` / `aria-valuenow` (ограниченный процент), а также `aria-valuetext` (отображаемый текст), чтобы скринридеры озвучивали осмысленное значение.
+- Передавайте `label`, если окружающий контекст не описывает задачу.

@@ -1,0 +1,81 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import DatePickerBasic from '@site/demos/date-picker/basic'
+
+# DatePicker Выбор даты
+
+Выбор даты с режимами панели день / месяц / год, управляемым и неуправляемым использованием, навигацией с клавиатуры по сетке и очисткой.
+
+## Базовое использование
+
+<DemoBlock title="Управляемый выбор">
+  <DatePickerBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhDatePicker } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState<Date | null>(null)
+
+  return (
+    <LhDatePicker
+      value={value}
+      onChange={(val) => setValue(val as Date | null)}
+    />
+  )
+}
+```
+
+## DatePicker Props
+
+| Prop | Описание | Тип | Варианты | По умолчанию |
+| --- | --- | --- | --- | --- |
+| value | Управляемое значение | `Date \| [Date, Date] \| null` | — | — |
+| defaultValue | Неуправляемое значение по умолчанию | `Date \| [Date, Date] \| null` | — | `null` |
+| mode | Режим панели | `'date' \| 'month' \| 'year' \| 'datetime' \| 'range'` | — | `'date'` |
+| size | Размер | `'large' \| 'medium' \| 'small'` | — | Следует за ConfigProvider |
+| disabled | Отключено | `boolean` | — | `false` |
+| clearable | С очисткой | `boolean` | — | `true` |
+| placeholder | Подсказка | `string` | — | Выводится из формата и языкового пакета |
+| format | Формат отображения | `string` | — | `'yyyy-MM-dd'` |
+| readonly | Внутреннее поле только для чтения | `boolean` | — | `true` |
+| rangeSeparator | Разделитель значений диапазона | `string` | — | `'~'` |
+| cellClassName | Пользовательский класс ячеек даты | `(date: Date) => string` | — | — |
+| popperClass | Дополнительный класс панели | `string` | — | — |
+| sx | Быстрые свойства макета | `SxProps` | — | — |
+
+:::note Отличия от lh-ui-plus
+
+- `modelValue` / `update:modelValue` отображаются в тройку `value` / `defaultValue` / `onChange` (соглашение React);
+- Позиционирование панели использует `useLhPopper` (геометрия + переворот при выходе за экран), тогда как версия Vue пишет fixed-позиционирование вручную без переворота;
+- Режимы `datetime` / `range` не имеют отдельного интерфейса и на стороне plus (учёт P-08); сейчас они ведут себя как `date`.
+  При передаче значения диапазона в виде массива подтверждение только закрывает панель, не перезаписывая его, поэтому данные диапазона не теряются незаметно.
+
+:::
+
+## События DatePicker
+
+| Событие | Описание | Сигнатура обратного вызова | Аналог в Vue |
+| --- | --- | --- | --- |
+| onChange | Срабатывает при подтверждении выбора или очистке | `(value: Date \| [Date, Date] \| null) => void` | `@change` |
+
+## Взаимодействие с панелью
+
+- Нажмите на заголовок для последовательного спуска: дата → месяц → год; в представлении года заголовок возвращает к месяцам;
+- Кнопка «Сегодня» внизу переходит к текущему месяцу и предварительно выбирает сегодня; «ОК» подтверждает отложенный выбор;
+- Клик по ячейке-заполнителю соседнего месяца переключает панель на этот месяц.
+
+## Взаимодействие с клавиатуры
+
+Триггер: `Enter` / `Space` / стрелки / `Home` / `End` открывают панель, `Escape` закрывает. Сетка дат: стрелки перемещают фокус (горизонтальный выход за пределы переключает месяц), `PageUp` / `PageDown` переключают месяц с сохранением колонки, `Enter` / `Space` выбирают, `Escape` закрывает; сетки месяца / года перемещаются циклически внутри сетки. Триггер — `role="combobox"`, панель — `role="dialog"`, календарь — `role="grid"` с roving tabindex.
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— корневой элемент триггера.
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/date-picker'
+```

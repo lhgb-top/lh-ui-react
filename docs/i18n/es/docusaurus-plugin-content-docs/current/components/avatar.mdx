@@ -1,0 +1,65 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import AvatarBasic from '@site/demos/avatar/basic'
+
+# Avatar
+
+Componente de avatar que admite tres tipos de contenido: imagen, icono y texto; cuando la imagen falta o falla al cargar, se recurre automáticamente en orden.
+
+## Uso básico
+
+<DemoBlock title="Uso básico">
+  <AvatarBasic />
+</DemoBlock>
+
+```tsx
+import { LhAvatar } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhAvatar src="/avatars/ink.png" />
+      <LhAvatar src="/avatars/ink.png" shape="square" />
+      <LhAvatar text="Tinta china" />
+      <LhAvatar icon="user" />
+    </>
+  )
+}
+```
+
+## Avatar Props
+
+| Prop | Descripción | Tipo | Opciones | Predeterminado |
+| --- | --- | --- | --- | --- |
+| src | Dirección de la imagen; si está vacía se recurre al icono, al texto y luego al contenido personalizado | `string` | — | — |
+| alt | Texto alternativo cuando la imagen falla al cargar; también es el nombre de accesibilidad de las ramas de icono y texto | `string` | — | — |
+| icon | Icono de reserva: una cadena toma un nombre de icono LhIcon integrado, o pasa cualquier ReactNode para un icono personalizado | `ReactNode` | — | — |
+| text | Contenido del avatar de texto (se muestra el primer carácter cuando faltan tanto `src` como `icon`) | `string` | — | — |
+| shape | Forma del avatar | `'circle' \| 'square'` | — | `'circle'` |
+| size | Tamaño del avatar | `'mini' \| 'small' \| 'medium' \| 'large' \| 'x-large'` | — | `'medium'` |
+| fit | Modo de ajuste de la imagen | `'fill' \| 'contain' \| 'cover' \| 'none' \| 'scale-down'` | — | `'cover'` |
+| sx | Forma abreviada de layout | `SxProps` | — | — |
+
+## Eventos de Avatar
+
+| Evento | Descripción | Firma del callback | Equivalente en Vue |
+| --- | --- | --- | --- |
+| onError | Se dispara cuando la imagen falla al cargar | `(event: SyntheticEvent<HTMLImageElement>) => void` | `@error` |
+
+:::tip[Orden de reserva]
+El contenido se recurre en el orden imagen `src` → icono `icon` → primer carácter de `text` → `children`: si `src` está vacía o la imagen falla al cargar se pasa a la rama del icono, y solo cuando falta todo se usa el primer carácter de `text`. Los avatares de texto toman el primer carácter (extraído por punto de código, de modo que los emoji también funcionan): «Tinta china» → «T».
+:::
+
+:::tip[Equivalente en Vue]
+`src` / `alt` / `text` / `shape` / `size` / `fit` / `sx` coinciden con las
+props de `LhAvatar` de lh-ui-plus; React no tiene slots, por lo que el slot `#icon` y la prop `icon` de plus se fusionan en una sola prop ReactNode (una cadena se interpreta como un nombre de icono integrado), y el slot de reserva `#default` se mapea a `children`.
+:::
+
+:::tip[Accesibilidad]
+La rama de la imagen recibe su nombre del propio `<img alt>` (si no se pasa, se toma `alt` / `text` / `'avatar'` en ese orden); las ramas de icono y texto emiten `role="img"` y toman su nombre de accesibilidad de `alt`: pasa un `alt` con significado para los avatares que no son imágenes.
+:::
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/avatar'
+```

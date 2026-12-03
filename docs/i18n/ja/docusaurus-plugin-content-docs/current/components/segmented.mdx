@@ -1,0 +1,52 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SegmentedBasic from '@site/demos/segmented/basic'
+
+# Segmented セグメントコントロール
+
+排他的な選択肢の切り替えに使う、ビュー切り替え器に適したコンポーネントです。
+
+## 基本的な使い方
+
+<DemoBlock title="基本的な使い方">
+  <SegmentedBasic />
+</DemoBlock>
+
+1 行目は制御された使い方で、現在の値をリアルタイムに表示します。2 行目は `block` でコンテナいっぱいに広げ、オプションオブジェクトの `disabled: true` で個別の選択肢を無効化します。3 行目は `disabled` でグループ全体を無効化します。選択肢は文字列の省略記法にも対応しています：
+
+```tsx
+import { useState } from 'react'
+import { LhSegmented } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState('list')
+
+  return <LhSegmented value={value} onChange={setValue} options={['リスト', 'カード', 'テーブル']} />
+}
+```
+
+## LhSegmented Props
+
+| プロパティ | 説明 | 型 | 選択肢 | デフォルト |
+| --- | --- | --- | --- | --- |
+| value | 制御された現在値（plus の modelValue に対応） | `string \| number` | — | — |
+| defaultValue | 非制御のデフォルト値 | `string \| number` | — | — |
+| options | 選択肢（文字列の省略記法またはオブジェクト） | `LhSegmentedInput[]` | — | — |
+| disabled | グループ全体を無効化 | `boolean` | — | `false` |
+| block | コンテナいっぱいに広げる | `boolean` | — | `false` |
+| sx | 簡易レイアウトプロパティ | `SxProps` | — | — |
+
+## LhSegmented イベント
+
+| イベント | 説明 | コールバックシグネチャ | Vue 対応 |
+| --- | --- | --- | --- |
+| onChange | 選択項目の変化（クリックと矢印キーの両方で発火） | `(value: string \| number) => void` | `@update:modelValue` / `@change` |
+
+:::tip[アクセシビリティ]
+ルート要素は `role="radiogroup"` で、各選択肢は実際にフォーカス可能なボタンです（`role="radio"` + `aria-checked`）。roving tabindex によりフォーカス位置のみ Tab で到達でき、矢印キーで 4 方向に移動します（無効な項目をスキップし、先頭と末尾でループ）。
+:::
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/segmented'
+```

@@ -1,0 +1,62 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import HighlightBasic from '@site/demos/highlight/basic'
+
+# Highlight
+
+關鍵詞高亮：透過 `@lh-ui/share/core/highlight` 的 `splitByKeywords` 將內容切成普通文字／命中段落（預設大小寫歸一、重疊詞取最長匹配、轉義正則元字元），命中段渲染為 `<mark class="lh-highlight__mark">`。全部邏輯皆消費 `@lh-ui/share/core/highlight` 的純函式，各端切分語義完全一致。
+
+## 基本用法
+
+<DemoBlock title="Highlight（單一關鍵詞／多關鍵詞／大小寫敏感／截斷）">
+  <HighlightBasic />
+</DemoBlock>
+
+```tsx
+import { LhHighlight } from '@lh-ui/react'
+
+const content = 'lh-ui 是一个跨端组件库家族，双血脉架构，八仓齐发'
+
+export default function Demo() {
+  return (
+    <>
+      <LhHighlight content={content} keywords="跨端" />
+      <LhHighlight content={content} keywords={['lh-ui', '家族', '不存在']} />
+      <LhHighlight content={content} keywords="LH-UI" caseSensitive />
+      <LhHighlight content={content} keywords="双血脉" maxLength={16} />
+    </>
+  )
+}
+```
+
+## 自訂命中段渲染
+
+`renderMark` 接管命中段的渲染（該段不再渲染預設 `<mark>`），接收框架無關的 `LhHighlightSegment`（`text` / `hit` / `keyword` / `index`）：
+
+```tsx
+<LhHighlight
+  content={content}
+  keywords="跨端"
+  renderMark={(segment) => <em className="my-hit">{segment.text}</em>}
+/>
+```
+
+`highlightClass` / `highlightStyle` 是向預設 `<mark>` 追加類名／內聯樣式字串，而非替換它。
+
+## Highlight API
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| content | 文字內容（必填） | `string` | — |
+| keywords | 要高亮的關鍵詞（重疊時取最長匹配） | `string | string[]` | — |
+| caseSensitive | 大小寫敏感匹配（預設：不敏感） | `boolean` | — |
+| highlightClass | 追加到 mark 元素的類名 | `string` | — |
+| highlightStyle | mark 元素的內聯樣式字串 | `string` | — |
+| maxLength | 分割前將內容截斷至該長度（追加 `…`） | `number` | — |
+| highlightLabel | 無障礙名稱（預設取內容前 40 字元摘要） | `string` | — |
+| renderMark | 命中段自訂渲染器（替換預設 mark） | `(segment: LhHighlightSegment) => ReactNode` | — |
+| sx | 快速佈局 props | `LhSxProps` | — |
+
+## 無障礙
+
+- 根元素帶 `aria-label`（有 `highlightLabel` 用它，否則取內容前 40 字元）。
+- 命中段使用原生 `<mark>` 元素，熒幕閱讀器會將其朗讀為高亮。

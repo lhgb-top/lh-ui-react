@@ -1,0 +1,77 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import AutoCompleteBasic from '@site/demos/autocomplete/basic'
+import AutoCompleteFeatures from '@site/demos/autocomplete/features'
+
+# AutoComplete Автодополнение
+
+Поле ввода с выпадающими подсказками: фильтрация при вводе, заполнение при выборе.
+
+## Базовое использование
+
+<DemoBlock title="Базовое использование">
+  <AutoCompleteBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhAutoComplete } from '@lh-ui/react'
+
+const options = [
+  { label: 'Тушь', value: 'ink' },
+  { label: 'Тонкая кисть', value: 'fine-brush' },
+]
+
+export default function Demo() {
+  const [selected, setSelected] = useState('')
+  return (
+    <LhAutoComplete
+      options={options}
+      placeholder="Введите стиль"
+      onSelect={(option) => setSelected(option.label)}
+    />
+  )
+}
+```
+
+## Триггер и очистка
+
+<DemoBlock title="Триггер и очистка">
+  <AutoCompleteFeatures />
+</DemoBlock>
+
+## AutoComplete Props
+
+| Свойство | Описание | Тип | Значения | По умолчанию |
+| --- | --- | --- | --- | --- |
+| options | Варианты подсказок | `AutocompleteOption[]` | — | `[]` |
+| value | Значение ввода (управляемое) | `string` | — | — |
+| defaultValue | Значение по умолчанию (неуправляемое) | `string` | — | — |
+| onValueChange | Коллбек изменения значения | `(value: string) => void` | — | — |
+| onSelect | Коллбек выбора подсказки | `(option: AutocompleteOption) => void` | — | — |
+| filter | Настройка фильтра (регистр / trim / свой matcher) | `AutocompleteFilterOptions` | — | 包含匹配，大小写不敏感 |
+| trigger | Триггер открытия | `'input' \| 'focus'` | — | `'input'` |
+| clearable | Кнопка очистки | `boolean` | — | `false` |
+| disabled | Отключено | `boolean` | — | `false` |
+| size | Размер | `'large' \| 'middle' \| 'small'` | — | 跟随 ConfigProvider |
+| placement | Позиция выпадающего меню | `'bottom-start' \| 'bottom-end' \| 'top-start' \| 'top-end'` | — | `'bottom-start'` |
+| name | Имя нативной формы (скрытый input) | `string` | — | — |
+| placeholder / ariaLabel / prefixIcon / sx | Общие props | — | — | — |
+
+`AutocompleteOption`: `{ label: string; value?: string | number; disabled?: boolean }` — `value` по умолчанию равен `label`.
+
+## AutoComplete События
+
+| Событие | Описание | Коллбек | Аналог Vue |
+| --- | --- | --- | --- |
+| onValueChange | Изменение значения ввода | `(value: string) => void` | `@input` |
+| onSelect | Подсказка выбрана | `(option: AutocompleteOption) => void` | `@select` |
+
+:::tip[Клавиатурное взаимодействие]
+`ArrowUp` / `ArrowDown` перемещают подсветку (пропуская отключённые), `Enter` выбирает, `Esc` закрывает. Триггер следует шаблону combobox APG: `role="combobox"` + `aria-expanded` + `aria-controls` + `aria-activedescendant`.
+:::
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/autocomplete'
+```

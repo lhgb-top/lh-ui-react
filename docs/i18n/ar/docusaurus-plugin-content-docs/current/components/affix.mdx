@@ -1,0 +1,90 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import AffixBasic from '@site/demos/affix/basic'
+
+# Affix
+
+تثبيت عند التمرير (أعلى أو أسفل). يستخدم IntersectionObserver لكشف خروج العنصر النائب عن
+إطار العرض (بدون كلفة تقييد أحداث التمرير؛ يرجع تلقائيًا إلى مستمع scroll عند غياب IO).
+
+## الاستخدام الأساسي
+
+<DemoBlock title="تثبيت أعلى / أسفل (مرّر الصفحة للأسفل)">
+  <AffixBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhAffix, useLhLocale } from '@lh-ui/react'
+
+export default function Demo() {
+  const { t } = useLhLocale()
+  const [topFixed, setTopFixed] = useState(false)
+  const [bottomFixed, setBottomFixed] = useState(false)
+
+  return (
+    <div className="demo-col">
+      <div className="demo-affix-zone">
+        <LhAffix offsetTop={8} onChange={setTopFixed}>
+          <div className="demo-affix-bar">{t('docs.affix.topBar')}</div>
+        </LhAffix>
+        <p className="demo-affix-text">{t('docs.affix.zoneHint')}</p>
+      </div>
+      <p>
+        {t('docs.affix.topState')}
+        {topFixed ? t('docs.affix.fixed') : t('docs.affix.unfixed')}
+      </p>
+      <div className="demo-affix-zone">
+        <LhAffix offsetBottom={8} onChange={setBottomFixed}>
+          <div className="demo-affix-bar">{t('docs.affix.bottomBar')}</div>
+        </LhAffix>
+        <p className="demo-affix-text">{t('docs.affix.zoneHint')}</p>
+      </div>
+      <p>
+        {t('docs.affix.bottomState')}
+        {bottomFixed ? t('docs.affix.fixed') : t('docs.affix.unfixed')}
+      </p>
+    </div>
+  )
+}
+```
+
+يُفعِّل `offsetBottom` التثبيت أسفلًا (وله الأولوية على `offsetTop`)؛ ويحدد `target`
+الحاوية التي يُستمع عليها لحدث التمرير (الافتراضي هو إطار العرض).
+
+## Affix Props
+
+| الخاصية | الوصف | النوع | الخيارات | الافتراضي |
+| --- | --- | --- | --- | --- |
+| offsetTop | المسافة (بالبكسل) من أعلى إطار العرض التي تُفعِّل التثبيت أعلى | `number` | — | `0` |
+| offsetBottom | المسافة (بالبكسل) من أسفل إطار العرض التي تُفعِّل التثبيت أسفل (الأولوية على offsetTop) | `number` | — | `0` |
+| target | حاوية التمرير المستمع إليها (محدِّد أو عنصر؛ الافتراضي إطار العرض) | `string \| HTMLElement` | — | — |
+| children | محتوى التثبيت (يقابل الفتحة الافتراضية في plus) | `ReactNode` | — | — |
+| sx | خصائص التخطيط السريعة | `SxProps` | — | — |
+
+## أحداث Affix
+
+| الحدث | الوصف | توقيع الاستدعاء | المقابل في Vue |
+| --- | --- | --- | --- |
+| onChange | يُطلق عند تبديل حالة التثبيت (الدخول إلى التثبيت أعلى / أسفل أو الخروج منه) | `(fixed: boolean) => void` | `@change` |
+
+:::tip[المقابلة في Vue]
+`offsetTop` / `offsetBottom` / `target` / `sx` تطابق خصائص `LhAffix` في lh-ui-plus؛
+لا توجد فتحات في React، لذا تُدمج الفتحة الافتراضية لـ plus في `children`، ويقابل
+`@change` الحدث `onChange`.
+:::
+
+:::tip[منع قفز التخطيط]
+في حالة التثبيت يحافظ العنصر النائب على ارتفاع تدفق المستند بارتفاع صريح، ويأخذ العنصر
+المثبَّت عرض العنصر النائب، فلا يهتز المحتوى أثناء التمرير.
+:::
+
+:::tip[إمكانية الوصول]
+لا دور (role) خاص؛ حالة التثبيت لا تؤثر على ترتيب التركيز في تدفق المستند، وتستخدم طبقة
+العنصر المثبَّت المتغير `--lh-affix-z-index` (الافتراضي 900).
+:::
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/affix'
+```

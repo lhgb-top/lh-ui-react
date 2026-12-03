@@ -1,0 +1,107 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import UploadBasic from '@site/demos/upload/basic'
+
+# Upload Загрузка
+
+Загрузка на основе нативного `<input type="file">` + зона перетаскивания. **Запрос на загрузку
+предоставляется пользователем через проп `request`** (нулевые зависимости времени выполнения,
+встроенного HTTP-клиента нет).
+
+## Базовое использование
+
+<DemoBlock title="Upload Загрузка">
+  <UploadBasic />
+</DemoBlock>
+
+```tsx
+import { LhUpload } from '@lh-ui/react'
+
+export default function Demo() {
+  return <LhUpload maxSize={1024 * 1024} accept={['.png', '.jpg']} />
+}
+```
+
+`accept` также принимает строку с запятыми (например, `accept=".png,.jpg"`).
+
+## Перетаскивание + пользовательский запрос
+
+`request` получает `{ file, onProgress }` и возвращает `Promise<{ url?: string }>`: прогресс
+движется через колбэк `onProgress` (при реальной XHR-загрузке вызывайте его в обработчике
+`onprogress` вашего XHR); при успехе верните URL с сервера, при неудаче бросьте ошибку.
+
+```tsx
+import { LhUpload } from '@lh-ui/react'
+import type { LhUploadRequest } from '@lh-ui/react'
+
+const fakeRequest: LhUploadRequest = ({ file, onProgress }) =>
+  new Promise((resolve) => {
+    let percent = 0
+    const timer = setInterval(() => {
+      percent += 20
+      onProgress(percent)
+      if (percent >= 100) {
+        clearInterval(timer)
+        resolve({ url: `https://example.com/${file.name}` })
+      }
+    }, 200)
+  })
+
+export default function Demo() {
+  return <LhUpload drag multiple request={fakeRequest} />
+}
+```
+
+## Отключение и ограничение количества
+
+`disabled` отключает загрузку; `maxCount` ограничивает число загружаемых файлов.
+
+```tsx
+import { LhUpload } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhUpload disabled />
+      <LhUpload maxCount={2} />
+    </>
+  )
+}
+```
+
+## LhUpload Props
+
+| Проп | Описание | Тип | Значения | По умолчанию |
+| --- | --- | --- | --- | --- |
+| children | Своё содержимое зоны запуска (слот default из plus) | `ReactNode` | — | — |
+| multiple | Разрешить выбор нескольких файлов | `boolean` | — | `false` |
+| drag | Зона перетаскивания | `boolean` | — | `false` |
+| disabled | Отключено | `boolean` | — | `false` |
+| accept | Разрешённые расширения / MIME: массив (`['.png', 'image/*']`) или строка с запятыми (`'.png,.jpg'`) | `string \| string[]` | — | — |
+| maxSize | Максимальный размер одного файла в байтах | `number` | — | `5 * 1024 * 1024` (`LH_UPLOAD_MAX_SIZE`) |
+| maxCount | Лимит количества (0 = без ограничения) | `number` | — | `0` |
+| request | Функция запроса загрузки (без неё — только локальный выбор и валидация) | `(options: { file: File; onProgress: (percent: number) => void }) => Promise<{ url?: string }>` | — | — |
+| onChange | Срабатывает при изменении списка файлов (после добавления, после завершения загрузки, после удаления) | `(files: LhUploadFile[]) => void` | — | — |
+| onSuccess | Срабатывает после успешной загрузки одного файла | `(file: LhUploadFile) => void` | — | — |
+| onError | Срабатывает после неудачной загрузки одного файла | `(file: LhUploadFile, reason: string) => void` | — | — |
+| onRemove | Срабатывает после удаления файла | `(uid: string) => void` | — | — |
+| sx | Быстрая раскладка | `SxProps` | — | — |
+
+:::tip[Соответствие Vue-версии]
+`multiple` / `drag` / `disabled` / `accept` / `maxSize` / `maxCount` / `request` совпадают по имени и
+смыслу с `LhUpload` из lh-ui-plus; эмиты plus `@change` / `@success` / `@error` / `@remove`
+соответствуют `onChange` / `onSuccess` / `onError` / `onRemove`, а слот default стал `children`.
+:::
+
+:::tip[Доступность]
+Нативный `<input type="file">` визуально скрыт, но остаётся в дереве доступности (именуется через
+`aria-label`); зона запуска несёт `role="button"` + `tabindex`, открывает выбор файлов по Enter /
+Space и выводится из взаимодействия при отключении (`aria-disabled`); загружаемые файлы содержат
+`role="progressbar"` с `aria-valuenow` / `aria-valuemin` / `aria-valuemax`; ошибки валидации
+озвучиваются через `role="alert"`; каждая кнопка удаления названа «Удалить + имя файла».
+:::
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/upload'
+```

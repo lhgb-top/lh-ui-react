@@ -1,0 +1,81 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import DatePickerBasic from '@site/demos/date-picker/basic'
+
+# DatePicker منتقي التاريخ
+
+منتقي تاريخ يدعم أوضاع لوحة اليوم / الشهر / السنة، والاستخدام المُتحكَّم به وغير المُتحكَّم به، والتنقل بلوحة المفاتيح عبر الشبكة، والمسح.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="اختيار مُتحكَّم به">
+  <DatePickerBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhDatePicker } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState<Date | null>(null)
+
+  return (
+    <LhDatePicker
+      value={value}
+      onChange={(val) => setValue(val as Date | null)}
+    />
+  )
+}
+```
+
+## DatePicker Props
+
+| الخاصية | الوصف | النوع | الخيارات | الافتراضي |
+| --- | --- | --- | --- | --- |
+| value | القيمة المُتحكَّم بها | `Date \| [Date, Date] \| null` | — | — |
+| defaultValue | القيمة الافتراضية غير المُتحكَّم بها | `Date \| [Date, Date] \| null` | — | `null` |
+| mode | وضع اللوحة | `'date' \| 'month' \| 'year' \| 'datetime' \| 'range'` | — | `'date'` |
+| size | الحجم | `'large' \| 'medium' \| 'small'` | — | يتبع ConfigProvider |
+| disabled | معطّل | `boolean` | — | `false` |
+| clearable | قابل للمسح | `boolean` | — | `true` |
+| placeholder | النص الإرشادي | `string` | — | يُشتق من الصيغة وحزمة اللغة |
+| format | صيغة العرض | `string` | — | `'yyyy-MM-dd'` |
+| readonly | الحقل الداخلي للقراءة فقط | `boolean` | — | `true` |
+| rangeSeparator | فاصل قيم النطاق | `string` | — | `'~'` |
+| cellClassName | فئة مخصّصة لخلايا التاريخ | `(date: Date) => string` | — | — |
+| popperClass | فئة إضافية للوحة | `string` | — | — |
+| sx | خصائص التخطيط السريع | `SxProps` | — | — |
+
+:::note الاختلافات عن lh-ui-plus
+
+- `modelValue` / `update:modelValue` تُربط بثلاثية `value` / `defaultValue` / `onChange` (التسمية المعتادة في React)؛
+- تموضع اللوحة يستخدم `useLhPopper` (حساب هندسي + انقلاب عند التجاوز)، بينما تستخدم نسخة Vue تموضعًا ثابتًا يدويًا دون انقلاب؛
+- الوضعان `datetime` / `range` ليس لهما واجهة مخصّصة في الجانب الآخر من plus أيضًا (سجل P-08)؛ سلوكهما حاليًا يعادل `date`.
+  عند تمرير قيمة نطاق كمصفوفة، يؤكد الإغلاق اللوحة فقط دون الكتابة فوقها، مما يمنع فقدان بيانات النطاق بصمت.
+
+:::
+
+## أحداث DatePicker
+
+| الحدث | الوصف | توقيع الاستدعاء | المقابل في Vue |
+| --- | --- | --- | --- |
+| onChange | يُطلق عند تأكيد الاختيار أو المسح | `(value: Date \| [Date, Date] \| null) => void` | `@change` |
+
+## تفاعل اللوحة
+
+- انقر على العنوان للتنقل التدريجي: تاريخ → شهر → سنة؛ في عرض السنة يعيد العنوان إلى عرض الشهر؛
+- زر «اليوم» في الأسفل يقفز إلى الشهر الحالي ويختار اليوم مبدئيًا، و«موافق» يؤكد الاختيار المعلّق؛
+- النقر على خلية حشو لشهر مجاور يقفز باللوحة إلى ذلك الشهر.
+
+## تفاعل لوحة المفاتيح
+
+المُشغِّل: `Enter` / `Space` / الأسهم / `Home` / `End` تفتح اللوحة، و`Escape` يغلقها. شبكة التواريخ: الأسهم تحرك التركيز (التجاوز الأفقي يقلب الشهر)، و`PageUp` / `PageDown` يقلبان الشهر مع الحفاظ على العمود، و`Enter` / `Space` للاختيار، و`Escape` للإغلاق؛ شبكتا الشهر / السنة تتحركان دوريًا داخل الشبكة. المُشغِّل هو `role="combobox"`، واللوحة هي `role="dialog"`، والتقويم هو `role="grid"` مع roving tabindex.
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— العنصر الجذر للمُشغِّل.
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/date-picker'
+```

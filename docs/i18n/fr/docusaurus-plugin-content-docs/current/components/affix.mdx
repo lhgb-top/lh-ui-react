@@ -1,0 +1,91 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import AffixBasic from '@site/demos/affix/basic'
+
+# Affix
+
+Collage au défilement (en haut ou en bas). Utilise IntersectionObserver pour détecter la
+sortie du placeholder du viewport (sans surcoût de throttling du scroll ; repli sur un
+écouteur scroll lorsque IO n'est pas disponible).
+
+## Utilisation de base
+
+<DemoBlock title="Collant en haut / en bas (faites défiler la page vers le bas)">
+  <AffixBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhAffix, useLhLocale } from '@lh-ui/react'
+
+export default function Demo() {
+  const { t } = useLhLocale()
+  const [topFixed, setTopFixed] = useState(false)
+  const [bottomFixed, setBottomFixed] = useState(false)
+
+  return (
+    <div className="demo-col">
+      <div className="demo-affix-zone">
+        <LhAffix offsetTop={8} onChange={setTopFixed}>
+          <div className="demo-affix-bar">{t('docs.affix.topBar')}</div>
+        </LhAffix>
+        <p className="demo-affix-text">{t('docs.affix.zoneHint')}</p>
+      </div>
+      <p>
+        {t('docs.affix.topState')}
+        {topFixed ? t('docs.affix.fixed') : t('docs.affix.unfixed')}
+      </p>
+      <div className="demo-affix-zone">
+        <LhAffix offsetBottom={8} onChange={setBottomFixed}>
+          <div className="demo-affix-bar">{t('docs.affix.bottomBar')}</div>
+        </LhAffix>
+        <p className="demo-affix-text">{t('docs.affix.zoneHint')}</p>
+      </div>
+      <p>
+        {t('docs.affix.bottomState')}
+        {bottomFixed ? t('docs.affix.fixed') : t('docs.affix.unfixed')}
+      </p>
+    </div>
+  )
+}
+```
+
+`offsetBottom` déclenche le collage en bas (prioritaire sur `offsetTop`) ; `target` choisit
+le conteneur de défilement à écouter (le viewport par défaut).
+
+## Affix Props
+
+| Prop | Description | Type | Options | Défaut |
+| --- | --- | --- | --- | --- |
+| offsetTop | Distance (px) du haut du viewport déclenchant le collage en haut | `number` | — | `0` |
+| offsetBottom | Distance (px) du bas du viewport déclenchant le collage en bas (prioritaire sur offsetTop) | `number` | — | `0` |
+| target | Conteneur de défilement à écouter (sélecteur ou élément ; viewport par défaut) | `string \| HTMLElement` | — | — |
+| children | Contenu de l'affix (slot par défaut de plus) | `ReactNode` | — | — |
+| sx | Raccourci de mise en page | `SxProps` | — | — |
+
+## Événements de Affix
+
+| Événement | Description | Signature du callback | Équivalent Vue |
+| --- | --- | --- | --- |
+| onChange | Émis lorsque l'état fixe bascule (entrée ou sortie du collage haut / bas) | `(fixed: boolean) => void` | `@change` |
+
+:::tip[Équivalence Vue]
+`offsetTop` / `offsetBottom` / `target` / `sx` correspondent aux props de `LhAffix` de
+lh-ui-plus ; React n'a pas de slots, le slot par défaut de plus est fusionné dans
+`children`, et `@change` correspond à `onChange`.
+:::
+
+:::tip[Sans saut de mise en page]
+À l'état fixe, le placeholder conserve la hauteur du flux avec une hauteur explicite et
+l'élément fixe reprend la largeur du placeholder : le contenu ne tremble pas au défilement.
+:::
+
+:::tip[Accessibilité]
+Pas de rôle particulier ; l'état fixe ne modifie pas l'ordre de focus du flux du document,
+et l'empilement de l'élément fixe utilise `--lh-affix-z-index` (900 par défaut).
+:::
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/affix'
+```

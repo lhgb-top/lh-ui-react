@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import InputTagBasic from '@site/demos/input-tag/basic'
+
+# InputTag Entrada de etiquetas
+
+Introduce varios elementos en forma de etiquetas: Enter / coma / espacio confirman, y Backspace con entrada vacía elimina la última etiqueta.
+
+## Uso básico
+
+<DemoBlock title="Uso básico">
+  <InputTagBasic />
+</DemoBlock>
+
+```tsx
+import { LhInputTag } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhInputTag
+      defaultValue={['Pincel húmedo', 'Espacio en blanco']}
+      placeholder="Escriba y pulse Enter para crear una etiqueta"
+    />
+  )
+}
+```
+
+## InputTag Props
+
+| Propiedad | Descripción | Tipo | Opciones | Predeterminado |
+| --- | --- | --- | --- | --- |
+| value / defaultValue | Lista de etiquetas (controlada / no controlada) | `string[]` | — | — |
+| onChange | Cambio de la lista de etiquetas | `(value: string[]) => void` | — | — |
+| onAdd | Etiqueta individual confirmada | `(tag: string) => void` | — | — |
+| onRemove | Etiqueta individual eliminada | `(tag: string) => void` | — | — |
+| trigger | Tecla que confirma una etiqueta | `LhInputTagTrigger` | `'enter' \| 'space' \| 'comma'` | `'enter'` |
+| placeholder | Marcador de posición (solo se muestra sin etiquetas) | `string` | — | `''` |
+| max | Límite de etiquetas (no positivo = ilimitado) | `number` | — | `0` |
+| allowDuplicate | Permitir etiquetas duplicadas | `boolean` | — | `false` |
+| readonly | Solo lectura (no crea etiquetas ni responde a teclas de borrado) | `boolean` | — | `false` |
+| disabled | Deshabilitado | `boolean` | — | `false` |
+| ariaLabel | Nombre accesible (usa el paquete de idioma `inputTag.label` si se omite) | `string` | — | — |
+| sx | Propiedades de diseño rápido | `SxProps` | — | — |
+
+## Ref (LhInputTagInstance)
+
+| Método | Descripción |
+| --- | --- |
+| focus() | Enfoca la entrada (pulsar el contenedor hace lo mismo) |
+| commit() | Confirma la entrada actual |
+
+:::tip[Semántica de confirmación]
+La entrada vacía se ignora en silencio; en duplicado o sobre el límite se limpia la entrada sin disparar onChange; la capa de negocio lo percibe vía `onAdd` / `onRemove`.
+:::
+
+:::tip[Accesibilidad]
+El `aria-label` de la entrada proviene del paquete de idioma (sustituible por `ariaLabel`); el del botón de eliminar usa el paquete `ariaLabels.removeTag`.
+:::
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/input-tag'
+```

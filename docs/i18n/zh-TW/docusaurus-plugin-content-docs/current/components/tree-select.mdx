@@ -1,0 +1,92 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TreeSelectBasic from '@site/demos/tree-select/basic'
+
+# TreeSelect 樹形選擇器
+
+下拉觸發器 + 樹面板組合的選擇器：單選回傳 `string`，多選（核取方塊）回傳 `string[]`。
+
+## 基礎用法
+
+<DemoBlock title="單選 / 多選">
+  <TreeSelectBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhTreeSelect } from '@lh-ui/react'
+import type { LhTreeNode } from '@lh-ui/react'
+
+const data: LhTreeNode[] = [
+  {
+    key: 'frontend',
+    label: '前端',
+    children: [
+      { key: 'vue', label: 'Vue' },
+      { key: 'react', label: 'React' },
+    ],
+  },
+  {
+    key: 'backend',
+    label: '後端',
+    children: [{ key: 'node', label: 'Node' }],
+  },
+]
+
+export default function Demo() {
+  const [value, setValue] = useState<string>()
+
+  return (
+    <LhTreeSelect
+      data={data}
+      value={value}
+      placeholder="請選擇技術棧"
+      onChange={(next) => setValue(next as string | undefined)}
+    />
+  )
+}
+```
+
+## TreeSelect Props
+
+| 屬性 | 說明 | 類型 | 可選值 | 預設值 |
+| --- | --- | --- | --- | --- |
+| data | 樹資料 | `LhTreeNode[]` | — | `[]` |
+| value | 受控值（單選 string / 多選 string[]） | `string \| string[]` | — | — |
+| defaultValue | 非受控預設值 | `string \| string[]` | — | — |
+| multiple | 多選（顯示核取方塊，值為勾選鍵陣列） | `boolean` | — | `false` |
+| disabled | 停用 | `boolean` | — | `false` |
+| placeholder | 佔位符 | `string` | — | 語言包兜底 |
+| teleported | 面板是否掛到 body（false 就地渲染） | `boolean` | — | `true` |
+| sx | 快速布局屬性 | `SxProps` | — | — |
+
+### LhTreeNode
+
+| 屬性 | 說明 | 類型 |
+| --- | --- | --- |
+| key | 唯一鍵 | `string` |
+| label | 顯示文字 | `string` |
+| children | 子節點 | `LhTreeNode[]` |
+| disabled | 停用該節點（停用子樹不參與級聯勾選） | `boolean` |
+| isLeaf | 葉子標記（不傳按 children 推斷） | `boolean` |
+
+## TreeSelect 事件
+
+| 事件 | 說明 | 回呼簽名 | Vue 對照 |
+| --- | --- | --- | --- |
+| onChange | 選中變化（單選 `string` / 多選 `string[]`；單選清空為 `undefined`） | `(value: string \| string[] \| undefined) => void` | `update:modelValue` / `@change` |
+
+## 鍵盤互動
+
+觸發器為真實 `<button>`：`aria-haspopup="tree"` + `aria-expanded` 標註展開態，Enter / Space 走原生 button 啟用。面板為 `role="listbox"`（多選加 `aria-multiselectable`），內部為 LhTree 的 APG tree pattern 鍵盤導覽：上下鍵移動焦點，右鍵展開 / 進入子級，左鍵收起 / 回父級，`Home` / `End` 跳首尾，`Enter` 選中，`Space` 在多選下勾選。點擊元件外部或按 `Escape` 關閉，關閉後焦點歸還觸發器。
+
+互動約定：單選下非葉子節點首次點擊只展開不選中（已展開的父節點再次點擊才選中）；多選下值只由核取方塊驅動，面板保持展開連續勾選，父子勾選級聯（停用子樹跳過）。
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— 根元素。`LhTreeSelectInstance` 暴露 `open()` / `close()` / `toggle()` / `clear()` / `isOpen`。
+
+## 樣式
+
+```ts
+import '@lh-ui/react/style/tree-select'
+```

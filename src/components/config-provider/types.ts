@@ -35,6 +35,7 @@ export type LhThemeableComponent =
   | 'upload'
   | 'anchor'
   | 'steps'
+  | 'chart'
 
 /**
  * ConfigProvider 配置项（与 plus 的 LhConfigProviderProps 同名同义）

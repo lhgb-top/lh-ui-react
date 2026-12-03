@@ -1,0 +1,77 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import AutoCompleteBasic from '@site/demos/autocomplete/basic'
+import AutoCompleteFeatures from '@site/demos/autocomplete/features'
+
+# AutoComplete الإكمال التلقائي
+
+حقل إدخال مع قائمة اقتراحات منسدلة: التصفية أثناء الكتابة والتعبئة عند الاختيار.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي">
+  <AutoCompleteBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhAutoComplete } from '@lh-ui/react'
+
+const options = [
+  { label: 'حبر', value: 'ink' },
+  { label: 'رسم دقيق', value: 'fine-brush' },
+]
+
+export default function Demo() {
+  const [selected, setSelected] = useState('')
+  return (
+    <LhAutoComplete
+      options={options}
+      placeholder="أدخل أسلوبًا"
+      onSelect={(option) => setSelected(option.label)}
+    />
+  )
+}
+```
+
+## المشغل والمسح
+
+<DemoBlock title="المشغل والمسح">
+  <AutoCompleteFeatures />
+</DemoBlock>
+
+## AutoComplete Props
+
+| الخاصية | الوصف | النوع | القيم | الافتراضي |
+| --- | --- | --- | --- | --- |
+| options | خيارات الاقتراح | `AutocompleteOption[]` | — | `[]` |
+| value | قيمة الإدخال (متحكم) | `string` | — | — |
+| defaultValue | قيمة الإدخال الافتراضية (غير متحكم) | `string` | — | — |
+| onValueChange | استدعاء تغيير قيمة الإدخال | `(value: string) => void` | — | — |
+| onSelect | استدعاء اختيار الاقتراح | `(option: AutocompleteOption) => void` | — | — |
+| filter | تخصيص التصفية (الأحرف / trim / matcher مخصص) | `AutocompleteFilterOptions` | — | 包含匹配，大小写不敏感 |
+| trigger | مشغل الفتح | `'input' \| 'focus'` | — | `'input'` |
+| clearable | زر المسح | `boolean` | — | `false` |
+| disabled | معطل | `boolean` | — | `false` |
+| size | الحجم | `'large' \| 'middle' \| 'small'` | — | 跟随 ConfigProvider |
+| placement | موضع القائمة المنسدلة | `'bottom-start' \| 'bottom-end' \| 'top-start' \| 'top-end'` | — | `'bottom-start'` |
+| name | اسم النموذج الأصلي (إدخال مخفي) | `string` | — | — |
+| placeholder / ariaLabel / prefixIcon / sx | خصائص مشتركة | — | — | — |
+
+`AutocompleteOption`: `{ label: string; value?: string | number; disabled?: boolean }` — يلجأ `value` إلى `label`.
+
+## AutoComplete الأحداث
+
+| الحدث | الوصف | _CALLBACK | مقابل Vue |
+| --- | --- | --- | --- |
+| onValueChange | تغيير قيمة الإدخال | `(value: string) => void` | `@input` |
+| onSelect | تم اختيار الاقتراح | `(option: AutocompleteOption) => void` | `@select` |
+
+:::tip[تفاعل لوحة المفاتيح]
+ينقل `ArrowUp` / `ArrowDown` التمييز (مع تخطي الخيارات المعطلة)، و`Enter` يختار، و`Esc` يغلق. يتبع المشغّل نمط combobox الخاص بـ APG: `role="combobox"` + `aria-expanded` + `aria-controls` + `aria-activedescendant`.
+:::
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/autocomplete'
+```

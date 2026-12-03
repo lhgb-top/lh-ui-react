@@ -1,0 +1,77 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import AutoCompleteBasic from '@site/demos/autocomplete/basic'
+import AutoCompleteFeatures from '@site/demos/autocomplete/features'
+
+# AutoComplete Autocompletado
+
+Entrada con desplegable de sugerencias: escribe para filtrar candidatos, selecciona para rellenar.
+
+## Uso básico
+
+<DemoBlock title="Uso básico">
+  <AutoCompleteBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhAutoComplete } from '@lh-ui/react'
+
+const options = [
+  { label: 'Tinta', value: 'ink' },
+  { label: 'Pincel fino', value: 'fine-brush' },
+]
+
+export default function Demo() {
+  const [selected, setSelected] = useState('')
+  return (
+    <LhAutoComplete
+      options={options}
+      placeholder="Escribe un estilo"
+      onSelect={(option) => setSelected(option.label)}
+    />
+  )
+}
+```
+
+## Disparador y borrado
+
+<DemoBlock title="Disparador y borrado">
+  <AutoCompleteFeatures />
+</DemoBlock>
+
+## AutoComplete Props
+
+| Propiedad | Descripción | Tipo | Valores | Por defecto |
+| --- | --- | --- | --- | --- |
+| options | Opciones de sugerencia | `AutocompleteOption[]` | — | `[]` |
+| value | Valor de entrada (controlado) | `string` | — | — |
+| defaultValue | Valor por defecto (no controlado) | `string` | — | — |
+| onValueChange | Callback de cambio de valor | `(value: string) => void` | — | — |
+| onSelect | Callback de selección de sugerencia | `(option: AutocompleteOption) => void` | — | — |
+| filter | Personalización del filtro (mayúsculas / trim / matcher personalizado) | `AutocompleteFilterOptions` | — | 包含匹配，大小写不敏感 |
+| trigger | Disparador de apertura | `'input' \| 'focus'` | — | `'input'` |
+| clearable | Botón de borrado | `boolean` | — | `false` |
+| disabled | Desactivado | `boolean` | — | `false` |
+| size | Tamaño | `'large' \| 'middle' \| 'small'` | — | 跟随 ConfigProvider |
+| placement | Posición del desplegable | `'bottom-start' \| 'bottom-end' \| 'top-start' \| 'top-end'` | — | `'bottom-start'` |
+| name | Nombre del formulario nativo (input oculto) | `string` | — | — |
+| placeholder / ariaLabel / prefixIcon / sx | Props comunes | — | — | — |
+
+`AutocompleteOption`: `{ label: string; value?: string | number; disabled?: boolean }` — `value` recurre a `label`.
+
+## AutoComplete Eventos
+
+| Evento | Descripción | Callback | Equivalente Vue |
+| --- | --- | --- | --- |
+| onValueChange | Cambio de valor de entrada | `(value: string) => void` | `@input` |
+| onSelect | Sugerencia seleccionada | `(option: AutocompleteOption) => void` | `@select` |
+
+:::tip[Interacción de teclado]
+`ArrowUp` / `ArrowDown` mueven el resaltado (omitiendo opciones deshabilitadas), `Enter` selecciona, `Esc` cierra. El disparador sigue el patrón combobox de APG: `role="combobox"` + `aria-expanded` + `aria-controls` + `aria-activedescendant`.
+:::
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/autocomplete'
+```

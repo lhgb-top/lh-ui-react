@@ -1,0 +1,56 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import EllipsisBasic from '@site/demos/ellipsis/basic'
+
+# Ellipsis
+
+文本省略：多行 CSS line-clamp 優先、position="middle" 走 JS 截斷（全端一致）。截斷與狀態換算全部消費 @lh-ui/share/core/ellipsis 純邏輯。
+
+## 基礎用法
+
+<DemoBlock title="文本省略（單行 / 多行 / middle / 可展開）">
+  <EllipsisBasic />
+</DemoBlock>
+
+```tsx
+import { LhEllipsis } from '@lh-ui/react'
+
+export default function Demo() {
+  const longText = 'lh-ui 是一个跨端组件库家族'
+
+  return (
+    <>
+      <LhEllipsis content={longText} />
+      <LhEllipsis content={longText} rows={2} />
+      <LhEllipsis content={longText} position="middle" />
+    </>
+  )
+}
+```
+
+## 受控展開
+
+expanded 傳入即受控；onExpandedChange 在每次 action 點擊時觸發（含回寫）：
+
+```tsx
+const [open, setOpen] = useState(false)
+<LhEllipsis content={longText} rows={2} expandable expanded={open} onExpandedChange={setOpen} />
+```
+
+## Ellipsis API
+
+| 屬性 | 說明 | 類型 | 預設值 |
+| --- | --- | --- | --- |
+| content | string | `string` | — |
+| rows | number | `number` | `1` |
+| expandable | boolean | `boolean` | `false` |
+| expanded | boolean | `boolean` | — |
+| actionText | string | `string` | — |
+| position | 'end' \| 'middle' | `'end' \| 'middle'` | `'end'` |
+| ellipsisLabel | string | `string` | — |
+| sx | LhSxProps | `LhSxProps` | — |
+| onExpandedChange | (expanded: boolean) => void | `(expanded: boolean) => void` | — |
+| onClickAction | () => void | `() => void` | — |
+
+## 無障礙
+
+- action 是獨立可聚焦元素（role="button" + tabIndex={0}，Enter / Space 觸發），aria-expanded 隨展開態同步。

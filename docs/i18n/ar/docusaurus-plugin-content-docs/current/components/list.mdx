@@ -1,0 +1,98 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ListBasic from '@site/demos/list/basic'
+
+# List
+
+قائمة تمرير لا نهائية مع التحميل عند الوصول إلى الأسفل: يتم استهلاك منطق
+اكتشاف القاع (scrollTop + clientHeight ≥ scrollHeight - offset) وآلة الحالة
+(idle → loading → finished / error) بالكامل من `@lh-ui/share/core/list`؛
+ويُكتشف أقرب سلف قابل للتمرير تلقائيًا (مع التراجع إلى النافذة)، مع تنظيم
+فحص واحد لكل إطار عبر rAF. يعيد مؤشر التحميل استخدام مكوّن Spinner؛ وتُعيد
+إعادة محاولة التذييل الخطأ الكتابة عبر onErrorChange(false) ثم إطلاق onLoad
+مجددًا.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="تحميل عند القاع (مع إعادة المحاولة عند الفشل)">
+  <ListBasic />
+</DemoBlock>
+
+```tsx
+import { useCallback, useState } from 'react'
+import { LhList } from '@lh-ui/react'
+
+export default function Demo() {
+  const [items, setItems] = useState<number[]>([])
+  const [loading, setLoading] = useState(false)
+  const [finished, setFinished] = useState(false)
+  const [error, setError] = useState(false)
+
+  const fetchPage = useCallback(() => {
+    setLoading(true)
+    setTimeout(() => {
+      setLoading(false)
+      setError(false)
+      setItems((prev) => {
+        const next = Array.from({ length: 8 }, (_, i) => prev.length + i + 1)
+        if (prev.length + next.length >= 20) setFinished(true)
+        return [...prev, ...next]
+      })
+    }, 600)
+  }, [])
+
+  return (
+    <div style={{ maxHeight: 240, overflowY: 'auto' }}>
+      <LhList
+        loading={loading}
+        finished={finished}
+        error={error}
+        emptyText="لا توجد طلبات بعد"
+        onLoad={fetchPage}
+        onErrorChange={setError}
+      >
+        {items.map((item) => (
+          <div key={item} style={{ padding: '10px 0' }}>{`طلب ${item}`}</div>
+        ))}
+      </LhList>
+    </div>
+  )
+}
+```
+
+## واجهة برمجة تطبيقات List
+
+### الخصائص (Props)
+
+| الاسم | الوصف | النوع | الافتراضي |
+| --- | --- | --- | --- |
+| loading | تحميل (يُضبط true قبل الجلب، false عند الانتهاء) | `boolean` | `false` |
+| finished | لا مزيد من البيانات (ي renders التذييل نص اللغة أو finishedSlot) | `boolean` | `false` |
+| error | فشل التحميل (ي renders التذييل إدخال إعادة المحاولة) | `boolean` | `false` |
+| offset | المسافة عن القاع التي تُطلق التحميل (px) | `number` | `100` |
+| immediateCheck | إجراء فحص قاع واحد فور التركيب | `boolean` | `true` |
+| emptyText | نص الحالة الفارغة (يُعرض عند الانتهاء بدون محتوى) | `string` | — |
+| ariaLabel | اسم يمكن الوصول إليه | `string` | — |
+| children | محتوى القائمة (الفتحة الافتراضية في plus) | `ReactNode` | — |
+| loadingSlot | مؤشر التحميل (Spinner افتراضيًا؛ فتحة #loading في plus) | `ReactNode` | — |
+| finishedSlot | منطقة «لا مزيد» (فتحة #finished في plus) | `ReactNode` | — |
+| errorSlot | منطقة الخطأ (فتحة #error في plus) | `ReactNode` | — |
+| emptySlot | الحالة الفارغة (فتحة #empty في plus) | `ReactNode` | — |
+| sx | خصائص تخطيط سريعة | `LhSxProps` | — |
+
+### الأحداث (Events)
+
+| الاسم | الوصف | النوع |
+| --- | --- | --- |
+| onLoad | الوصول إلى القاع (حدّث loading / finished بعد الجلب؛ @load في plus) | `() => void` |
+| onErrorChange | إعادة كتابة نقرة إعادة المحاولة (تُلغي error المتحكم به؛ @update:error في plus) | `(value: boolean) => void` |
+
+### إمكانية الوصول
+
+- يعكس العنصر الجذري حالة التحميل عبر `aria-busy`؛ ويأتي الاسم القابل للوصول من ariaLabel
+
+### الاختلافات عبر المنصات
+
+- plus / vue2: الاستماع لحاوية التمرير (أقرب سلف قابل للتمرير يُكتشف تلقائيًا)، فتححات مسماة متاحة
+- React: تُمارَس الفتحات المسماة كخصائص ReactNode `loadingSlot` / `finishedSlot` / `errorSlot` / `emptySlot`
+  (loading / finished / error خصائص منطقية، مع لاحقة Slot لتفادي تعارض الأسماء)
+- uniapp / wxapp / alipay: تخفيض إلى scroll-view scrolltolower (راجع وثائق كل منصة)

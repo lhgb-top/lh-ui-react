@@ -1,0 +1,50 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import WatermarkBasic from '@site/demos/watermark/basic'
+
+# Watermark
+
+علامة مائية: يتم إنشاء البلاطة خارج الشاشة كـ dataURL من canvas وتكرارها كخلفية فوق المحتوى المحمي (pointer-events: none، غير قابل للتحديد). وضعان نص وصورة؛ H5 يحتوي على التشافي الذاتي عبر MutationObserver.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="علامة مائية نصية (أسطر متعددة عبر \n)">
+  <WatermarkBasic />
+</DemoBlock>
+
+```tsx
+import { LhWatermark } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhWatermark content="lh-ui 家族" fontSize={16} gapX={120}>
+      <div>受保护内容</div>
+    </LhWatermark>
+  )
+}
+```
+
+## صورة العلامة المائية وملء الشاشة
+
+image له الأولوية على content؛ fullscreen يغطي إطار العرض (fixed):
+
+```tsx
+<LhWatermark image="/logo.png" opacity={0.2} fullscreen />
+```
+
+## Watermark API
+
+| الخاصية | الوصف | النوع | الافتراضي |
+| --- | --- | --- | --- |
+| content | string | `string` | — |
+| image | string | `string` | — |
+| opacity | number | `number` | `0.15` |
+| rotate | number | `number` | `-22` |
+| gapX | number | `number` | `100` |
+| gapY | number | `number` | — |
+| fontSize | number | `number` | `14` |
+| fontColor | string | `string` | — |
+| zIndex | number | `number` | `100` |
+| fullscreen | boolean | `boolean` | `false` |
+| disabled | boolean | `boolean` | `false` |
+| sx | LhSxProps | `LhSxProps` | — |
+| children | ReactNode | `ReactNode` | — |

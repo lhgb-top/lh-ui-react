@@ -39,9 +39,10 @@ const EXPORT_ALIASES: Record<string, string[]> = {
   autocomplete: ['LhAutoComplete', 'useLhAutoComplete'],
 }
 
-const componentDirs = fs.readdirSync(COMPONENTS_DIR).filter((dir) => {
-  return fs.statSync(path.join(COMPONENTS_DIR, dir)).isDirectory()
-})
+const componentDirs = fs
+  .readdirSync(COMPONENTS_DIR)
+  .filter((dir) => fs.statSync(path.join(COMPONENTS_DIR, dir)).isDirectory())
+  .sort()
 
 describe('components registry', () => {
   it('src/components 目录存在且非空', () => {
@@ -50,6 +51,7 @@ describe('components registry', () => {
 
   it('Wave A + B + C 全部组件目录在位', () => {
     expect(componentDirs).toEqual([
+      'action-sheet',
       'affix',
       'alert',
       'anchor',
@@ -57,39 +59,59 @@ describe('components registry', () => {
       'avatar',
       'backtop',
       'badge',
+      'barcode',
       'breadcrumb',
       'button',
       'calendar',
       'card',
+      'carousel',
       'cascader',
+      'chart',
       'checkbox',
+      'circle-progress',
       'collapse',
+      'color-picker',
       'config-provider',
+      'countdown',
       'date-picker',
       'descriptions',
       'dialog',
       'divider',
       'drawer',
       'dropdown',
+      'ellipsis',
       'empty',
+      'floating-panel',
       'form',
       'grid',
+      'highlight',
       'icon',
       'image',
+      'image-preview',
+      'index-bar',
       'input',
       'input-number',
+      'input-tag',
       'layout',
       'link',
+      'list',
       'mentions',
       'menu',
+      'navbar',
+      'notice-bar',
       'pagination',
       'popconfirm',
       'popover',
       'progress',
+      'pull-refresh',
+      'qrcode',
       'radio',
       'rate',
+      'result',
+      'search',
       'segmented',
       'select',
+      'signature',
       'skeleton',
       'slider',
       'space',
@@ -97,6 +119,7 @@ describe('components registry', () => {
       'statistic',
       'steps',
       'switch',
+      'tabbar',
       'table',
       'tabs',
       'tag',
@@ -109,6 +132,7 @@ describe('components registry', () => {
       'tree-select',
       'upload',
       'virtual-list',
+      'watermark',
     ])
   })
 

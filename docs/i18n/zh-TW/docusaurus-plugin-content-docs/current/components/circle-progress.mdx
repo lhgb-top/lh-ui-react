@@ -1,0 +1,68 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CircleProgressBasic from '@site/demos/circle-progress/basic'
+
+# CircleProgress
+
+環形進度指示器：渲染行內 SVG（`viewBox 0 0 size size`），由軌道圓（`lh-circle-progress__track`）與進度弧圓（`lh-circle-progress__arc`）組成，填充比例由 `stroke-dasharray` 驅動。全部幾何換算、鉗制、顏色歸一與文案格式化皆消費 `@lh-ui/share/core/circle-progress` 的純函式，各端語義完全一致。
+
+- `modelValue` 鉗制到 `[0, 100]`（越界不報錯）。
+- `startAngle` 採用時鐘口徑：`0` = 12 點鐘方向，順時針為正。SVG 預設起筆點（3 點鐘）由 svg 元素的行內 `rotate(startAngle - 90deg)` 變換補償。
+- `clockwise` 預設 `true`；`false` 時在同一行內變換追加 `scaleX(-1)`，使進度弧從同一原點逆時針掃出。
+- `color` 接受單色或陣列；長度 ≥2 的陣列渲染 `defs > linearGradient`（id 由 `React.useId()` 生成，實例間唯一），進度弧以 `stroke="url(#id)"` 引用。
+
+## 基本用法
+
+<DemoBlock title="CircleProgress（預設／漸層／逆時針／起始角／自訂文案／無文案）">
+  <CircleProgressBasic />
+</DemoBlock>
+
+```tsx
+import { LhCircleProgress } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhCircleProgress modelValue={70} />
+      <LhCircleProgress modelValue={100} color="#E4007E" />
+      <LhCircleProgress modelValue={60} color={['#2B4C7C', '#E4007E']} size={80} />
+      <LhCircleProgress modelValue={50} clockwise={false} startAngle={90} />
+      <LhCircleProgress modelValue={88} format={(v) => `${v} 分`} />
+      <LhCircleProgress modelValue={40} showText={false} />
+    </>
+  )
+}
+```
+
+## 自訂文案
+
+預設在環心顯示取整百分比（經 `formatCircleText`）。`format` 替換文案內容，`children` 則完全覆蓋預設文案（與其他平台的預設插槽語義對齊）：
+
+```tsx
+<LhCircleProgress modelValue={42} format={(v) => `${v} / 100 分`} />
+<LhCircleProgress modelValue={50}>
+  <em className="my-text">自定义</em>
+</LhCircleProgress>
+```
+
+## CircleProgress API
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| modelValue | 進度百分比 0-100（自動鉗制；預設 0） | `number` | `0` |
+| size | 環直徑 px | `number` | `120` |
+| strokeWidth | 描邊寬度 px | `number` | `6` |
+| color | 進度色：單色或陣列（長度 ≥2 渲染漸層） | `string | string[]` | 主題令牌 |
+| trackColor | 軌道色（未傳走軌道令牌） | `string` | 主題令牌 |
+| clockwise | 順時針（false 時在 svg 變換追加 scaleX(-1)） | `boolean` | `true` |
+| startAngle | 起始角度（度，0 = 12 點鐘，順時針為正） | `number` | `0` |
+| showText | 顯示預設百分比文案 | `boolean` | `true` |
+| format | 文案格式化（接收鉗制後的百分比） | `(percentage: number) => string` | 取整 `%` |
+| linecap | 描邊端點形狀 | `'butt' | 'round' | 'square'` | `'round'` |
+| label | 無障礙名稱（aria-label） | `string` | — |
+| children | 覆蓋預設文案（預設插槽語義） | `ReactNode` | — |
+| sx | 快速佈局 props | `LhSxProps` | — |
+
+## 無障礙
+
+- 根元素帶 `role="progressbar"` 與 `aria-valuemin` / `aria-valuemax` / `aria-valuenow`（鉗制後的百分比），並附 `aria-valuetext`（渲染文案），熒幕閱讀器可朗讀有意義的數值。
+- 當周邊上下文未描述該任務時，請傳入 `label`。

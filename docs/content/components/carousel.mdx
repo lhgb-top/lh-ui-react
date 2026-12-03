@@ -1,0 +1,68 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CarouselBasic from '@site/demos/carousel/basic'
+
+# Carousel 轮播
+
+横向轮播：触摸拖拽（位移 / 速度双阈值）、自动轮播（hover 与拖拽期间暂停）、循环回绕
+与边界钳制两种模式、dots 指示器（bottom / overlay）与桌面箭头。页序数学全部消费
+`@lh-ui/share/core/carousel`。
+
+## 基础用法
+
+<DemoBlock title="基础用法">
+  <CarouselBasic />
+</DemoBlock>
+
+```tsx
+import { LhCarousel } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhCarousel
+      items={[<div>水墨</div>, <div>丹青</div>]}
+      autoplay={3000}
+      height={160}
+    />
+  )
+}
+```
+
+## Carousel Props
+
+| 属性 | 说明 | 类型 | 可选值 | 默认值 |
+| --- | --- | --- | --- | --- |
+| value | 当前页序号（受控；不传非受控自走） | `number` | — | — |
+| autoplay | 自动轮播间隔 ms（0 / 不传 = 不自动） | `number` | — | `0` |
+| loop | 循环回绕 | `boolean` | — | `true` |
+| indicator | 指示器形态 | `'dots' \| 'none'` | — | `'dots'` |
+| indicatorPosition | 指示器位置 | `'bottom' \| 'overlay'` | — | `'bottom'` |
+| height | 高度 px | `number` | — | `200` |
+| showArrow | 显示左右箭头（桌面端） | `boolean` | — | `false` |
+| disabled | 禁用 | `boolean` | — | `false` |
+| ariaLabel | 无障碍名称（未传取页码播报） | `string` | — | — |
+| items | 页面内容数组（每元素一页） | `ReactNode[]` | — | — |
+| onChange | 页面切换 | `(value: number) => void` | — | — |
+| sx | 快速布局属性 | `SxProps` | — | — |
+
+## Ref（LhCarouselInstance）
+
+| 方法 | 说明 |
+| --- | --- |
+| prev() / next() | 上一页 / 下一页 |
+| goTo(index) | 跳转到指定页 |
+
+:::tip[手势阈值]
+位移超过页宽 20% 或速度超过 0.5px/ms（快滑）即翻页；拖拽与 hover 期间自动轮播暂停，
+非 loop 模式到末页自停。
+:::
+
+:::tip[无障碍]
+根元素 `role="region"` + `aria-roledescription="carousel"`，方向键 ←/→ 翻页，
+非当前页 `aria-hidden`；指示器点为 `role="tablist"` 内按钮。
+:::
+
+## 样式
+
+```ts
+import '@lh-ui/react/style/carousel'
+```

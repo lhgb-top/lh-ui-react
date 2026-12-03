@@ -1,6 +1,7 @@
 import DemoBlock from '@site/src/components/DemoBlock'
 import InputBasic from '@site/demos/input/basic'
 import InputFeatures from '@site/demos/input/features'
+import InputLabelPosition from '@site/demos/input/label-position'
 
 # Input 입력 상자
 
@@ -48,6 +49,36 @@ export default function Demo() {
 }
 ```
 
+## 레이블 위치
+
+`labelPosition`은 float / top / bottom / left / right 다섯 가지 위치를 제공합니다. float(기본값)은
+플로팅 레이블로, 포커스 시 또는 값이 입력되면 왼쪽 위 틈으로 떠오르고 값이 남아 있는 동안은
+포커스를 잃어도 내려오지 않습니다. top / bottom은 정적 상하 배치이며, left / right는 컨트롤과
+같은 행에 인라인 배치되고 `labelWidth`로 고정 폭을 맞출 수 있습니다.
+
+<DemoBlock title="레이블 다섯 가지 위치">
+  <InputLabelPosition />
+</DemoBlock>
+
+```tsx
+import { LhInput } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      {/* float(기본값): 플로팅 레이블 */}
+      <LhInput label="사용자 이름" />
+      {/* top / bottom: 정적 상하 배치 */}
+      <LhInput label="상단 레이블" labelPosition="top" />
+      <LhInput label="하단 레이블" labelPosition="bottom" />
+      {/* left / right: 컨트롤과 같은 행에 인라인, labelWidth로 고정 폭 정렬 */}
+      <LhInput label="왼쪽 레이블" labelPosition="left" labelWidth={80} />
+      <LhInput label="오른쪽 레이블" labelPosition="right" labelWidth={80} />
+    </>
+  )
+}
+```
+
 ## Input Props
 
 | 프로퍼티 | 설명 | 타입 | 선택 가능한 값 | 기본값 |
@@ -64,6 +95,8 @@ export default function Demo() {
 | showPassword | 비밀번호 표시/숨김 (type이 `password`일 때 접미사에 눈 버튼 렌더링, React 최초) | `boolean` | — | `false` |
 | autosize | 여러 줄 자동 높이 | `boolean \| { minRows?: number; maxRows?: number }` | — | `false` |
 | label | 떠 있는 레이블 | `string` | — | — |
+| labelPosition | 레이블 위치: float=플로팅 레이블(포커스 시 / 값이 있을 때 왼쪽 위 틈으로 떠오르고, 값이 남아 있는 동안은 포커스를 잃어도 내려오지 않음); top / bottom=정적 상하 배치; left / right=컨트롤과 같은 행에 인라인 | `'float' \| 'top' \| 'left' \| 'right' \| 'bottom'` | — | `'float'` |
+| labelWidth | 레이블 고정 폭(left / right에서만 적용되며, 숫자는 px, 문자열은 그대로 사용) | `string \| number` | — | — |
 | prefixIcon / suffixIcon | 앞뒤 아이콘 | `LhIconName` | — | — |
 | size | 크기 | `'large' \| 'middle' \| 'small'` | — | ConfigProvider 따름 |
 | name | 기본 name 속성 | `string` | — | — |

@@ -1,0 +1,57 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import LinkBasic from '@site/demos/link/basic'
+
+# Link 連結
+
+文字超連結，用於在頁面之間導航或觸發動作。
+
+## 基礎用法
+
+<DemoBlock title="基礎用法">
+  <LinkBasic />
+</DemoBlock>
+
+```tsx
+import { LhLink } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhLink href="/docs">基礎連結</LhLink>
+      <LhLink href="/docs" type="primary">主要連結</LhLink>
+      <LhLink href="/docs" underline="always">常駐底線</LhLink>
+      <LhLink href="/docs" disabled>停用連結</LhLink>
+    </>
+  )
+}
+```
+
+## Link Props
+
+| 屬性 | 說明 | 類型 | 可選值 | 預設值 |
+| --- | --- | --- | --- | --- |
+| type | 語意類型 | `'default' \| 'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'` | — | `'default'` |
+| underline | 底線形態 | `'always' \| 'hover' \| 'none'` | — | `'hover'` |
+| disabled | 停用（渲染為無 href 的 a，攔截點擊與原生導航） | `boolean` | — | `false` |
+| href | 跳轉地址（停用時強制忽略） | `string` | — | — |
+| prefixIcon | 前置圖示節點 | `ReactNode` | — | — |
+| suffixIcon | 後置圖示節點 | `ReactNode` | — | — |
+| sx | sx 佈局屬性 | `SxProps` | — | — |
+
+其餘原生錨點屬性（`target`、`rel`、`download` 等）透傳至根 `<a>`。
+
+## Link 事件
+
+| 事件 | 說明 | 回呼簽名 | Vue 對照 |
+| --- | --- | --- | --- |
+| onClick | 點擊時觸發（停用時被攔截） | `(event: MouseEvent) => void` | `@click` |
+
+:::tip[無障礙]
+停用態保留 `role="link"` 語意並輸出 `aria-disabled="true"`：讀屏軟體仍播報「連結」，但明確其不可用。鍵盤焦點環由 `focus-ring` 權杖統一驅動。
+:::
+
+## 樣式
+
+```ts
+import '@lh-ui/react/style/link'
+```

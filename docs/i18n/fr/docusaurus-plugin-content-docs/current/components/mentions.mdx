@@ -1,0 +1,65 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import MentionsBasic from '@site/demos/mentions/basic'
+
+# Mentions Mentions
+
+Saisie multiligne avec suggestions de membres par préfixe `@` ; la sélection réinsère la mention dans le texte.
+
+## Utilisation de base
+
+<DemoBlock title="Utilisation de base">
+  <MentionsBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhMentions } from '@lh-ui/react'
+
+const members = [
+  { label: 'Alice', value: 'alice' },
+  { label: 'Bob', value: 'bob' },
+]
+
+export default function Demo() {
+  const [text, setText] = useState('')
+  return <LhMentions options={members} onValueChange={setText} />
+}
+```
+
+## Mentions Props
+
+| Propriété | Description | Type | Valeurs | Par défaut |
+| --- | --- | --- | --- | --- |
+| options | Membres candidats | `MentionOption[]` | — | `[]` |
+| value | Valeur du texte (contrôlée) | `string` | — | — |
+| defaultValue | Valeur par défaut (non contrôlée) | `string` | — | — |
+| onValueChange | Callback de changement de texte | `(value: string) => void` | — | — |
+| onSelect | Candidat sélectionné (second argument : le texte complet après insertion) | `(option, insertText) => void` | — | — |
+| prefix | Préfixe du déclencheur | `string` | — | `'@'` |
+| rows | Lignes du textarea | `number` | — | `3` |
+| disabled | Désactivé | `boolean` | — | `false` |
+| name | Nom de formulaire natif (input caché) | `string` | — | — |
+| placeholder / ariaLabel / sx | Props communes | — | — | — |
+
+`MentionOption` : `{ label: string; value?: string; disabled?: boolean }`. C’est le `@label` lisible qui est réinséré ; le `value` machine parvient à l’application via `onSelect`.
+
+## Mentions Événements
+
+| Événement | Description | Callback | Équivalent Vue |
+| --- | --- | --- | --- |
+| onValueChange | Changement de texte | `(value: string) => void` | `@input` |
+| onSelect | Candidat sélectionné | `(option, insertText) => void` | `@select` |
+
+:::tip[Règles de contexte]
+Le panneau s’active lorsque le curseur trouve le préfixe le plus proche sans espace entre les deux. Les pseudo-préfixes de type email (`a@b.com`, précédés d’alphanumériques ASCII / `._%+-`) ne se déclenchent pas ; les caractères CJC adjacents au préfixe (`你好@张三`) fonctionnent normalement.
+:::
+
+:::tip[Interaction clavier]
+Panneau ouvert, `ArrowUp` / `ArrowDown` déplacent le surlignage et `Enter` sélectionne la suggestion (pas de saut de ligne) ; `Esc` ferme. Le champ expose les attributs aria combobox.
+:::
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/mentions'
+```

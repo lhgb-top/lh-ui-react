@@ -1,0 +1,60 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CountdownBasic from '@site/demos/countdown/basic'
+
+# Countdown カウントダウン
+
+リアルタイムカウントダウン：壁時計差分で駆動（バックグラウンド切替でもズレません）。
+制御直表示と非制御自動進行の 2 モード、フォーマットトークン `DD / HH / mm / ss / S`。
+
+## 基本的な使い方
+
+<DemoBlock title="基本的な使い方">
+  <CountdownBasic />
+</DemoBlock>
+
+```tsx
+import { LhCountdown } from '@lh-ui/react'
+
+export default function Demo() {
+  return <LhCountdown time={2 * 3600 * 1000} />
+}
+```
+
+## Countdown Props
+
+| プロパティ | 説明 | 型 | 選択肢 | デフォルト |
+| --- | --- | --- | --- | --- |
+| value | 残りミリ秒（制御直表示：コンポーネントは自走しません） | `number` | — | — |
+| time | 非制御の総時間 ms（autoStart でマウント後に自動開始） | `number` | — | — |
+| format | フォーマット文字列（トークン `DD/HH/mm/ss/S`；DD なしでは HH が総時間を担う） | `string` | — | `'HH:mm:ss'` |
+| autoStart | 非制御モードでマウント後に自動開始 | `boolean` | — | `true` |
+| millisecond | 毎フレーム更新（ミリ秒表示時は推奨） | `boolean` | — | `false` |
+| disabled | 無効（グレーアウトして計時を一時停止） | `boolean` | — | `false` |
+| ariaLabel | アクセシビリティ名称（未指定時はフォーマット済みテキスト） | `string` | — | — |
+| onChange | 残りミリ秒の変化（非制御モードの毎ステップ） | `(value: number) => void` | — | — |
+| onFinish | カウントダウン終了 | `() => void` | — | — |
+| sx | 簡易レイアウトプロパティ | `SxProps` | — | — |
+
+## Ref（LhCountdownInstance）
+
+| メソッド | 説明 |
+| --- | --- |
+| start() | 開始 / 再開（一時停止位置から続行） |
+| pause() | 一時停止（残り時間を保持） |
+| reset() | time の総時間にリセット（autoStart 時は即再開） |
+
+:::tip[時計のセマンティクス]
+残り時間は壁時計差分（目標時刻 − now）で換算し、累減ではありません——バックグラウンド
+切替やタイマー抑制でもズレません。ミリ秒表示時は `millisecond` を推奨（16ms ステップ）。
+:::
+
+:::tip[アクセシビリティ]
+ルート要素は `role="timer"`、到達可能な名称は `ariaLabel` またはフォーマット済み
+テキスト。数字は等幅フォント（tabular-nums）で、カウントアップダウンしても版が揺れません。
+:::
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/countdown'
+```

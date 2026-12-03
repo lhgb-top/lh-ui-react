@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TextBasic from '@site/demos/text/basic'
+import TextFeatures from '@site/demos/text/features'
+
+# Text نص
+
+يلف العناوين والفقرات وزخارف النص الغني، تكون مواصفات الطباعة مدفوعة بالرموز.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي">
+  <TextBasic />
+</DemoBlock>
+
+```tsx
+import { LhText } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhText level="h2">عنوان</LhText>
+      <LhText>فقرة نصية</LhText>
+      <LhText type="secondary">نص ثانوي</LhText>
+    </>
+  )
+}
+```
+
+## نص غني / اقتطاع / نسخ
+
+<DemoBlock title="نص غني / اقتطاع / نسخ">
+  <TextFeatures />
+</DemoBlock>
+
+## Text Props
+
+| الخاصية | الوصف | النوع | القيم | الافتراضي |
+| --- | --- | --- | --- | --- |
+| level | مستوى الطباعة | `'h1' \| 'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6' \| 'p' \| 'caption'` | — | `'p'` |
+| type | لون دلالي | `'default' \| 'secondary' \| 'success' \| 'warning' \| 'danger'` | — | `'default'` |
+| strong | عريض | `boolean` | — | `false` |
+| italic | مائل | `boolean` | — | `false` |
+| underline | تسطير | `boolean` | — | `false` |
+| mark | علامة مميزة (خلفية فاتحة) | `boolean` | — | `false` |
+| code | نمط الكود المضمّن | `boolean` | — | `false` |
+| ellipsis | الاقتطاع: `true` لسطر واحد، ورقم لعدد الصفوف (أقصى 10) | `boolean \| number` | — | `false` |
+| copyable | قابل للنسخ (يُعرض زر نسخ) | `boolean` | — | `false` |
+| disabled | معطل (لون باهت، النسخ محظور) | `boolean` | — | `false` |
+| sx | خصائص التخطيط sx | `SxProps` | — | — |
+
+:::tip[قواعد الاقتطاع]
+`ellipsis={1}` يكافئ `ellipsis` (سطر واحد عبر 클래스 `lh-text--ellipsis`)؛ الاقتطاع متعدد الأسطر يُخرج أنماط `line-clamp` مضمّنة (نهج `-webkit-box`)، مع تثبيت عدد الصفوف إلى `[1, 10]`.
+:::
+
+:::tip[النسخ الاحتياطي]
+يُفضل النسخ `navigator.clipboard` ويتتراجع إلى `execCommand('copy')` في البيئات غير HTTPS / webviews القديمة؛ يتحول زر النسخ إلى "تم النسخ" لمدة ثانيتين بعد النجاح.
+:::
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/text'
+```

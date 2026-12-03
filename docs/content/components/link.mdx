@@ -1,0 +1,59 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import LinkBasic from '@site/demos/link/basic'
+
+# Link 链接
+
+文字超链接，用于在页面间导航或触发动作。
+
+## 基础用法
+
+<DemoBlock title="基础用法">
+  <LinkBasic />
+</DemoBlock>
+
+```tsx
+import { LhLink } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhLink href="/docs">基础链接</LhLink>
+      <LhLink href="/docs" type="primary">主要链接</LhLink>
+      <LhLink href="/docs" underline="always">常驻下划线</LhLink>
+      <LhLink href="/docs" underline="none">无下划线</LhLink>
+      <LhLink href="/docs" disabled>禁用链接</LhLink>
+    </>
+  )
+}
+```
+
+## Link Props
+
+| 属性 | 说明 | 类型 | 可选值 | 默认值 |
+| --- | --- | --- | --- | --- |
+| type | 语义类型 | `'default' \| 'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'` | — | `'default'` |
+| underline | 下划线形态 | `'always' \| 'hover' \| 'none'` | — | `'hover'` |
+| disabled | 禁用（渲染为无 href 的 a，拦截点击与原生导航） | `boolean` | — | `false` |
+| href | 跳转地址（disabled 时强制忽略） | `string` | — | — |
+| prefixIcon | 前置图标节点 | `ReactNode` | — | — |
+| suffixIcon | 后置图标节点 | `ReactNode` | — | — |
+| sx | 快速布局属性 | `SxProps` | — | — |
+
+其余原生锚点属性（`target`、`rel`、`download` 等）透传至根 `<a>`。
+
+## Link 事件
+
+| 事件 | 说明 | 回调签名 | Vue 对照 |
+| --- | --- | --- | --- |
+| onClick | 点击时触发（disabled 时被拦截） | `(event: MouseEvent) => void` | `@click` |
+
+:::tip[无障碍]
+禁用态保留 `role="link"` 语义并输出 `aria-disabled="true"`：读屏软件仍播报「链接」，
+但明确其不可用。键盘焦点环由 `focus-ring` 令牌统一驱动。
+:::
+
+## 样式
+
+```ts
+import '@lh-ui/react/style/link'
+```

@@ -1,0 +1,62 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import HighlightBasic from '@site/demos/highlight/basic'
+
+# Highlight
+
+تمييز الكلمات المفتاحية: يقسم المحتوى إلى مقاطع عادية / مطابقة عبر `splitByKeywords` من `@lh-ui/share/core/highlight` (غير حساس لحالة الأحرف افتراضياً، أطول تطابق يفوز للكلمات المتداخلة، يتم تجاهل أحرف regex) ويعرض المطابقات كـ `<mark class="lh-highlight__mark">`. تُستهلك كل المنطق من `@lh-ui/share/core/highlight`، لذا فإن دلالات التقسيم متطابقة عبر جميع المنصات.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="Highlight (كلمة واحدة / عدة كلمات / حساسية الحالة / اقتطاع)">
+  <HighlightBasic />
+</DemoBlock>
+
+```tsx
+import { LhHighlight } from '@lh-ui/react'
+
+const content = 'lh-ui 是一个跨端组件库家族，双血脉架构，八仓齐发'
+
+export default function Demo() {
+  return (
+    <>
+      <LhHighlight content={content} keywords="跨端" />
+      <LhHighlight content={content} keywords={['lh-ui', '家族', '不存在']} />
+      <LhHighlight content={content} keywords="LH-UI" caseSensitive />
+      <LhHighlight content={content} keywords="双血脉" maxLength={16} />
+    </>
+  )
+}
+```
+
+## عرض مخصص للمطابقات
+
+`renderMark` يتولى عرض المقاطع المطابقة (لا يتم عرض `<mark>` الافتراضي لتلك المقاطع)، ويتلقى `LhHighlightSegment` المستقل عن إطار العمل (`text` / `hit` / `keyword` / `index`):
+
+```tsx
+<LhHighlight
+  content={content}
+  keywords="跨端"
+  renderMark={(segment) => <em className="my-hit">{segment.text}</em>}
+/>
+```
+
+`highlightClass` / `highlightStyle` يضيفان فئة / سلسلة نمط مضمّنة إلى `<mark>` الافتراضي بدلاً من استبداله.
+
+## واجهة Highlight API
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| content | المحتوى النصي (مطلوب) | `string` | — |
+| keywords | الكلمة (الكلمات) المفتاحية للتمييز؛ أطول تطابق يفوز عند التداخل | `string | string[]` | — |
+| caseSensitive | مطابقة حساسة لحالة الأحرف (الافتراضي: غير حساسة) | `boolean` | — |
+| highlightClass | فئة إضافية تضاف إلى عنصر mark | `string` | — |
+| highlightStyle | سلسلة نمط مضمّنة لعنصر mark | `string` | — |
+| maxLength | يقتطع المحتوى إلى هذا الطول (يضيف `…`) قبل التقسيم | `number` | — |
+| highlightLabel | اسم الوصول (الافتراضي: ملخص 40 حرفاً من المحتوى) | `string` | — |
+| renderMark | عارض مخصص للمقاطع المطابقة (يستبدل mark الافتراضي) | `(segment: LhHighlightSegment) => ReactNode` | — |
+| sx | خصائص التخطيط السريعة | `LhSxProps` | — |
+
+## إمكانية الوصول
+
+- يحمل العنصر الجذري `aria-label` (`highlightLabel` عند توفيره، وإلا أول 40 حرفاً من المحتوى).
+- تستخدم المقاطع المطابقة عنصر `<mark>` الأصلي، لذا تعلن برامج قراءة الشاشة عنها كمميزة.

@@ -1,0 +1,72 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TimelineBasic from '@site/demos/timeline/basic'
+
+# Chronologie
+
+Flux d'événements vertical. Liste sémantique `<ol>`, l'ordre chronologique correspond à l'ordre du document.
+
+## Utilisation de base
+
+<DemoBlock title="Utilisation de base">
+  <TimelineBasic />
+</DemoBlock>
+
+```tsx
+import { LhTimeline, LhTimelineItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhTimeline>
+      <LhTimelineItem timestamp="2026-09-01">Revue du projet</LhTimelineItem>
+      <LhTimelineItem timestamp="2026-09-15" type="success">
+        Première phase livrée
+      </LhTimelineItem>
+      <LhTimelineItem timestamp="2026-09-25" type="warning">
+        Réception en cours
+      </LhTimelineItem>
+    </LhTimeline>
+  )
+}
+```
+
+`mode="alternate"` active la disposition alternée gauche / droite ; `hollow` affiche le nœud sous forme de cercle creux, souvent utilisé pour les états non achevés.
+
+## Timeline Props
+
+| Prop | Description | Type | Valeur par défaut |
+| --- | --- | --- | --- |
+| mode | Mode de mise en page (alternate alterne les côtés) | `'left' \| 'alternate'` | `'left'` |
+| sx | Propriétés de mise en page rapide | `SxProps` | — |
+
+### TimelineItem Props
+
+| Prop | Description | Type | Valeur par défaut |
+| --- | --- | --- | --- |
+| timestamp | Horodatage | `ReactNode` | — |
+| type | Type sémantique du nœud (colore le point) | `'primary' \| 'success' \| 'warning' \| 'danger'` | — |
+| hollow | Nœud creux | `boolean` | `false` |
+| dot | Contenu personnalisé du point | `ReactNode` | — |
+| sx | Propriétés de mise en page rapide | `SxProps` | — |
+
+:::tip[Correspondance des slots]
+Les trois slots de plus sont fusionnés en props React : #default → `children`, #timestamp → `timestamp`, #dot → `dot`.
+:::
+
+:::warning[Restriction sur les nœuds enfants]
+`children` doit être directement des `LhTimelineItem` (le rendu via `.map` est possible) ; ils ne doivent pas être enveloppés dans un composant personnalisé —— le parent injecte index / isLast en filtrant les types d'éléments enfants via `Children.toArray`, et l'enveloppage fausse le trait de connexion du dernier élément et le calcul du côté alterné.
+:::
+
+## Accessibilité
+
+- Liste sémantique `<ol>`, l'ordre chronologique correspond à l'ordre du document, les lecteurs d'écran annoncent les éléments dans l'ordre
+- Les points des nœuds sont purement décoratifs (`aria-hidden="true"`), les points personnalisés n'entrent pas non plus dans l'arbre d'accessibilité
+
+## ref
+
+`forwardRef<HTMLOListElement>` —— l'élément racine `<ol>`. `LhTimelineItem` transmet `HTMLLIElement`.
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/timeline'
+```

@@ -1,0 +1,91 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import AffixBasic from '@site/demos/affix/basic'
+
+# Affix
+
+Закрепление при прокрутке (сверху или снизу). Использует IntersectionObserver для
+определения выхода плейсхолдера за пределы вьюпорта (без расходов на троттлинг scroll;
+при отсутствии IO автоматически откатывается к слушателю scroll).
+
+## Базовое использование
+
+<DemoBlock title="Закрепление сверху / снизу (прокрутите страницу вниз)">
+  <AffixBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhAffix, useLhLocale } from '@lh-ui/react'
+
+export default function Demo() {
+  const { t } = useLhLocale()
+  const [topFixed, setTopFixed] = useState(false)
+  const [bottomFixed, setBottomFixed] = useState(false)
+
+  return (
+    <div className="demo-col">
+      <div className="demo-affix-zone">
+        <LhAffix offsetTop={8} onChange={setTopFixed}>
+          <div className="demo-affix-bar">{t('docs.affix.topBar')}</div>
+        </LhAffix>
+        <p className="demo-affix-text">{t('docs.affix.zoneHint')}</p>
+      </div>
+      <p>
+        {t('docs.affix.topState')}
+        {topFixed ? t('docs.affix.fixed') : t('docs.affix.unfixed')}
+      </p>
+      <div className="demo-affix-zone">
+        <LhAffix offsetBottom={8} onChange={setBottomFixed}>
+          <div className="demo-affix-bar">{t('docs.affix.bottomBar')}</div>
+        </LhAffix>
+        <p className="demo-affix-text">{t('docs.affix.zoneHint')}</p>
+      </div>
+      <p>
+        {t('docs.affix.bottomState')}
+        {bottomFixed ? t('docs.affix.fixed') : t('docs.affix.unfixed')}
+      </p>
+    </div>
+  )
+}
+```
+
+`offsetBottom` включает закрепление снизу (приоритетнее `offsetTop`); `target` задаёт
+контейнер прокрутки для прослушивания (по умолчанию вьюпорт).
+
+## Affix Props
+
+| Свойство | Описание | Тип | Варианты | По умолчанию |
+| --- | --- | --- | --- | --- |
+| offsetTop | Расстояние (px) от верхней границы вьюпорта для закрепления сверху | `number` | — | `0` |
+| offsetBottom | Расстояние (px) от нижней границы вьюпорта для закрепления снизу (приоритетнее offsetTop) | `number` | — | `0` |
+| target | Контейнер прокрутки для прослушивания (селектор или элемент; по умолчанию вьюпорт) | `string \| HTMLElement` | — | — |
+| children | Содержимое (соответствует слоту по умолчанию plus) | `ReactNode` | — | — |
+| sx | Быстрые свойства компоновки | `SxProps` | — | — |
+
+## События Affix
+
+| Событие | Описание | Сигнатура колбэка | Аналог в Vue |
+| --- | --- | --- | --- |
+| onChange | Срабатывает при переключении фиксированного состояния (вход или выход из закрепления сверху / снизу) | `(fixed: boolean) => void` | `@change` |
+
+:::tip[Соответствие Vue]
+`offsetTop` / `offsetBottom` / `target` / `sx` совпадают по имени и смыслу с `LhAffix`
+из lh-ui-plus; в React нет слотов, поэтому слот по умолчанию plus объединён с `children`,
+а `@change` соответствует `onChange`.
+:::
+
+:::tip[Без скачков макета]
+В закреплённом состоянии плейсхолдер сохраняет высоту потока явной высотой, а закреплённый
+элемент повторяет ширину плейсхолдера — содержимое не дёргается при прокрутке.
+:::
+
+:::tip[Доступность]
+Особой роли нет; закреплённое состояние не влияет на порядок фокуса в потоке документа,
+слой закреплённого элемента использует `--lh-affix-z-index` (по умолчанию 900).
+:::
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/affix'
+```

@@ -1,0 +1,5 @@
+---
+'@lh-ui/react': minor
+---
+
+新增 TimePicker 时间选择器组件（`LhTimePicker`，对齐 `@lh-ui/vue3` 的 `LhTimePicker`）：消费 `@lh-ui/share/core/time-picker` 纯函数（`generateTimeColumn` / `filterTimeColumnByRange` / `getHourRange` 出时 / 分 / 秒列选项，`formatTime` 展示格式化，`extractTime` / `createDateTime` 值同步与提交，`isValidTime` 合法性判定，`wrapTimeValueInRange` / `clampTimeValue` 范围回绕与收敛，`getTimePickerTriggerAria` / `getTimePickerPanelAria` / `getTimePickerColumnAria` 无障碍属性包）。`modelValue` / `update:modelValue` 映射为 `value` / `defaultValue` / `onChange` 三件套；`format` 不含 `ss` 时只出时 / 分两列，`start` / `end` 与 0~23 求交集划定小时列范围，`stepHour` / `stepMinute` / `stepSecond` 控制步长，`arrowControl` 显示列头上下箭头按钮；键盘逐条对齐 plus：触发器 Enter / Space / ↓ 开面板并把焦点放进小时列，列内 ↑ / ↓ 按 step 步进（含回绕与范围收敛）、← / → 跨列跳焦、Enter / Space 确认、Escape 关闭并归还焦点；滚轮步进改挂非 passive 原生监听（React 根节点 wheel 为 passive，preventDefault 失效）。定位复用 `useLhPopper`（差异：plus 手写 fixed 定位无翻转），面板 teleport 到 body，过渡类名与 share 样式源 `lh-fade-in-*` 一致；面板 `aria-controls` 指向真实面板 id（plus 指向 class 落空），打开面板时补上各列激活项的滚动定位。附九语言文档、demo 与单测。

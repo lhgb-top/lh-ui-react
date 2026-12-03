@@ -1,0 +1,62 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CarouselBasic from '@site/demos/carousel/basic'
+
+# Carousel العرض الدوار
+
+عرض دوار أفقي: سحب باللمس (عتبة مزدوجة للمسافة / السرعة)، تشغيل تلقائي (متوقف أثناء
+التمرير والسحب)، وضعا الالتفاف الدائري وتثبيت الحدود، مؤشر نقاط (bottom / overlay)
+وسهام سطح المكتب. رياضيات الصفحات تستهلك بالكامل `@lh-ui/share/core/carousel`.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي">
+  <CarouselBasic />
+</DemoBlock>
+
+```tsx
+import { LhCarousel } from '@lh-ui/react'
+
+export default function Demo() {
+  return <LhCarousel items={[<div>صفحة 1</div>, <div>صفحة 2</div>]} autoplay={3000} height={160} />
+}
+```
+
+## Carousel Props
+
+| الخاصية | الوصف | النوع | الخيارات | الافتراضي |
+| --- | --- | --- | --- | --- |
+| value | فهرس الصفحة الحالية (متحكم به؛ تشغيل ذاتي عند الإغفال) | `number` | — | — |
+| autoplay | فاصل التشغيل التلقائي ms (0 / مُغفال = متوقف) | `number` | — | `0` |
+| loop | الالتفاف الدائري | `boolean` | — | `true` |
+| indicator | شكل المؤشر | `'dots' \| 'none'` | — | `'dots'` |
+| indicatorPosition | موضع المؤشر | `'bottom' \| 'overlay'` | — | `'bottom'` |
+| height | الارتفاع px | `number` | — | `200` |
+| showArrow | إظهار السهام (سطح المكتب) | `boolean` | — | `false` |
+| disabled | معطل | `boolean` | — | `false` |
+| ariaLabel | اسم قابل للوصول (إعلان الصفحات عند الإغفال) | `string` | — | — |
+| items | محتوى الصفحات (عنصر لكل صفحة) | `ReactNode[]` | — | — |
+| onChange | تغيّر الصفحة | `(value: number) => void` | — | — |
+| sx | خصائص تخطيط سريعة | `SxProps` | — | — |
+
+## Ref (LhCarouselInstance)
+
+| الطريقة | الوصف |
+| --- | --- |
+| prev() / next() | الصفحة السابقة / التالية |
+| goTo(index) | الانتقال إلى صفحة |
+
+:::tip[عتبات الإيماءة]
+السحب بأكثر من 20 % من عرض الصفحة أو بسرعة تتجاوز 0.5px/ms يقلب الصفحة؛ التشغيل
+التلقائي يتوقف أثناء السحب والتمرير، ويتوقف ذاتيًا عند آخر صفحة في الوضع غير الدائري.
+:::
+
+:::tip[إمكانية الوصول]
+العنصر الجذر `role="region"` + `aria-roledescription="carousel"`، الأسهم ←/→ تقلّب
+الصفحات، الصفحات غير النشطة `aria-hidden`؛ النقاط أزرار داخل `role="tablist"`.
+:::
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/carousel'
+```

@@ -1,0 +1,122 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import VirtualListBasic from '@site/demos/virtual-list/basic'
+
+# VirtualList Виртуальный список
+
+Рендерит только элементы в видимом окне, в режиме **фиксированной** или **динамической высоты**
+(во втором окна позиционируется по предвычисленным смещениям + бинарному поиску).
+
+## Базовое использование
+
+<DemoBlock title="Фиксированная / динамическая высота / overscan">
+  <VirtualListBasic />
+</DemoBlock>
+
+```tsx
+import { LhVirtualList } from '@lh-ui/react'
+
+const listData = Array.from({ length: 1000 }, (_, i) => `Элемент ${i + 1}`)
+const dynamicSize = (index: number) => (index % 3 === 0 ? 56 : 36)
+
+export default function Demo() {
+  return (
+    <div className="demo-col">
+      {/* Фиксированная: высота содержимого строки совпадает с itemHeight (border-box при height + padding) */}
+      <LhVirtualList
+        data={listData}
+        height={200}
+        itemHeight={40}
+        renderItem={(item, index) => (
+          <div
+            style={{
+              height: '100%',
+              boxSizing: 'border-box',
+              display: 'flex',
+              alignItems: 'center',
+              padding: '0 12px',
+            }}
+          >
+            {`#${index}`} · {item}
+          </div>
+        )}
+      />
+      {/* Динамическая: itemSize возвращает высоту каждого элемента (может опираться на реальные замеры) */}
+      <LhVirtualList
+        data={listData}
+        height={200}
+        itemSize={dynamicSize}
+        renderItem={(item, index) => (
+          <div
+            style={{
+              height: `${dynamicSize(index)}px`,
+              padding: '10px 12px',
+              boxSizing: 'border-box',
+            }}
+          >
+            {`#${index}`} · {item}
+          </div>
+        )}
+      />
+      {/* overscan: рендерит 8 лишних строк над/под окном, снижая пустые экраны при быстрой прокрутке */}
+      <LhVirtualList
+        data={listData}
+        height={200}
+        itemHeight={40}
+        overscan={8}
+        renderItem={(item, index) => (
+          <div
+            style={{
+              height: '100%',
+              boxSizing: 'border-box',
+              display: 'flex',
+              alignItems: 'center',
+              padding: '0 12px',
+            }}
+          >
+            {`#${index}`} · {item}
+          </div>
+        )}
+      />
+    </div>
+  )
+}
+```
+
+## VirtualList Props
+
+| Свойство | Описание | Тип | Варианты | По умолчанию |
+| --- | --- | --- | --- | --- |
+| data | Источник данных | `T[]` | — | — |
+| height | Высота контейнера (числа — в px) | `number \| string` | — | — |
+| itemHeight | Высота элемента в режиме фиксированной высоты (itemHeight или itemSize) | `number` | — | — |
+| itemSize | Режим динамической высоты: функция, возвращающая высоту каждого элемента | `(index: number) => number` | — | — |
+| renderItem | Функция рендера элемента (scoped-аргументы `{ item, index }`) | `(item: T, index: number) => ReactNode` | — | — |
+| overscan | Число строк пересканирования (лишние строки над/под окном) | `number` | — | `2` |
+| sx | Быстрые свойства раскладки | `SxProps` | — | — |
+
+:::tip[Соответствие Vue]
+`data` / `height` / `itemHeight` / `itemSize` / `overscan` совпадают по смыслу с `LhVirtualList`
+в lh-ui-plus; в React нет слотов, поэтому scoped-слот `#default` из plus (`{ item, index }`)
+объединён в рендер-функцию `renderItem` (тот же принцип, что renderNode у Tree и render колонок
+у Table).
+:::
+
+:::tip[Два режима]
+Передача `itemSize` включает режим динамической высоты (ядро предвычисляет смещения и находит окно
+бинарным поиском); иначе используется фиксированная `itemHeight` (по умолчанию оценка 40px).
+Держите фактическую высоту строки согласованной с расчётом: задавая height и padding вместе,
+используйте `box-sizing: border-box`, иначе фактическая высота строк разойдётся с расчётом окна.
+:::
+
+:::tip[Доступность]
+Контейнер `overflow: auto` прокручивается с клавиатуры; элементы вне окна отсутствуют в DOM, и
+скринридеры получают их по требованию (неотъемлемый компромисс длинных списков — лучше сочетать
+с поиском / фильтрами). Для полноценной семантической таблицы используйте Table (её виртуальная
+прокрутка тоже управляется теми же чистыми функциями ядра).
+:::
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/virtual-list'
+```

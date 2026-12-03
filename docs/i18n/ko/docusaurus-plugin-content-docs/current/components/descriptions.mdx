@@ -1,0 +1,97 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import DescriptionsBasic from '@site/demos/descriptions/basic'
+
+# Descriptions 설명 목록
+
+레이블 + 내용의 키-값 쌍을 그룹으로 표시하는 컴포넌트입니다. 행별 열 수, 열 병합, 테두리 있는 표 레이아웃을 지원합니다. lh-ui-plus의 `LhDescriptions`와 동형이며, plus의 `items` 배열은 React에서 `LhDescriptionsItem` 자식 컴포넌트로 특화되고 행 정규화는 plus와 share core의 동일한 순수 함수를 공유합니다.
+
+## 기본 사용법
+
+<DemoBlock title="기본 사용법">
+  <DescriptionsBasic />
+</DemoBlock>
+
+```tsx
+import { LhDescriptions, LhDescriptionsItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhDescriptions title="작품 프로필">
+      <LhDescriptionsItem label="작품명">춘강만상도</LhDescriptionsItem>
+      <LhDescriptionsItem label="작가">묵백</LhDescriptionsItem>
+      <LhDescriptionsItem label="화풍">사의</LhDescriptionsItem>
+      <LhDescriptionsItem label="창작 노트" span={2}>
+        먼 산은 담백으로 번지고 근경은 진한 먹으로 점을 찍어 허실이 어우러집니다.
+      </LhDescriptionsItem>
+    </LhDescriptions>
+  )
+}
+```
+
+## 테두리와 열 병합
+
+`border`는 표 레이아웃으로 전환하고, `column`은 행당 항목 열 수를 제어합니다. 항목의 `span`은 열을 병합합니다——현재 행의 남은 폭을 초과하면 남은 폭으로 클램프되고, 행이 채워지면 자동으로 줄바꿈되며, 마지막 행의 나머지는 플레이스홀더로 채워집니다.
+
+```tsx
+import { LhDescriptions, LhDescriptionsItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhDescriptions title="테두리 있음(2열)" border column={2}>
+      <LhDescriptionsItem label="작품명">춘강만상도</LhDescriptionsItem>
+      <LhDescriptionsItem label="작가">묵백</LhDescriptionsItem>
+      <LhDescriptionsItem label="창작 노트" span={2}>먼 산은 담백, 근경은 농점.</LhDescriptionsItem>
+    </LhDescriptions>
+  )
+}
+```
+
+## plus와의 API 대응
+
+plus의 `items` 데이터 배열과 슬롯은 React에서 자식 컴포넌트 형태로 통합됩니다.
+
+| plus | React |
+| --- | --- |
+| `items` 배열의 label / value / span 트리플 | `<LhDescriptionsItem label span>내용</LhDescriptionsItem>` |
+| `#title` 명명 슬롯 | `title` prop（`ReactNode`） |
+| `item-*` 스코프 슬롯（항목 내용 커스터마이즈） | `LhDescriptionsItem`의 children（`ReactNode`） |
+
+## LhDescriptions Props
+
+| 속성 | 설명 | 타입 | 기본값 |
+| --- | --- | --- | --- |
+| title | 설명 목록 제목（ReactNode, plus의 `#title` 슬롯 통합） | `ReactNode` | — |
+| column | 행당 표시할 항목 열 수 | `number` | `3` |
+| border | 테두리 표시 여부 | `boolean` | `false` |
+| sx | 간이 레이아웃 속성 | `SxProps` | — |
+
+### LhDescriptionsItem Props
+
+| 속성 | 설명 | 타입 | 기본값 |
+| --- | --- | --- | --- |
+| label | 항목 레이블（`<dt>`로 렌더링） | `string` | — |
+| span | 차지하는 열 수（column이나 남은 폭 초과 시 클램프） | `number` | `1` |
+| children | 항목 내용（`<dd>`로 렌더링, plus의 value와 per-item 스코프 슬롯 통합） | `ReactNode` | — |
+
+## 행 분할과 병합 규칙
+
+행 분할은 share core의 순수 함수 `buildDescriptionRows`로 정규화됩니다（plus와 동일한 원본）：`span` 기본값은 1이고, 잘못된 값（숫자가 아님 / ≤ 0）은 1로 처리되며, 현재 행의 남은 폭을 초과하면 남은 폭으로 클램프（최소 1열）、행이 채워지면 자동 줄바꿈, 마지막 행이 부족하면 `lh-descriptions__filler` 플레이스홀더로 채워집니다.
+
+:::tip[항목 수집]
+항목은 `React.Children`으로 수집됩니다：Fragment 그룹화와 조건부 렌더링（`{cond && <LhDescriptionsItem />}`） 모두 평탄화되고, `LhDescriptionsItem`이 아닌 자식 요소는 무시됩니다. `LhDescriptionsItem`은 기술자 컴포넌트로 자신은 DOM을 렌더링하지 않습니다——행 레이아웃과 병합 클램프는 `LhDescriptions`가 행 단위로 계산해야 하므로 dl / dt / dd 구조는 부모가 통일하여 렌더링합니다.
+:::
+
+## 접근성
+
+시맨틱한 설명 목록 구조：각 행은 `<dl>`, 레이블은 `<dt>`, 내용은 `<dd>`이며 스크린 리더는 설명 목록 시맨틱스로 읽어줍니다. 채움 플레이스홀더는 `aria-hidden="true"`를 가져 스크린 리더 트리에서 제외됩니다. `dl` / `dt` / `dd`의 UA 기본 마진은 스타일 소스에서 0으로 리셋되어 flex 행을 흐트러뜨리지 않습니다.
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— 루트 요소. `LhDescriptionsItem`은 기술자 컴포넌트로 DOM을 렌더링하지 않고 ref도 전달하지 않습니다.
+
+## 스타일
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/descriptions'
+```

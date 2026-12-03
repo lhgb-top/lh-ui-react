@@ -208,7 +208,7 @@ const config: Config = {
     image: 'img/og.png',
     navbar: {
       title: 'lh-ui-react',
-      logo: { src: 'img/logo.svg', alt: 'lh-ui logo' },
+      logo: { src: 'img/logo.png', srcDark: 'img/logo-dark.png', alt: 'lh-ui logo' },
       items: [
         { type: 'docSidebar', sidebarId: 'guide', label: '指南', position: 'left' },
         { type: 'docSidebar', sidebarId: 'components', label: '组件', position: 'left' },

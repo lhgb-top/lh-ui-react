@@ -1,0 +1,56 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import EllipsisBasic from '@site/demos/ellipsis/basic'
+
+# Ellipsis
+
+اقتطاع النص: CSS line-clamp متعدد الأسطر أولاً، واحتياطي JS لـ position="middle" (موحد عبر المنافذ). تُستهلك كل المنطق من @lh-ui/share/core/ellipsis.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="Ellipsis (سطر واحد / سطران / middle / قابل للتوسيع)">
+  <EllipsisBasic />
+</DemoBlock>
+
+```tsx
+import { LhEllipsis } from '@lh-ui/react'
+
+export default function Demo() {
+  const longText = 'lh-ui 是一个跨端组件库家族'
+
+  return (
+    <>
+      <LhEllipsis content={longText} />
+      <LhEllipsis content={longText} rows={2} />
+      <LhEllipsis content={longText} position="middle" />
+    </>
+  )
+}
+```
+
+## التوسيع المتحكم به
+
+expanded يجعل الحالة متحكم بها؛ onExpandedChange يُطلق عند كل نقرة إجراء (يشمل الكتابة الراجعة):
+
+```tsx
+const [open, setOpen] = useState(false)
+<LhEllipsis content={longText} rows={2} expandable expanded={open} onExpandedChange={setOpen} />
+```
+
+## Ellipsis API
+
+| الخاصية | الوصف | النوع | الافتراضي |
+| --- | --- | --- | --- |
+| content | string | `string` | — |
+| rows | number | `number` | `1` |
+| expandable | boolean | `boolean` | `false` |
+| expanded | boolean | `boolean` | — |
+| actionText | string | `string` | — |
+| position | 'end' \| 'middle' | `'end' \| 'middle'` | `'end'` |
+| ellipsisLabel | string | `string` | — |
+| sx | LhSxProps | `LhSxProps` | — |
+| onExpandedChange | (expanded: boolean) => void | `(expanded: boolean) => void` | — |
+| onClickAction | () => void | `() => void` | — |
+
+## إمكانية الوصول
+
+- الإجراء عنصر مستقل قابل للتركيز (role="button" + tabIndex={0}، Enter / Space تفعّل) مع مزامنة aria-expanded.

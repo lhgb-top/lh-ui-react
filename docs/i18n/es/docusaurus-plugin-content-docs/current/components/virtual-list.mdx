@@ -1,0 +1,123 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import VirtualListBasic from '@site/demos/virtual-list/basic'
+
+# VirtualList Lista virtual
+
+Renderiza solo los elementos dentro de la ventana visible, en modo de **altura fija** o
+**altura dinámica** (esta última ubica la ventana mediante offsets precalculados y búsqueda binaria).
+
+## Uso básico
+
+<DemoBlock title="Altura fija / dinámica / overscan">
+  <VirtualListBasic />
+</DemoBlock>
+
+```tsx
+import { LhVirtualList } from '@lh-ui/react'
+
+const listData = Array.from({ length: 1000 }, (_, i) => `Elemento ${i + 1}`)
+const dynamicSize = (index: number) => (index % 3 === 0 ? 56 : 36)
+
+export default function Demo() {
+  return (
+    <div className="demo-col">
+      {/* Fija: la altura del contenido coincide con itemHeight (border-box con height + padding) */}
+      <LhVirtualList
+        data={listData}
+        height={200}
+        itemHeight={40}
+        renderItem={(item, index) => (
+          <div
+            style={{
+              height: '100%',
+              boxSizing: 'border-box',
+              display: 'flex',
+              alignItems: 'center',
+              padding: '0 12px',
+            }}
+          >
+            {`#${index}`} · {item}
+          </div>
+        )}
+      />
+      {/* Dinámica: itemSize devuelve la altura de cada elemento (puede basarse en mediciones) */}
+      <LhVirtualList
+        data={listData}
+        height={200}
+        itemSize={dynamicSize}
+        renderItem={(item, index) => (
+          <div
+            style={{
+              height: `${dynamicSize(index)}px`,
+              padding: '10px 12px',
+              boxSizing: 'border-box',
+            }}
+          >
+            {`#${index}`} · {item}
+          </div>
+        )}
+      />
+      {/* overscan: renderiza 8 filas extra arriba/abajo de la ventana para reducir parpadeos */}
+      <LhVirtualList
+        data={listData}
+        height={200}
+        itemHeight={40}
+        overscan={8}
+        renderItem={(item, index) => (
+          <div
+            style={{
+              height: '100%',
+              boxSizing: 'border-box',
+              display: 'flex',
+              alignItems: 'center',
+              padding: '0 12px',
+            }}
+          >
+            {`#${index}`} · {item}
+          </div>
+        )}
+      />
+    </div>
+  )
+}
+```
+
+## VirtualList Props
+
+| Propiedad | Descripción | Tipo | Opciones | Por defecto |
+| --- | --- | --- | --- | --- |
+| data | Fuente de datos | `T[]` | — | — |
+| height | Altura del contenedor (los números son px) | `number \| string` | — | — |
+| itemHeight | Altura de elemento en modo fijo (elija entre itemHeight / itemSize) | `number` | — | — |
+| itemSize | Modo dinámico: función que devuelve la altura de cada elemento | `(index: number) => number` | — | — |
+| renderItem | Función de renderizado del elemento (argumentos con ámbito `{ item, index }`) | `(item: T, index: number) => ReactNode` | — | — |
+| overscan | Filas adicionales renderizadas arriba/abajo de la ventana | `number` | — | `2` |
+| sx | Propiedades rápidas de maquetación | `SxProps` | — | — |
+
+:::tip[Equivalencia con Vue]
+`data` / `height` / `itemHeight` / `itemSize` / `overscan` coinciden con el `LhVirtualList` de
+lh-ui-plus; React no tiene slots, por lo que el slot con ámbito `#default` de plus
+(`{ item, index }`) se fusiona en la función `renderItem` (misma convención que renderNode de
+Tree y el render de columnas de Table).
+:::
+
+:::tip[Dos modos]
+Al pasar `itemSize` se activa el modo de altura dinámica (el core precalcula los offsets y busca
+la ventana por búsqueda binaria); en caso contrario se usa la altura fija `itemHeight`
+(estimada en 40px si se omite). Mantenga la altura real de la fila coherente con la medición:
+use `box-sizing: border-box` al fijar height y padding a la vez, o la altura real divergirá del
+cálculo de la ventana.
+:::
+
+:::tip[Accesibilidad]
+El contenedor es `overflow: auto` y se puede desplazar con el teclado; los elementos fuera de la
+ventana no están en el DOM y los lectores de pantalla los obtienen a demanda (limitación inherente
+a las listas largas: conviene combinarla con búsqueda / filtros). Para una tabla semántica completa
+use Table (su desplazamiento virtual también lo impulsan las mismas funciones puras del core).
+:::
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/virtual-list'
+```

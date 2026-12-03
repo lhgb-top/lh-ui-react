@@ -1,0 +1,170 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import MenuBasic from '@site/demos/menu/basic'
+
+# Menu قائمة التنقل
+
+مكوّن قائمة يوفّر التنقل للموقع، يدعم وضعَي التخطيط الأفقي / العمودي، وتوسيع القوائم الفرعية المضمّن واللوحات المنبثقة، والطيّ إلى شريط أيقونات، ووضع الأكورديون، وتنقّلاً كاملاً بلوحة المفاتيح.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي">
+  <MenuBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhMenu, LhMenuItem, LhSubMenu } from '@lh-ui/react'
+
+export default function Demo() {
+  const [active, setActive] = useState('gallery')
+
+  return (
+    <LhMenu defaultValue="gallery" defaultOpeneds={['works']} onSelect={(key) => setActive(key)}>
+      <LhMenuItem index="gallery">الصفحة الرئيسية للمعرض</LhMenuItem>
+      <LhSubMenu index="works" title="إدارة الأعمال">
+        <LhMenuItem index="works-list">قائمة الأعمال</LhMenuItem>
+        <LhMenuItem index="works-upload">رفع عمل</LhMenuItem>
+      </LhSubMenu>
+      <LhMenuItem index="coming" disabled>
+        قريبًا
+      </LhMenuItem>
+    </LhMenu>
+  )
+}
+```
+
+## الوضع الأفقي
+
+مع `mode="horizontal"` تصبح الجذرية قائمة شريط علوي (`role="menubar"`)؛ تنبثق القوائم الفرعية أسفل المُشغِّل عند التحويم / النقر، وتنبثق القوائم الفرعية المتداخلة نحو اليمين.
+
+```tsx
+import { LhMenu, LhMenuItem, LhSubMenu } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhMenu mode="horizontal" defaultValue="home">
+      <LhMenuItem index="home">الرئيسية</LhMenuItem>
+      <LhSubMenu index="works" title="إدارة الأعمال">
+        <LhMenuItem index="works-list">قائمة الأعمال</LhMenuItem>
+        <LhMenuItem index="works-upload">رفع عمل</LhMenuItem>
+      </LhSubMenu>
+    </LhMenu>
+  )
+}
+```
+
+## وضع الطيّ والأكورديون
+
+في الوضع العمودي، مرِّر `collapse` لطيّ القائمة إلى شريط أيقونات (تتحول القوائم الفرعية إلى لوحات منبثقة)؛ `uniqueOpened` يفعّل الأكورديون: قائمة فرعية واحدة موسّعة على الأكثر في كل مرة، والنقر عليها مجددًا يطويها (يُسمح بطيّ الكل).
+
+```tsx
+import { LhMenu, LhMenuItem, LhSubMenu } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhMenu collapse uniqueOpened defaultValue="works-list" defaultOpeneds={['works']}>
+      <LhSubMenu index="works" title="إدارة الأعمال">
+        <LhMenuItem index="works-list">قائمة الأعمال</LhMenuItem>
+        <LhMenuItem index="works-upload">رفع عمل</LhMenuItem>
+      </LhSubMenu>
+      <LhSubMenu index="settings" title="إعدادات الحساب">
+        <LhMenuItem index="profile">الملف الشخصي</LhMenuItem>
+      </LhSubMenu>
+    </LhMenu>
+  )
+}
+```
+
+## المجموعات
+
+يترجم `LhMenuItemGroup` عنوان مجموعة غير قابل للتحديد فوق العناصر التابعة له.
+
+```tsx
+import { LhMenu, LhMenuItem, LhMenuItemGroup } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhMenu>
+      <LhMenuItemGroup title="المجموعة الأولى">
+        <LhMenuItem index="a">العنصر A</LhMenuItem>
+        <LhMenuItem index="b">العنصر B</LhMenuItem>
+      </LhMenuItemGroup>
+      <LhMenuItemGroup title="المجموعة الثانية">
+        <LhMenuItem index="c">العنصر C</LhMenuItem>
+      </LhMenuItemGroup>
+    </LhMenu>
+  )
+}
+```
+
+## Menu Props
+
+| الخاصية | الوصف | النوع | الخيارات | الافتراضي |
+| --- | --- | --- | --- | --- |
+| value | العنصر النشط الحالي (متحكَّم به؛ يقابل `modelValue` في plus) | `string` | — | — |
+| defaultValue | العنصر النشط الحالي (قيمة افتراضية غير متحكَّمة) | `string` | — | — |
+| mode | وضع التخطيط | `'horizontal' \| 'vertical'` | — | `'vertical'` |
+| collapse | طيّ القائمة العمودية إلى شريط أيقونات (تتحول القوائم الفرعية إلى لوحات منبثقة) | `boolean` | — | `false` |
+| defaultOpeneds | مفاتيح القوائم الفرعية الموسّعة افتراضيًا (غير متحكَّم) | `string[]` | — | `[]` |
+| openeds | مفاتيح القوائم الفرعية الموسّعة (متحكَّم به) | `string[]` | — | — |
+| uniqueOpened | أكورديون: توسيع قائمة فرعية واحدة على الأكثر في كل مرة | `boolean` | — | `false` |
+| sx | خصائص التخطيط السريع | `SxProps` | — | — |
+
+### MenuItem Props
+
+| الخاصية | الوصف | النوع | الافتراضي |
+| --- | --- | --- | --- |
+| index | معرّف فريد (إلزامي؛ يُستخدم كمفتاح حالة التنشيط) | `string` | — |
+| disabled | هل يُعطَّل (tabindex -1 + aria-disabled) | `boolean` | `false` |
+| children | محتوى العنصر | `ReactNode` | — |
+| sx | خصائص التخطيط السريع | `SxProps` | — |
+
+### LhSubMenu Props
+
+| الخاصية | الوصف | النوع | الافتراضي |
+| --- | --- | --- | --- |
+| index | معرّف فريد (إلزامي؛ يُستخدم كمفتاح حالة التوسيع) | `string` | — |
+| title | العنوان (ReactNode، يقابل فتحة `#title` في plus) | `ReactNode` | — |
+| disabled | هل يُعطَّل (لا يمكن توسيعه عند التعطيل) | `boolean` | `false` |
+| children | المحتوى التابع (LhMenuItem / LhSubMenu، قابل للتداخل التعاقبي) | `ReactNode` | — |
+| sx | خصائص التخطيط السريع | `SxProps` | — |
+
+### MenuItemGroup Props
+
+| الخاصية | الوصف | النوع | الافتراضي |
+| --- | --- | --- | --- |
+| title | عنوان المجموعة (ReactNode، يقابل فتحة `#title` في plus) | `ReactNode` | — |
+| children | العناصر داخل المجموعة | `ReactNode` | — |
+| sx | خصائص التخطيط السريع | `SxProps` | — |
+
+## أحداث Menu
+
+| الحدث | الوصف | توقيع الاستدعاء الراجع | المقابل في Vue |
+| --- | --- | --- | --- |
+| onSelect | يُطلق عند تحديد عنصر ورقي (`indexPath` هي سلسلة مفاتيح القوائم الفرعية، مثل `['works', 'works-list']`) | `(index: string, indexPath: string[]) => void` | `@select` |
+| onOpen | يُطلق عند توسيع قائمة فرعية | `(index: string, indexPath: string[]) => void` | `@open` |
+| onClose | يُطلق عند طيّ قائمة فرعية | `(index: string, indexPath: string[]) => void` | `@close` |
+| onOpenedsChange | يُطلق عند تغيّر مفاتيح القوائم الفرعية الموسّعة | `(openeds: string[]) => void` | `@update:openeds` |
+
+:::tip[متحكَّم / غير متحكَّم]
+تمرير `value` يجعل المكوّن متحكَّمًا به؛ تمرير `defaultValue` يستخدم الحالة الداخلية غير المتحكَّمة. مفاتيح القوائم الفرعية الموسّعة تعمل بنفس الطريقة (`openeds` / `defaultOpeneds` / `onOpenedsChange`). تُطلق الاستدعاءات الراجعة في كلا الوضعين. ينتقل `onSelect` للقائمة الفرعية المتداخلة عبر السلسلة مستوى بمستوى (مطابق لإعادة التزويد المتداخلة في plus)، مع تجميع `indexPath` بسند مفتاح كل مستقبِل قبله.
+:::
+
+## التفاعل مع لوحة المفاتيح
+
+في الوضع العمودي تفوّض الجذرية اجتياز التركيز بـ ↑/↓: العناصر المرئية = العناصر الورقية + عناوين القوائم الفرعية (ترتيب DOM يساوي الترتيب البصري)، بالانتقال الدائري عبر حدود عنوان القائمة الفرعية ↔ عنصر اللوحة مع تخطّي العناصر المعطّلة والعناصر داخل اللوحات المطوية؛ `Home` / `End` ينتقلان إلى أول / آخر عنصر مرئي. تُنشَّط العناصر الورقية بـ `Enter` / `Space`؛ وتتوسّع عناوين القوائم الفرعية بـ `Enter` / `Space` / `→` (وتطوى بـ `←` / `Escape`). يحافظ الوضع الأفقي على دلالات `→` / `←` الخاصة بالعنوان نفسه ولا يستخدم الاجتياز الرأسي للجذرية.
+
+## إمكانية الوصول
+
+الجذرية هي `role="menu"` في الوضع العمودي و`role="menubar"` في الوضع الأفقي؛ العناصر الورقية هي `role="menuitem"` مع `aria-disabled` عند التعطيل؛ عناوين القوائم الفرعية هي `role="menuitem"` + `aria-expanded` / `aria-haspopup` / `aria-controls`، واللوحات هي `role="menu"` مع وسم عبر `aria-label` (من مفتاح حزمة اللغة المشتركة `menu.submenuLabel`)؛ تُزال اللوحات المضمّنة المطوية من شجرة إمكانية الوصول بـ `aria-hidden`.
+
+## ref
+
+`forwardRef<HTMLUListElement>` — عنصر القائمة الجذرية.
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/menu'
+```

@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import InputNumberBasic from '@site/demos/input-number/basic'
+
+# InputNumber 数値入力
+
+数値のみ入力できるフィールド：範囲制限・ステップ・精度制御に対応し、ボタンと矢印キーでステップします。
+
+## 基本的な使い方
+
+<DemoBlock title="範囲 / 精度 / ステップ / サイズ">
+  <InputNumberBasic />
+</DemoBlock>
+
+1 行目は制御された使い方（ボタン / 矢印キーでステップ、手入力はフォーカスを外すか Enter で確定）；2 行目は `min` / `max` で範囲を制限し、範囲外の入力は自動的にクランプされます；3 行目は `precision` で小数桁を固定、`stepStrictly` でステップ格子に強制（入力値は step の倍数に丸められる）、`disabled` で無効化；4 行目は 3 サイズと `controls={false}` でコントロールボタンを非表示にします。
+
+```tsx
+import { useState } from 'react'
+import { LhInputNumber } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState<number | null>(1)
+
+  return <LhInputNumber value={value} onChange={setValue} min={1} max={10} />
+}
+```
+
+## InputNumber Props
+
+| プロパティ | 説明 | 型 | 選択肢 | デフォルト |
+| --- | --- | --- | --- | --- |
+| value | 制御される値（null は空値） | `number \| null` | — | — |
+| defaultValue | 非制御の初期値 | `number \| null` | — | `null` |
+| min | 最小値 | `number` | — | `-Infinity` |
+| max | 最大値 | `number` | — | `Infinity` |
+| step | ステップ（計算には絶対値を使用） | `number` | — | `1` |
+| stepStrictly | 入力値を min を基準とするステップ格子にスナップ | `boolean` | — | `false` |
+| precision | 数値精度（小数桁数） | `number` | — | — |
+| disabled | 無効化 | `boolean` | — | `false` |
+| size | サイズ | `'large' \| 'medium' \| 'small'` | — | `'medium'` |
+| controls | 増減コントロールボタンの表示 | `boolean` | — | `true` |
+| placeholder | プレースホルダー | `string` | — | `''` |
+| name | ネイティブの name 属性 | `string` | — | — |
+| sx | 簡易レイアウトプロパティ | `SxProps` | — | — |
+
+## InputNumber イベント
+
+| イベント | 説明 | コールバックシグネチャ | Vue 対応 |
+| --- | --- | --- | --- |
+| onChange | 値の変化（ステップと確定の両方で発火；空で確定すると null） | `(value: number \| null) => void` | `@update:modelValue` / `@change` |
+
+:::tip[キーボードとアクセシビリティ]
+入力フィールドには `role="spinbutton"` と aria-valuemin / aria-valuemax / aria-valuenow の値域セマンティクスが付きます。フォーカス中に ↑ / ↓ で step ずつステップ；手入力はフォーカスを外すか Enter で確定——空文字列は null にクリア、不正な数値は元の値に戻り、有効な値は precision での丸めと min / max のクランプを経て、`stepStrictly` 有効時はさらにステップ格子に丸められます。
+:::
+
+## ref
+
+`forwardRef<HTMLInputElement>` —— フォーカス可能なネイティブ入力要素。
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/input-number'
+```

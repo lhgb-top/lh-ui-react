@@ -1,0 +1,81 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import DatePickerBasic from '@site/demos/date-picker/basic'
+
+# DatePicker Sélecteur de date
+
+Sélecteur de date avec modes de panneau jour / mois / année, usage contrôlé / non contrôlé, navigation clavier en grille et effacement.
+
+## Utilisation de base
+
+<DemoBlock title="Sélection contrôlée">
+  <DatePickerBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhDatePicker } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState<Date | null>(null)
+
+  return (
+    <LhDatePicker
+      value={value}
+      onChange={(val) => setValue(val as Date | null)}
+    />
+  )
+}
+```
+
+## DatePicker Props
+
+| Prop | Description | Type | Options | Défaut |
+| --- | --- | --- | --- | --- |
+| value | Valeur contrôlée | `Date \| [Date, Date] \| null` | — | — |
+| defaultValue | Valeur par défaut non contrôlée | `Date \| [Date, Date] \| null` | — | `null` |
+| mode | Mode du panneau | `'date' \| 'month' \| 'year' \| 'datetime' \| 'range'` | — | `'date'` |
+| size | Taille | `'large' \| 'medium' \| 'small'` | — | Suit ConfigProvider |
+| disabled | Désactivé | `boolean` | — | `false` |
+| clearable | Effaçable | `boolean` | — | `true` |
+| placeholder | Placeholder | `string` | — | Dérivé du format et du pack de langue |
+| format | Format d'affichage | `string` | — | `'yyyy-MM-dd'` |
+| readonly | Champ interne en lecture seule | `boolean` | — | `true` |
+| rangeSeparator | Séparateur des valeurs de plage | `string` | — | `'~'` |
+| cellClassName | Classe personnalisée des cellules de date | `(date: Date) => string` | — | — |
+| popperClass | Classe supplémentaire du panneau | `string` | — | — |
+| sx | Props de mise en page rapide | `SxProps` | — | — |
+
+:::note Différences avec lh-ui-plus
+
+- `modelValue` / `update:modelValue` sont mappés sur le trio `value` / `defaultValue` / `onChange` (nommage React) ;
+- Le positionnement du panneau utilise `useLhPopper` (calcul géométrique + retournement en débordement), là où la version Vue écrit un positionnement fixed manuel sans retournement ;
+- Les modes `datetime` / `range` n'ont pas d'interface dédiée côté plus non plus (registre P-08) ; ils se comportent actuellement comme `date`.
+  Lorsqu'une valeur de plage sous forme de tableau est passée, la confirmation ferme seulement le panneau sans l'écraser, évitant de perdre silencieusement les données de plage.
+
+:::
+
+## Événements de DatePicker
+
+| Événement | Description | Signature du callback | Équivalent Vue |
+| --- | --- | --- | --- |
+| onChange | Émis à la confirmation de la sélection ou à l'effacement | `(value: Date \| [Date, Date] \| null) => void` | `@change` |
+
+## Interaction du panneau
+
+- Cliquez sur le titre pour descendre par niveaux : date → mois → année ; dans la vue année, le titre ramène à la vue mois ;
+- Le bouton « Aujourd'hui » du pied saute au mois en cours et présélectionne aujourd'hui ; « OK » valide la sélection en attente ;
+- Un clic sur une cellule de remplissage du mois adjacent fait sauter le panneau sur ce mois.
+
+## Interaction clavier
+
+Déclencheur : `Entrée` / `Espace` / flèches / `Début` / `Fin` ouvrent le panneau, `Échap` le ferme. Grille des dates : les flèches déplacent le focus (le débordement horizontal change de mois), `PagePréc.` / `PageSuiv.` changent de mois en conservant la colonne, `Entrée` / `Espace` sélectionnent, `Échap` ferme ; les grilles mois / année se déplacent en boucle dans la grille. Le déclencheur est `role="combobox"`, le panneau est `role="dialog"` et le calendrier est une `role="grid"` avec roving tabindex.
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— élément racine du déclencheur.
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/date-picker'
+```

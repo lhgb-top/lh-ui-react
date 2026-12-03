@@ -1,0 +1,82 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ImagePreviewBasic from '@site/demos/image-preview/basic'
+
+# ImagePreview
+
+Полноразмерный просмотрщик изображений (`createPortal` в `document.body`): оверлей (`lh-image-preview__overlay`), область жестов (`lh-image-preview__wrapper`), несущая изображение (`lh-image-preview__image`, `transform: translate() scale()`), индекс (`lh-image-preview__index`), кнопка закрытия (`lh-image-preview__close`) и десктопные кнопки назад/вперёд (`lh-image-preview__nav--prev` / `--next`). Вся индексная арифметика, ограничение и маски потребляются из чистых функций `@lh-ui/share/core/image-preview`, поэтому семантика одинакова на всех платформах.
+
+- Видимостью управляет `modelValue`: `>= 0` — индекс открытого изображения, `-1` (или не передан) — закрыто. `onIndexChange` срабатывает при любом изменении индекса (переключение и открытие из закрытого состояния); любой путь закрытия (тап по оверлею, `Esc`, кнопка закрытия, императивный `close()`) вызывает `onClose`.
+- Императивный хендл (`LhImagePreviewRef`) предоставляет `open(index?)` (по умолчанию `0`, нормализуется через `resolveImagePreviewIndex`) и `close()`, поэтому работает в неконтролируемом режиме без `modelValue`.
+- Жесты (самописная web-форма): перетаскивание для панорамирования при `scale > 1` (ограничивается `clampPan` при отпускании), горизонтальный свайп для перелистывания при `scale === 1` (порог 50px), колесо мыши для зума (`clampScale`, в границах `minZoom` / `maxZoom`), щипок двумя пальцами (отношение расстояний указателей) и навигация с клавиатуры (`←` / `→` перелистывание, `Esc` закрытие) после фокуса на просмотрщике.
+
+## Базовое использование
+
+<DemoBlock title="ImagePreview (императивный ref / контролируемый modelValue / без зацикливания)">
+  <ImagePreviewBasic />
+</DemoBlock>
+
+```tsx
+import { useRef } from 'react'
+import { LhImagePreview, type LhImagePreviewRef } from '@lh-ui/react'
+
+const IMAGES = ['ink-1.jpg', 'ink-2.jpg', 'ink-3.jpg']
+
+export default function Demo() {
+  const ref = useRef<LhImagePreviewRef>(null)
+  return (
+    <>
+      <button type="button" onClick={() => ref.current?.open(0)}>
+        打开预览
+      </button>
+      <LhImagePreview ref={ref} images={IMAGES} />
+    </>
+  )
+}
+```
+
+## Контролируемый modelValue
+
+```tsx
+const [index, setIndex] = useState(-1)
+
+<LhImagePreview
+  images={IMAGES}
+  modelValue={index}
+  onIndexChange={setIndex}
+  onClose={() => setIndex(-1)}
+/>
+```
+
+## API ImagePreview
+
+| Prop | Описание | Тип | По умолчанию |
+| --- | --- | --- | --- |
+| images | Список url изображений (пустой список никогда не открывается) | `string[]` | `[]` |
+| modelValue | Текущий индекс (-1 / не передан = закрыт) | `number` | `-1` |
+| loop | Зацикленное перелистывание | `boolean` | `true` |
+| showIndex | Показывать индекс | `boolean` | `true` |
+| swipeDuration | Длительность перехода свайпа / панорамирования в мс | `number` | `300` |
+| closeOnPressOverlay | Закрывать по клику на оверлей | `boolean` | `true` |
+| showClose | Показывать десктопную кнопку закрытия | `boolean` | `true` |
+| minZoom | Минимальный зум | `number` | `1` |
+| maxZoom | Максимальный зум | `number` | `3` |
+| label | Доступное имя (aria-label; по умолчанию `图片预览 第 i / N 张`) | `string` | — |
+| sx | Быстрые props раскладки | `LhSxProps` | — |
+| onIndexChange | Срабатывает при любом изменении индекса (перелистывание, открытие) | `(index: number) => void` | — |
+| onClose | Срабатывает на любом пути закрытия (оверлей / Esc / кнопка / `close()`) | `() => void` | — |
+
+## Императивный хендл
+
+```ts
+export interface LhImagePreviewRef {
+  /** Open at index (defaults to 0, normalized by resolveImagePreviewIndex) */
+  open: (index?: number) => void
+  /** Close (sets index to -1 and fires onClose) */
+  close: () => void
+}
+```
+
+## Доступность
+
+- Корень portal несёт `role="dialog"` и `aria-modal="true"`, `aria-label` из `getImagePreviewAria` (пользовательский `label` приоритетен, иначе `图片预览 第 i / N 张`); при открытии получает фокус, чтобы стрелки и `Esc` обрабатывались просмотрщиком.
+- Кнопки навигации и закрытия несут `aria-label` (ключи локали `image.prev` / `image.next` / `image.close`) и скрываются, когда целевой индекс `-1` (граница незацикленного списка или одно изображение).

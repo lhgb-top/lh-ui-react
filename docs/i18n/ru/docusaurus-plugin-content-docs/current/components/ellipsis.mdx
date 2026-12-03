@@ -1,0 +1,56 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import EllipsisBasic from '@site/demos/ellipsis/basic'
+
+# Ellipsis
+
+Усечение текста: многострочный CSS line-clamp в первую очередь, JS-запас для position="middle" (едино на всех портах). Вся логика — из @lh-ui/share/core/ellipsis.
+
+## Базовое использование
+
+<DemoBlock title="Эллипсис (1 строка / 2 строки / middle / раскрываемый)">
+  <EllipsisBasic />
+</DemoBlock>
+
+```tsx
+import { LhEllipsis } from '@lh-ui/react'
+
+export default function Demo() {
+  const longText = 'lh-ui 是一个跨端组件库家族'
+
+  return (
+    <>
+      <LhEllipsis content={longText} />
+      <LhEllipsis content={longText} rows={2} />
+      <LhEllipsis content={longText} position="middle" />
+    </>
+  )
+}
+```
+
+## Управляемое раскрытие
+
+expanded делает состояние управляемым; onExpandedChange срабатывает на каждом клике действия (с обратной записью):
+
+```tsx
+const [open, setOpen] = useState(false)
+<LhEllipsis content={longText} rows={2} expandable expanded={open} onExpandedChange={setOpen} />
+```
+
+## Ellipsis API
+
+| Свойство | Описание | Тип | По умолчанию |
+| --- | --- | --- | --- |
+| content | string | `string` | — |
+| rows | number | `number` | `1` |
+| expandable | boolean | `boolean` | `false` |
+| expanded | boolean | `boolean` | — |
+| actionText | string | `string` | — |
+| position | 'end' \| 'middle' | `'end' \| 'middle'` | `'end'` |
+| ellipsisLabel | string | `string` | — |
+| sx | LhSxProps | `LhSxProps` | — |
+| onExpandedChange | (expanded: boolean) => void | `(expanded: boolean) => void` | — |
+| onClickAction | () => void | `() => void` | — |
+
+## Доступность
+
+- Действие — отдельный фокусируемый элемент (role="button" + tabIndex={0}, Enter / Space активируют) с синхронным aria-expanded.

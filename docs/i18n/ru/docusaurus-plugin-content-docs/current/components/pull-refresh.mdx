@@ -1,0 +1,93 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import PullRefreshBasic from '@site/demos/pull-refresh/basic'
+
+# PullRefresh
+
+Потяните для обновления: конечный автомат жеста pulling → loosing → loading →
+success. Амортизация расстояния (`dampenPull`) и определение вершины (`canPull`)
+— чистые функции, потребляемые из `@lh-ui/share/core/pull-refresh`; подсказка
+об успехе сбрасывается сама через 500ms.
+
+## Базовое использование
+
+<DemoBlock title="Потяните для обновления (отпустите для отправки + подсказка об успехе)">
+  <PullRefreshBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhPullRefresh } from '@lh-ui/react'
+
+export default function Demo() {
+  const [refreshing, setRefreshing] = useState(false)
+  const [items, setItems] = useState([1, 2, 3])
+
+  const onRefresh = () => {
+    setTimeout(() => {
+      setItems([1, 2, 3].map((i) => i + 3))
+      setRefreshing(false)
+    }, 800)
+  }
+
+  return (
+    <LhPullRefresh modelValue={refreshing} onChange={setRefreshing} onRefresh={onRefresh}>
+      {items.map((item) => (
+        <div key={item}>Элемент {item}</div>
+      ))}
+    </LhPullRefresh>
+  )
+}
+```
+
+## Пользовательский заголовок
+
+`headSlot` заменяет текстовую подсказку по умолчанию:
+
+```tsx
+<LhPullRefresh modelValue={refreshing} onChange={setRefreshing}
+  headSlot={<span>{refreshing ? 'Загрузка…' : 'Потяните для обновления'}</span>}
+>
+  <div>Контент</div>
+</LhPullRefresh>
+```
+
+## Отключено
+
+```tsx
+<LhPullRefresh modelValue={false} disabled />
+```
+
+## PullRefresh API
+
+### Props
+
+| Имя | Описание | Тип | По умолчанию |
+| --- | --- | --- | --- |
+| modelValue | Обновляется (контролируемое) | `boolean` | `false` |
+| headHeight | Высота шапки / порог срабатывания px | `number` | `50` |
+| pullingText | Подсказка при_pull (по умолчанию locale pullRefresh.pulling) | `string` | — |
+| loosingText | Подсказка отпуска (по умолчанию locale pullRefresh.loosing) | `string` | — |
+| loadingText | Подсказка загрузки (по умолчанию locale pullRefresh.loading) | `string` | — |
+| successText | Подсказка успеха (по умолчанию locale pullRefresh.success) | `string` | — |
+| disabled | Отключить pull | `boolean` | `false` |
+| sx | Быстрые props раскладки | `LhSxProps` | — |
+| children | Содержимое страницы (слот default в plus) | `ReactNode` | — |
+| headSlot | Пользовательский заголовок (слот #head в plus) | `ReactNode` | — |
+
+### События
+
+| Имя | Описание | Тип |
+| --- | --- | --- |
+| onChange | Изменение состояния обновления (путь записи) | `(value: boolean) => void` |
+| onRefresh | Отпущено после порога: установите modelValue=false после запроса | `() => void` |
+
+### Доступность
+
+- Корневой элемент отражает загрузку через `aria-busy`
+
+### Отличия между платформами
+
+- plus / vue2: запись v-model + сенсорные жесты, head — именованный слот
+- React: v-model разделяется на `modelValue` + `onChange`, head — prop ReactNode `headSlot`
+- uniapp / wxapp: отображение событий refresher scroll-view; alipay использует
+  onPullDownRefresh на уровне страницы (см. документацию по каждой платформе)

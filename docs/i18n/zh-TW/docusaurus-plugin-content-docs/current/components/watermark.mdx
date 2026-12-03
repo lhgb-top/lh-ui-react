@@ -1,0 +1,50 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import WatermarkBasic from '@site/demos/watermark/basic'
+
+# Watermark
+
+浮水印：單元 tile 由 canvas 離屏生成 dataURL 後以背景圖平鋪，覆蓋在受保護內容之上（pointer-events:none + 防選中）。文字與圖片兩種模式；H5 端帶 MutationObserver 防竄改自癒。
+
+## 基礎用法
+
+<DemoBlock title="文字浮水印（多行以 \n 分隔）">
+  <WatermarkBasic />
+</DemoBlock>
+
+```tsx
+import { LhWatermark } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhWatermark content="lh-ui 家族" fontSize={16} gapX={120}>
+      <div>受保护内容</div>
+    </LhWatermark>
+  )
+}
+```
+
+## 圖片浮水印與全屏
+
+image 優先於 content；fullscreen 覆蓋視口（fixed 定位）：
+
+```tsx
+<LhWatermark image="/logo.png" opacity={0.2} fullscreen />
+```
+
+## Watermark API
+
+| 屬性 | 說明 | 類型 | 預設值 |
+| --- | --- | --- | --- |
+| content | string | `string` | — |
+| image | string | `string` | — |
+| opacity | number | `number` | `0.15` |
+| rotate | number | `number` | `-22` |
+| gapX | number | `number` | `100` |
+| gapY | number | `number` | — |
+| fontSize | number | `number` | `14` |
+| fontColor | string | `string` | — |
+| zIndex | number | `number` | `100` |
+| fullscreen | boolean | `boolean` | `false` |
+| disabled | boolean | `boolean` | `false` |
+| sx | LhSxProps | `LhSxProps` | — |
+| children | ReactNode | `ReactNode` | — |

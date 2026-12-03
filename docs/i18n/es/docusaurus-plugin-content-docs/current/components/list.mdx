@@ -1,0 +1,99 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ListBasic from '@site/demos/list/basic'
+
+# List
+
+Lista de desplazamiento infinito con carga al llegar al final: la detección del
+final (scrollTop + clientHeight ≥ scrollHeight - offset) y la máquina de estados
+(idle → loading → finished / error) se consumen íntegramente de
+`@lh-ui/share/core/list`; el ancestro desplazable más cercano se detecta
+automáticamente (con _fallback_ a la ventana), limitando a una comprobación por
+fotograma con rAF. El indicador de carga reutiliza el componente Spinner; el
+reintento del pie de error reescribe vía onErrorChange(false) y vuelve a disparar
+onLoad.
+
+## Uso básico
+
+<DemoBlock title="Carga al final (con reintento ante fallo)">
+  <ListBasic />
+</DemoBlock>
+
+```tsx
+import { useCallback, useState } from 'react'
+import { LhList } from '@lh-ui/react'
+
+export default function Demo() {
+  const [items, setItems] = useState<number[]>([])
+  const [loading, setLoading] = useState(false)
+  const [finished, setFinished] = useState(false)
+  const [error, setError] = useState(false)
+
+  const fetchPage = useCallback(() => {
+    setLoading(true)
+    setTimeout(() => {
+      setLoading(false)
+      setError(false)
+      setItems((prev) => {
+        const next = Array.from({ length: 8 }, (_, i) => prev.length + i + 1)
+        if (prev.length + next.length >= 20) setFinished(true)
+        return [...prev, ...next]
+      })
+    }, 600)
+  }, [])
+
+  return (
+    <div style={{ maxHeight: 240, overflowY: 'auto' }}>
+      <LhList
+        loading={loading}
+        finished={finished}
+        error={error}
+        emptyText="Aún no hay pedidos"
+        onLoad={fetchPage}
+        onErrorChange={setError}
+      >
+        {items.map((item) => (
+          <div key={item} style={{ padding: '10px 0' }}>{`Pedido ${item}`}</div>
+        ))}
+      </LhList>
+    </div>
+  )
+}
+```
+
+## API de List
+
+### Props
+
+| Nombre | Descripción | Tipo | Por defecto |
+| --- | --- | --- | --- |
+| loading | Cargando (true antes de solicitar, false al terminar) | `boolean` | `false` |
+| finished | No hay más datos (el pie renderiza el texto del idioma o finishedSlot) | `boolean` | `false` |
+| error | Carga fallida (el pie renderiza la entrada de reintento) | `boolean` | `false` |
+| offset | Distancia al final que dispara la carga (px) | `number` | `100` |
+| immediateCheck | Ejecutar una comprobación de fin justo tras el montaje | `boolean` | `true` |
+| emptyText | Texto de estado vacío (se renderiza al terminar sin contenido) | `string` | — |
+| ariaLabel | Nombre accesible | `string` | — |
+| children | Contenido de la lista (slot por defecto de plus) | `ReactNode` | — |
+| loadingSlot | Indicador de carga (Spinner por defecto; slot #loading de plus) | `ReactNode` | — |
+| finishedSlot | Área de «no hay más» (slot #finished de plus) | `ReactNode` | — |
+| errorSlot | Área de error (slot #error de plus) | `ReactNode` | — |
+| emptySlot | Estado vacío (slot #empty de plus) | `ReactNode` | — |
+| sx | Props de layout rápidas | `LhSxProps` | — |
+
+### Eventos
+
+| Nombre | Descripción | Tipo |
+| --- | --- | --- |
+| onLoad | Llegada al final (actualiza loading / finished tras solicitar; @load de plus) | `() => void` |
+| onErrorChange | Reescritura del clic en reintento (limpia el error controlado; @update:error de plus) | `(value: boolean) => void` |
+
+### Accesibilidad
+
+- El elemento raíz refleja la carga mediante `aria-busy`; el nombre accesible proviene de ariaLabel
+
+### Diferencias entre plataformas
+
+- plus / vue2: escucha del contenedor de desplazamiento (el ancestro desplazable más cercano se detecta solo), slots con nombre disponibles
+- React: los slots con nombre se mapean a props ReactNode `loadingSlot` / `finishedSlot` / `errorSlot` / `emptySlot`
+  (loading / finished / error son props booleanas, con el sufijo Slot para evitar conflictos de nombres)
+- uniapp / wxapp / alipay: degradado a scroll-view scrolltolower (consulta la documentación de cada plataforma)

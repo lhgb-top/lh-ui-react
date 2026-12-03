@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TextBasic from '@site/demos/text/basic'
+import TextFeatures from '@site/demos/text/features'
+
+# Text 排版文字
+
+包裝標題、段落與富文本修飾，排版規格統一由權杖驅動。
+
+## 基礎用法
+
+<DemoBlock title="基礎用法">
+  <TextBasic />
+</DemoBlock>
+
+```tsx
+import { LhText } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhText level="h2">標題文字</LhText>
+      <LhText>正文段落</LhText>
+      <LhText type="secondary">次要說明</LhText>
+    </>
+  )
+}
+```
+
+## 富文本 / 省略 / 複製
+
+<DemoBlock title="富文本 / 省略 / 複製">
+  <TextFeatures />
+</DemoBlock>
+
+## Text Props
+
+| 屬性 | 說明 | 類型 | 可選值 | 預設值 |
+| --- | --- | --- | --- | --- |
+| level | 排版級別 | `'h1' \| 'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6' \| 'p' \| 'caption'` | — | `'p'` |
+| type | 語意顏色 | `'default' \| 'secondary' \| 'success' \| 'warning' \| 'danger'` | — | `'default'` |
+| strong | 加粗 | `boolean` | — | `false` |
+| italic | 斜體 | `boolean` | — | `false` |
+| underline | 下劃線 | `boolean` | — | `false` |
+| mark | 標記高亮（淺色底） | `boolean` | — | `false` |
+| code | 行內程式碼樣式 | `boolean` | — | `false` |
+| ellipsis | 省略：`true` 單行，數值為多行行數（上限 10） | `boolean \| number` | — | `false` |
+| copyable | 可複製（渲染複製按鈕） | `boolean` | — | `false` |
+| disabled | 停用態（降色 + 不可複製） | `boolean` | — | `false` |
+| sx | sx 佈局屬性 | `SxProps` | — | — |
+
+:::tip[省略規則]
+`ellipsis={1}` 與 `ellipsis` 等價（單行省略走類名 `lh-text--ellipsis`）；多行省略輸出 `line-clamp` 內聯樣式（`-webkit-box` 方案），行數自動鉗制到 `[1, 10]`。
+:::
+
+:::tip[複製降級]
+複製優先走 `navigator.clipboard`，非 HTTPS / 舊 webview 環境自動降級到 `execCommand('copy')`；複製成功後按鈕文案切換為「已複製」，2 秒後回切。
+:::
+
+## 樣式
+
+```ts
+import '@lh-ui/react/style/text'
+```

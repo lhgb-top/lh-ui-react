@@ -1,0 +1,94 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import PullRefreshBasic from '@site/demos/pull-refresh/basic'
+
+# PullRefresh
+
+Tirer pour rafraîchir : machine d'états du geste pulling → loosing → loading →
+success. L'amortissement de la distance (`dampenPull`) et la détection du sommet
+(`canPull`) sont des fonctions pures consommées depuis
+`@lh-ui/share/core/pull-refresh` ; l'indicateur de succès se réinitialise
+seul après 500ms.
+
+## Utilisation de base
+
+<DemoBlock title="Tirer pour rafraîchir (relâcher pour envoyer + indicateur de succès)">
+  <PullRefreshBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhPullRefresh } from '@lh-ui/react'
+
+export default function Demo() {
+  const [refreshing, setRefreshing] = useState(false)
+  const [items, setItems] = useState([1, 2, 3])
+
+  const onRefresh = () => {
+    setTimeout(() => {
+      setItems([1, 2, 3].map((i) => i + 3))
+      setRefreshing(false)
+    }, 800)
+  }
+
+  return (
+    <LhPullRefresh modelValue={refreshing} onChange={setRefreshing} onRefresh={onRefresh}>
+      {items.map((item) => (
+        <div key={item}>Élément {item}</div>
+      ))}
+    </LhPullRefresh>
+  )
+}
+```
+
+## En-tête personnalisé
+
+`headSlot` remplace l'indicateur texte par défaut :
+
+```tsx
+<LhPullRefresh modelValue={refreshing} onChange={setRefreshing}
+  headSlot={<span>{refreshing ? 'Chargement…' : 'Tirez pour rafraîchir'}</span>}
+>
+  <div>Contenu</div>
+</LhPullRefresh>
+```
+
+## Désactivé
+
+```tsx
+<LhPullRefresh modelValue={false} disabled />
+```
+
+## PullRefresh API
+
+### Props
+
+| Nom | Description | Type | Par défaut |
+| --- | --- | --- | --- |
+| modelValue | En cours d'actualisation (contrôlé) | `boolean` | `false` |
+| headHeight | Hauteur d'en-tête / seuil de déclenchement px | `number` | `50` |
+| pullingText | Indicateur de tirage (par défaut locale pullRefresh.pulling) | `string` | — |
+| loosingText | Indicateur de relâchement (par défaut locale pullRefresh.loosing) | `string` | — |
+| loadingText | Indicateur de chargement (par défaut locale pullRefresh.loading) | `string` | — |
+| successText | Indicateur de succès (par défaut locale pullRefresh.success) | `string` | — |
+| disabled | Désactiver le tirage | `boolean` | `false` |
+| sx | Props de mise en page rapides | `LhSxProps` | — |
+| children | Contenu de la page (slot default de plus) | `ReactNode` | — |
+| headSlot | En-tête personnalisé (slot #head de plus) | `ReactNode` | — |
+
+### Événements
+
+| Nom | Description | Type |
+| --- | --- | --- |
+| onChange | Changement d'état d'actualisation (chemin d'écriture) | `(value: boolean) => void` |
+| onRefresh | Relâché au-delà du seuil : définir modelValue=false après la requête | `() => void` |
+
+### Accessibilité
+
+- L'élément racine reflète le chargement via `aria-busy`
+
+### Différences entre plateformes
+
+- plus / vue2 : écriture v-model + gestes tactiles, head est un slot nommé
+- React : v-model se divise en `modelValue` + `onChange`, head est une prop ReactNode `headSlot`
+- uniapp / wxapp : mappage des événements refresher du scroll-view ; alipay utilise
+  onPullDownRefresh au niveau page (voir la documentation de chaque plateforme)

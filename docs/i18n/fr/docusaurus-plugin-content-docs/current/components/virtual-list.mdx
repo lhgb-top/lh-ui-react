@@ -1,0 +1,125 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import VirtualListBasic from '@site/demos/virtual-list/basic'
+
+# VirtualList Liste virtuelle
+
+Ne rend que les éléments situés dans la fenêtre visible, en mode **hauteur fixe** ou
+**hauteur dynamique** (ce dernier localise la fenêtre via des offsets précalculés et une
+recherche dichotomique).
+
+## Utilisation de base
+
+<DemoBlock title="Hauteur fixe / dynamique / overscan">
+  <VirtualListBasic />
+</DemoBlock>
+
+```tsx
+import { LhVirtualList } from '@lh-ui/react'
+
+const listData = Array.from({ length: 1000 }, (_, i) => `Élément ${i + 1}`)
+const dynamicSize = (index: number) => (index % 3 === 0 ? 56 : 36)
+
+export default function Demo() {
+  return (
+    <div className="demo-col">
+      {/* Fixe : la hauteur du contenu correspond à itemHeight (border-box avec height + padding) */}
+      <LhVirtualList
+        data={listData}
+        height={200}
+        itemHeight={40}
+        renderItem={(item, index) => (
+          <div
+            style={{
+              height: '100%',
+              boxSizing: 'border-box',
+              display: 'flex',
+              alignItems: 'center',
+              padding: '0 12px',
+            }}
+          >
+            {`#${index}`} · {item}
+          </div>
+        )}
+      />
+      {/* Dynamique : itemSize renvoie la hauteur de chaque élément (peut s'appuyer sur des mesures) */}
+      <LhVirtualList
+        data={listData}
+        height={200}
+        itemSize={dynamicSize}
+        renderItem={(item, index) => (
+          <div
+            style={{
+              height: `${dynamicSize(index)}px`,
+              padding: '10px 12px',
+              boxSizing: 'border-box',
+            }}
+          >
+            {`#${index}`} · {item}
+          </div>
+        )}
+      />
+      {/* overscan : rend 8 lignes supplémentaires au-dessus/en dessous de la fenêtre pour
+          réduire les écrans blancs lors des défilements rapides */}
+      <LhVirtualList
+        data={listData}
+        height={200}
+        itemHeight={40}
+        overscan={8}
+        renderItem={(item, index) => (
+          <div
+            style={{
+              height: '100%',
+              boxSizing: 'border-box',
+              display: 'flex',
+              alignItems: 'center',
+              padding: '0 12px',
+            }}
+          >
+            {`#${index}`} · {item}
+          </div>
+        )}
+      />
+    </div>
+  )
+}
+```
+
+## VirtualList Props
+
+| Propriété | Description | Type | Valeurs | Défaut |
+| --- | --- | --- | --- | --- |
+| data | Source de données | `T[]` | — | — |
+| height | Hauteur du conteneur (les nombres sont en px) | `number \| string` | — | — |
+| itemHeight | Hauteur d'élément en mode fixe (au choix entre itemHeight / itemSize) | `number` | — | — |
+| itemSize | Mode dynamique : fonction renvoyant la hauteur de chaque élément | `(index: number) => number` | — | — |
+| renderItem | Fonction de rendu d'élément (arguments scopés `{ item, index }`) | `(item: T, index: number) => ReactNode` | — | — |
+| overscan | Lignes de surbalayage rendues au-dessus/en dessous de la fenêtre | `number` | — | `2` |
+| sx | Propriétés de mise en page rapide | `SxProps` | — | — |
+
+:::tip[Équivalent Vue]
+`data` / `height` / `itemHeight` / `itemSize` / `overscan` correspondent au `LhVirtualList` de
+lh-ui-plus ; React n'a pas de slots, le slot scopé `#default` de plus (`{ item, index }`) est
+donc fusionné dans la fonction `renderItem` (même convention que renderNode de Tree et le render
+de colonne de Table).
+:::
+
+:::tip[Deux modes]
+Passer `itemSize` active le mode hauteur dynamique (le core précalcule les offsets et localise la
+fenêtre par recherche dichotomique) ; sinon la hauteur fixe `itemHeight` est utilisée (estimée à
+40px si omise). Gardez la hauteur réelle des lignes cohérente avec le mesurage : utilisez
+`box-sizing: border-box` quand vous fixez à la fois height et padding, sinon la hauteur réelle
+divergerea du calcul de fenêtre.
+:::
+
+:::tip[Accessibilité]
+Le conteneur est `overflow: auto` et défilable au clavier ; les éléments hors fenêtre ne sont pas
+dans le DOM et les lecteurs d'écran les récupèrent à la demande (compromis inhérent aux longues
+listes : préférez un accompagnement par recherche / filtres). Pour un tableau sémantique complet,
+utilisez Table (son défilement virtuel est lui aussi piloté par les mêmes fonctions pures du core).
+:::
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/virtual-list'
+```

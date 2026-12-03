@@ -1,0 +1,77 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import AutoCompleteBasic from '@site/demos/autocomplete/basic'
+import AutoCompleteFeatures from '@site/demos/autocomplete/features'
+
+# AutoComplete 自動補全
+
+輸入框 + 建議下拉，輸入時過濾候選，選中後回填輸入框。
+
+## 基礎用法
+
+<DemoBlock title="基礎用法">
+  <AutoCompleteBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhAutoComplete } from '@lh-ui/react'
+
+const options = [
+  { label: '水墨', value: 'ink' },
+  { label: '工筆', value: 'fine-brush' },
+]
+
+export default function Demo() {
+  const [selected, setSelected] = useState('')
+  return (
+    <LhAutoComplete
+      options={options}
+      placeholder="請輸入畫風"
+      onSelect={(option) => setSelected(option.label)}
+    />
+  )
+}
+```
+
+## 觸發方式與清空
+
+<DemoBlock title="觸發方式與清空">
+  <AutoCompleteFeatures />
+</DemoBlock>
+
+## AutoComplete Props
+
+| 屬性 | 說明 | 類型 | 可選值 | 預設值 |
+| --- | --- | --- | --- | --- |
+| options | 建議選項 | `AutocompleteOption[]` | — | `[]` |
+| value | 輸入值（受控） | `string` | — | — |
+| defaultValue | 預設輸入值（非受控） | `string` | — | — |
+| onValueChange | 輸入值變化回呼 | `(value: string) => void` | — | — |
+| onSelect | 選中建議項回呼 | `(option: AutocompleteOption) => void` | — | — |
+| filter | 過濾行為定制（大小寫 / trim / 自訂 matcher） | `AutocompleteFilterOptions` | — | 包含匹配，大小写不敏感 |
+| trigger | 展開觸發 | `'input' \| 'focus'` | — | `'input'` |
+| clearable | 清空按鈕 | `boolean` | — | `false` |
+| disabled | 停用 | `boolean` | — | `false` |
+| size | 尺寸 | `'large' \| 'middle' \| 'small'` | — | 跟随 ConfigProvider |
+| placement | 彈層位置 | `'bottom-start' \| 'bottom-end' \| 'top-start' \| 'top-end'` | — | `'bottom-start'` |
+| name | 原生表單名（隱藏 input 承接提交） | `string` | — | — |
+| placeholder / ariaLabel / prefixIcon / sx | 通用屬性 | — | — | — |
+
+`AutocompleteOption`：`{ label: string; value?: string | number; disabled?: boolean }`，`value` 缺省時以 `label` 兜底。
+
+## AutoComplete 事件
+
+| 事件 | 說明 | 回呼簽名 | Vue 對照 |
+| --- | --- | --- | --- |
+| onValueChange | 輸入值變化 | `(value: string) => void` | `@input` |
+| onSelect | 選中建議項 | `(option: AutocompleteOption) => void` | `@select` |
+
+:::tip[鍵盤互動]
+`ArrowUp` / `ArrowDown` 移動高亮（跳過停用項），`Enter` 選中，`Esc` 關閉面板。觸發器按 APG combobox 模式輸出 `role="combobox"` + `aria-expanded` + `aria-controls` + `aria-activedescendant`。
+:::
+
+## 樣式
+
+```ts
+import '@lh-ui/react/style/autocomplete'
+```

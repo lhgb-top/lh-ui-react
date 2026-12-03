@@ -1,0 +1,57 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SliderBasic from '@site/demos/slider/basic'
+
+# Slider curseur
+
+Choisissez une valeur dans un intervalle en faisant glisser le curseur ou avec le clavier : curseur simple, intervalle à deux curseurs, graduations et affichage de la valeur.
+
+## Utilisation de base
+
+<DemoBlock title="Utilisation de base">
+  <SliderBasic />
+</DemoBlock>
+
+La première ligne est un curseur simple contrôlé ; la deuxième active le mode d'intervalle à deux curseurs avec `range` ; la troisième montre `step` pour l'incrément avec `showInput` qui affiche la valeur courante, ainsi qu'un curseur `disabled` ; la quatrième change la `size` ; la cinquième dessine des graduations via `marks`.
+
+```tsx
+import { useState } from 'react'
+import { LhSlider } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState(30)
+
+  return <LhSlider value={value} onChange={setValue} />
+}
+```
+
+## LhSlider Props
+
+| Prop | Description | Type | Options | Défaut |
+| --- | --- | --- | --- | --- |
+| value | Valeur contrôlée (tuple pour range) | `number \| [number, number]` | — | — |
+| defaultValue | Valeur par défaut non contrôlée | `number \| [number, number]` | — | `min` (`[min, (min + max) / 2]` pour range) |
+| min | Valeur minimale | `number` | — | `0` |
+| max | Valeur maximale | `number` | — | `100` |
+| step | Incrément | `number` | — | `1` |
+| disabled | Désactivé | `boolean` | — | `false` |
+| range | Mode d'intervalle à deux curseurs | `boolean` | — | `false` |
+| showInput | Afficher le texte de la valeur courante | `boolean` | — | `false` |
+| size | Taille | `string` | small / medium / large | `medium` |
+| marks | Graduations (clé : valeur, valeur : libellé) | `Record<number, string>` | — | — |
+| sx | Propriétés de mise en page rapide | `SxProps` | — | — |
+
+## Événements de LhSlider
+
+| Événement | Description | Signature du callback | Équivalent Vue |
+| --- | --- | --- | --- |
+| onChange | Changement de valeur (à chaque touche ; le glisser est validé au relâchement du pointeur) | `(value: number \| [number, number]) => void` | `@update:modelValue` / `@change` |
+
+:::tip[Accessibilité]
+Chaque curseur est un `role="slider"` avec `aria-valuemin/max/now` et un texte de valeur (en mode range les deux curseurs sont libellés « curseur de début / curseur de fin »). Clavier : les flèches avancent d'un `step`, PageUp/PageDown font de grands pas, Home/End vont aux extrêmes ; en mode range un curseur ne dépasse jamais l'autre extrémité, le curseur focalisé et la valeur modifiée restent toujours cohérents.
+:::
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/slider'
+```

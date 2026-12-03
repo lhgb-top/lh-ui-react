@@ -1,0 +1,106 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import UploadBasic from '@site/demos/upload/basic'
+
+# Upload الرفع
+
+مبني على `<input type="file">` الأصلي + منطقة سحب وإفلات. **يقدَّم طلب الرفع من المستخدم عبر خاصية
+`request`** (بلا تبعيات وقت تشغيل، ولا عميل HTTP مدمج).
+
+## الاستخدام الأساسي
+
+<DemoBlock title="Upload الرفع">
+  <UploadBasic />
+</DemoBlock>
+
+```tsx
+import { LhUpload } from '@lh-ui/react'
+
+export default function Demo() {
+  return <LhUpload maxSize={1024 * 1024} accept={['.png', '.jpg']} />
+}
+```
+
+`accept` يقبل أيضًا نصًا مفصولًا بفواصل (مثل `accept=".png,.jpg"`).
+
+## السحب والإفلات + طلب مخصص
+
+تستقبل `request` القيمة `{ file, onProgress }` وتعيد `Promise<{ url?: string }>`: يتقدّم شريط
+التقدّم عبر استدعاء `onProgress` (في الرفع الحقيقي عبر XHR نادِها من حدث `onprogress` الخاص بك)؛
+عند النجاح أعد عنوان URL من الخادم، وعند الفشل اطرح خطأً.
+
+```tsx
+import { LhUpload } from '@lh-ui/react'
+import type { LhUploadRequest } from '@lh-ui/react'
+
+const fakeRequest: LhUploadRequest = ({ file, onProgress }) =>
+  new Promise((resolve) => {
+    let percent = 0
+    const timer = setInterval(() => {
+      percent += 20
+      onProgress(percent)
+      if (percent >= 100) {
+        clearInterval(timer)
+        resolve({ url: `https://example.com/${file.name}` })
+      }
+    }, 200)
+  })
+
+export default function Demo() {
+  return <LhUpload drag multiple request={fakeRequest} />
+}
+```
+
+## التعطيل وحد العدد
+
+`disabled` تعطّل الرفع؛ `maxCount` تحدّد الحد الأقصى لعدد الملفات المرفوعة.
+
+```tsx
+import { LhUpload } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhUpload disabled />
+      <LhUpload maxCount={2} />
+    </>
+  )
+}
+```
+
+## LhUpload Props
+
+| الخاصية | الوصف | النوع | الخيارات | الافتراضي |
+| --- | --- | --- | --- | --- |
+| children | محتوى مخصص لمنطقة التفعيل (مقابل slot default في plus) | `ReactNode` | — | — |
+| multiple | السماح باختيار متعدد | `boolean` | — | `false` |
+| drag | منطقة السحب والإفلات | `boolean` | — | `false` |
+| disabled | معطّل | `boolean` | — | `false` |
+| accept | الامتدادات / أنواع MIME المسموحة: مصفوفة (`['.png', 'image/*']`) أو نص مفصول بفواصل (`'.png,.jpg'`) | `string \| string[]` | — | — |
+| maxSize | الحد الأقصى لحجم الملف الواحد (بايت) | `number` | — | `5 * 1024 * 1024` (`LH_UPLOAD_MAX_SIZE`) |
+| maxCount | حد العدد (0 = بلا حد) | `number` | — | `0` |
+| request | دالة طلب الرفع (بدونها: اختيار وتحقق محليان فقط) | `(options: { file: File; onProgress: (percent: number) => void }) => Promise<{ url?: string }>` | — | — |
+| onChange | يُطلق عند تغيّر قائمة الملفات (بعد الإضافة، وبعد انتهاء الرفع، وبعد الإزالة) | `(files: LhUploadFile[]) => void` | — | — |
+| onSuccess | يُطلق عند نجاح رفع ملف واحد | `(file: LhUploadFile) => void` | — | — |
+| onError | يُطلق عند فشل رفع ملف واحد | `(file: LhUploadFile, reason: string) => void` | — | — |
+| onRemove | يُطلق بعد إزالة ملف | `(uid: string) => void` | — | — |
+| sx | تخطيط سريع | `SxProps` | — | — |
+
+:::tip[مقابل نسخة Vue]
+`multiple` / `drag` / `disabled` / `accept` / `maxSize` / `maxCount` / `request` مطابقة بالاسم والمعنى
+لفي `LhUpload` في lh-ui-plus؛ وأحداث plus الأربعة `@change` / `@success` / `@error` / `@remove`
+تقابل `onChange` / `onSuccess` / `onError` / `onRemove`، وslot الافتراضي يصبح `children`.
+:::
+
+:::tip[إمكانية الوصول]
+`<input type="file">` الأصلي مخفي بصريًا لكنه يبقى في شجرة إمكانية الوصول (مسمّى عبر `aria-label`)؛
+منطقة التفعيل تحمل `role="button"` + `tabindex` ويفتح Enter / Space منتقي الملفات، وتخرج من
+التفاعل عند التعطيل (`aria-disabled`)؛ عناصر الرفع تضمّن `role="progressbar"` مع `aria-valuenow` /
+`aria-valuemin` / `aria-valuemax`؛ وتُبَثّ حالات فشل التحقق عبر `role="alert"`؛ ويُسمّى كل زر إزالة
+بصيغة «إزالة + اسم الملف».
+:::
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/upload'
+```

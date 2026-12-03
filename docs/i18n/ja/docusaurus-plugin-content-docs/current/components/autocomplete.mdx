@@ -1,0 +1,77 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import AutoCompleteBasic from '@site/demos/autocomplete/basic'
+import AutoCompleteFeatures from '@site/demos/autocomplete/features'
+
+# AutoComplete オートコンプリート
+
+入力ボックス + サジェストドロップダウン。入力で候補を絞り込み、選択で入力欄に反映します。
+
+## 基本的な使い方
+
+<DemoBlock title="基本的な使い方">
+  <AutoCompleteBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhAutoComplete } from '@lh-ui/react'
+
+const options = [
+  { label: '水墨', value: 'ink' },
+  { label: '工筆', value: 'fine-brush' },
+]
+
+export default function Demo() {
+  const [selected, setSelected] = useState('')
+  return (
+    <LhAutoComplete
+      options={options}
+      placeholder="画風を入力"
+      onSelect={(option) => setSelected(option.label)}
+    />
+  )
+}
+```
+
+## トリガーとクリア
+
+<DemoBlock title="トリガーとクリア">
+  <AutoCompleteFeatures />
+</DemoBlock>
+
+## AutoComplete Props
+
+| プロパティ | 説明 | 型 | 値 | デフォルト |
+| --- | --- | --- | --- | --- |
+| options | サジェスト選択肢 | `AutocompleteOption[]` | — | `[]` |
+| value | 入力値（制御） | `string` | — | — |
+| defaultValue | デフォルト入力値（非制御） | `string` | — | — |
+| onValueChange | 入力値変化コールバック | `(value: string) => void` | — | — |
+| onSelect | サジェスト選択コールバック | `(option: AutocompleteOption) => void` | — | — |
+| filter | フィルタのカスタマイズ（大文字小文字 / trim / カスタム matcher） | `AutocompleteFilterOptions` | — | 包含匹配，大小写不敏感 |
+| trigger | 展開トリガー | `'input' \| 'focus'` | — | `'input'` |
+| clearable | クリアボタン | `boolean` | — | `false` |
+| disabled | 無効 | `boolean` | — | `false` |
+| size | サイズ | `'large' \| 'middle' \| 'small'` | — | 跟随 ConfigProvider |
+| placement | ドロップダウン位置 | `'bottom-start' \| 'bottom-end' \| 'top-start' \| 'top-end'` | — | `'bottom-start'` |
+| name | ネイティブフォーム名（非表示 input が送信を担う） | `string` | — | — |
+| placeholder / ariaLabel / prefixIcon / sx | 共通プロパティ | — | — | — |
+
+`AutocompleteOption`：`{ label: string; value?: string | number; disabled?: boolean }`。`value` 省略時は `label` が使われます。
+
+## AutoComplete イベント
+
+| イベント | 説明 | コールバック | Vue 対照 |
+| --- | --- | --- | --- |
+| onValueChange | 入力値変化 | `(value: string) => void` | `@input` |
+| onSelect | サジェスト選択 | `(option: AutocompleteOption) => void` | `@select` |
+
+:::tip[キーボード操作]
+`ArrowUp` / `ArrowDown` でハイライト移動（無効項をスキップ）、`Enter` で選択、`Esc` で閉じます。トリガーは APG combobox パターンに従い `role="combobox"` + `aria-expanded` + `aria-controls` + `aria-activedescendant` を出力します。
+:::
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/autocomplete'
+```

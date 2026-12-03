@@ -1,6 +1,7 @@
 import DemoBlock from '@site/src/components/DemoBlock'
 import InputBasic from '@site/demos/input/basic'
 import InputFeatures from '@site/demos/input/features'
+import InputLabelPosition from '@site/demos/input/label-position'
 
 # Input 输入框
 
@@ -48,6 +49,35 @@ export default function Demo() {
 }
 ```
 
+## label 位置
+
+`labelPosition` 提供 float / top / bottom / left / right 五档位置：float（默认）为浮动标签，
+聚焦或输入值时浮到左上缺口，有值失焦不回落；top / bottom 为静态上下；left / right 与控件
+同行内联，可用 `labelWidth` 定宽对齐。
+
+<DemoBlock title="label 五档位置">
+  <InputLabelPosition />
+</DemoBlock>
+
+```tsx
+import { LhInput } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      {/* float（默认）：浮动标签 */}
+      <LhInput label="用户名" />
+      {/* top / bottom：静态上下 */}
+      <LhInput label="顶部标签" labelPosition="top" />
+      <LhInput label="底部标签" labelPosition="bottom" />
+      {/* left / right：与控件同行内联，labelWidth 定宽对齐 */}
+      <LhInput label="左侧标签" labelPosition="left" labelWidth={80} />
+      <LhInput label="右侧标签" labelPosition="right" labelWidth={80} />
+    </>
+  )
+}
+```
+
 ## Input Props
 
 | 属性 | 说明 | 类型 | 可选值 | 默认值 |
@@ -64,6 +94,8 @@ export default function Demo() {
 | showPassword | 密码显隐（type 为 `password` 时后缀渲染眼睛按钮，React 首创） | `boolean` | — | `false` |
 | autosize | 多行自适应高度 | `boolean \| { minRows?: number; maxRows?: number }` | — | `false` |
 | label | 浮动标签 | `string` | — | — |
+| labelPosition | label 位置：float=浮动标签（聚焦 / 有值浮到左上缺口，有值失焦不回落）；top / bottom=静态上下；left / right=与控件同行内联 | `'float' \| 'top' \| 'left' \| 'right' \| 'bottom'` | — | `'float'` |
+| labelWidth | label 定宽（仅 left / right 生效；数字按 px，字符串原样） | `string \| number` | — | — |
 | prefixIcon / suffixIcon | 前后缀图标 | `LhIconName` | — | — |
 | size | 尺寸 | `'large' \| 'middle' \| 'small'` | — | 跟随 ConfigProvider |
 | name | 原生 name 属性 | `string` | — | — |

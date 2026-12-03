@@ -1,0 +1,71 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import FloatingPanelBasic from '@site/demos/floating-panel/basic'
+
+# FloatingPanel
+
+لوحة سفلية ثابتة بمرتكزات محاذاة. المرتكزات أرقام (px) أو سلاسل نسبية (`'40%'`) تُحل مقابل ارتفاع إطار العرض عبر `normalizeAnchors` (مرتبة تصاعدياً ومُزالة التكرار). يتبع الترويسة (أو منطقة المحتوى بالكامل عند `contentDraggable`) المؤشر أثناء السحب عبر `computeDragHeight` (يُلغي المُعدِّل `--dragging` انتقال الارتفاع)، وعند الإفلات تنحشر اللوحة إلى أقرب مرتكز عبر `resolveSnapIndex`. تأتي كل هندسة المرتكزات والحصر والمحاذاة من الدوال النقية في `@lh-ui/share/core/floating-panel`، لذا فإن الدلالات متطابقة عبر جميع المنصات.
+
+- المرتكزات الافتراضية هي `[60, '40%']`؛ مؤشر المحاذاة الافتراضي هو `0` (أدنى مرتكز).
+- يتحكم `modelValue` في مؤشر المحاذاة. عند عدم تمريره يحتفظ المكوّن بحالته الخاصة؛ يُطلق `onIndexChange` فقط عندما يتغير المؤشر فعلياً، بينما يُبلغ `onHeightChange` عن كل ارتفاع (قيم متابعة السحب زائد القيمة النهائية للمحاذاة).
+- تُعاد حساب المرتكزات النسبية عند تغيير حجم إطار العرض، لذا تتبع اللوحة الدوران / تغيير الحجم.
+- يوفّر `safeAreaInsetBottom` حشوة المنطقة الآمنة السفلية (مفعّل افتراضياً).
+
+## الاستخدام الأساسي
+
+<DemoBlock title="FloatingPanel (مرتكزات افتراضية / مؤشر مُتحكَّم / اسحب للمحاذاة)">
+  <FloatingPanelBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhFloatingPanel } from '@lh-ui/react'
+
+export default function Demo() {
+  const [index, setIndex] = useState(0)
+  return (
+    <LhFloatingPanel
+      anchors={[60, '40%']}
+      modelValue={index}
+      onIndexChange={setIndex}
+    >
+      <div style={{ padding: '4px 16px 12px' }}>面板内容</div>
+    </LhFloatingPanel>
+  )
+}
+```
+
+## المرتكزات والتحكم
+
+تقبل المرتكزات خلط الأرقام بنسبة px والسلاسل النسبية؛ يأتي الارتفاع النهائي لأي مؤشر من قائمة px التصاعدية المُحلَّلة، لذلك تعني `anchors={[300, 100]}` أن المؤشر `0` يساوي `100px`:
+
+```tsx
+<LhFloatingPanel anchors={[100, 200, 400]} contentDraggable={false} />
+```
+
+استخدم `renderHeader` لاستبدال شريط المقبض الافتراضي (بالتوافق مع خانة الترويسة في المنصات الأخرى):
+
+```tsx
+<LhFloatingPanel renderHeader={() => <strong>拖我</strong>} />
+```
+
+## واجهة FloatingPanel
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| anchors | ارتفاعات المحاذاة (أرقام px أو سلاسل نسبية) | `(number \| string)[]` | `[60, '40%']` |
+| modelValue | مؤشر المحاذاة الحالي (مُتحكَّم؛ الحالة الداخلية تبدأ من 0) | `number` | `0` |
+| contentDraggable | جعل منطقة المحتوى قابلة للسحب أيضاً | `boolean` | `true` |
+| safeAreaInsetBottom | حشوة المنطقة الآمنة السفلية (يضيف `--safe-area`) | `boolean` | `true` |
+| disabled | تعطيل السحب (يضيف `--disabled` ويحظر المؤشرات) | `boolean` | `false` |
+| onIndexChange | يُطلق عند تغيّر مؤشر المحاذاة فعلياً | `(index: number) => void` | — |
+| onHeightChange | يُطلق عند كل تغيّر ارتفاع (متابعة السحب + القيمة النهائية) | `(height: number) => void` | — |
+| renderHeader | محتوى الترويسة المخصص (خانة الترويسة) | `() => ReactNode` | شريط المقبض |
+| label | اسم الوصول (aria-label) | `string` | `悬浮面板 第 i / N 档` |
+| children | محتوى اللوحة (الخانة الافتراضية) | `ReactNode` | — |
+| sx | خصائص تخطيط سريعة | `LhSxProps` | — |
+
+## إمكانية الوصول
+
+- يحمل الجذر `role="region"` مع `aria-label` (prop الخاصية `label` أو القيمة الافتراضية `悬浮面板 第 i / N 档`)، ليعلن قارئ الشاشة عن درجة المحاذاة الحالية.
+- تُنقل الحالة المعطّلة بمُعدِّل `lh-floating-panel--disabled` (حظر المؤشر وتقليل التعتيم)؛ وتُنقل حالة السحب الجارية بمُعدِّل `lh-floating-panel--dragging`.
+- تُدار اللوحة بالمؤشر؛ الترويسة مجرد مقبض سحب (وليست زراً)، لذا ارفقها بعناصر تحكم خارجية إذا لزم تبديل الدرجات بلوحة المفاتيح.

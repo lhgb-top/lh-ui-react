@@ -1,0 +1,53 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SpinnerBasic from '@site/demos/spinner/basic'
+
+# Spinner (indicador giratorio)
+
+Indicador giratorio básico que representa un estado en curso. La máscara de carga (servicio Loading) también lo utiliza internamente.
+
+## Uso básico
+
+<DemoBlock title="Uso básico">
+  <SpinnerBasic />
+</DemoBlock>
+
+```tsx
+import { LhSpinner } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhSpinner size="small" />
+      <LhSpinner size="medium" />
+      <LhSpinner size="large" />
+      <LhSpinner color="#8f9779" />
+    </>
+  )
+}
+```
+
+## Spinner Props
+
+| Propiedad | Descripción | Tipo | Opciones | Predeterminado |
+| --- | --- | --- | --- | --- |
+| size | Tamaño | `'mini' \| 'small' \| 'medium' \| 'large' \| 'x-large'` | — | `'medium'` |
+| color | Color de rotación (valor CSS color; hereda currentColor si no se indica) | `string` | — | — |
+| sx | Propiedades rápidas de maquetación | `SxProps` | — | — |
+
+:::tip[Equivalencia con la versión Vue]
+`size` / `color` / `sx` coinciden con las props de `LhSpinner` de lh-ui-plus; la estructura del
+gráfico también coincide con la plantilla de plus (anillo svg + animación de trazo).
+:::
+
+:::tip[Accesibilidad]
+El gráfico es puramente decorativo y emite `aria-hidden="true"` en el elemento raíz, excluyéndolo
+del árbol de accesibilidad; el significado de «en curso» corresponde a un contenedor externo
+(por ejemplo, `role="status"`). La animación de rotación respeta `prefers-reduced-motion` y se
+degrada a un arco estático.
+:::
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/spinner'
+```

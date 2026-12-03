@@ -1,0 +1,85 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TimePickerBasic from '@site/demos/time-picker/basic'
+
+# TimePicker 时间选择器
+
+时间选择器，时分秒三列滚动选择，支持受控 / 非受控、步长与小时范围限定、清空与键盘列导航。
+
+## 基础用法
+
+<DemoBlock title="受控选择">
+  <TimePickerBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhTimePicker } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState<Date | null>(null)
+
+  return (
+    <LhTimePicker
+      value={value}
+      onChange={(val) => setValue(val)}
+    />
+  )
+}
+```
+
+## TimePicker Props
+
+| 属性 | 说明 | 类型 | 可选值 | 默认值 |
+| --- | --- | --- | --- | --- |
+| value | 受控值 | `Date \| null` | — | — |
+| defaultValue | 非受控默认值 | `Date \| null` | — | `null` |
+| size | 尺寸 | `'large' \| 'medium' \| 'small'` | — | 跟随 ConfigProvider |
+| disabled | 禁用 | `boolean` | — | `false` |
+| clearable | 可清空 | `boolean` | — | `true` |
+| placeholder | 占位符 | `string` | — | 由 format 结合语言包推导 |
+| format | 展示格式（定宽 token HH / mm / ss） | `string` | — | `'HH:mm:ss'` |
+| readonly | 内部输入框只读 | `boolean` | — | `true` |
+| arrowControl | 列头显示上下箭头按钮 | `boolean` | — | `false` |
+| start | 小时列起始值 | `number` | — | `0` |
+| end | 小时列结束值 | `number` | — | `24` |
+| stepHour | 小时步长 | `number` | — | `1` |
+| stepMinute | 分钟步长 | `number` | — | `1` |
+| stepSecond | 秒步长 | `number` | — | `1` |
+| popperClass | 面板追加类名 | `string` | — | — |
+| sx | 快速布局属性 | `SxProps` | — | — |
+
+:::note 与 lh-ui-plus 的差异
+
+- `modelValue` / `update:modelValue` 映射为 `value` / `defaultValue` / `onChange` 三件套（React 惯用命名）；
+- 面板定位改用 `useLhPopper`（几何计算 + 溢出翻转），Vue 版为手写 fixed 定位且无翻转；
+- 面板 `aria-controls` 指向真实的面板 id（plus 把 panelId 写成了 class，指向落空）；
+- 打开面板时把各列激活项滚动定位到可视中部（plus 仅在滚轮 / 方向键步进后滚动）。
+
+:::
+
+## TimePicker 事件
+
+| 事件 | 说明 | 回调签名 | Vue 对照 |
+| --- | --- | --- | --- |
+| onChange | 确认选中或清除时触发 | `(value: Date \| null) => void` | `@change` |
+
+## 面板交互
+
+- 三列列表：点击时刻即选中（高亮 `--active`），底部「此刻」快速填入当前时间，「确定」提交并收起；
+- format 不含 `ss` 时面板只出时 / 分两列；
+- `start` / `end` 与 0~23 求交集划定小时列范围，越界的已有选中小时会收敛回区间；
+- 滚轮在列上滚动按 step 步进并回绕（小时按 start/end 收拢，分 / 秒全量程回绕）。
+
+## 键盘交互
+
+触发器：`Enter` / `Space` / `↓` 打开面板并把焦点放进小时列，`Escape` 关闭。列内（`role="listbox"`）：`↑` / `↓` 按 step 步进时刻、`←` / `→` 在时 / 分 / 秒列之间跳焦、`Enter` / `Space` 确认当前时刻、`Escape` 关闭并把焦点还给触发器。触发器为 `role="combobox"`，面板为 `role="dialog"`，每列为 `role="listbox"` 并以 `aria-activedescendant` 指向激活项。
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— 触发器根元素。
+
+## 样式
+
+```ts
+import '@lh-ui/react/style/time-picker'
+```

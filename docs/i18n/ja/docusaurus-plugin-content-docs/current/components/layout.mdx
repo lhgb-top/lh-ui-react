@@ -1,0 +1,80 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import LayoutBasic from '@site/demos/layout/basic'
+
+# Layout レイアウト
+
+ページ単位の骨格：`LhLayout` + `LhLayoutHeader` / `LhLayoutAside` / `LhLayoutMain` / `LhLayoutFooter`。すべて意味的タグ（`header` / `aside` / `main` / `footer`）を使用し、landmark はタグから自然に得られます。
+
+## 基本的な使い方
+
+<DemoBlock title="上中下レイアウト">
+  <LayoutBasic />
+</DemoBlock>
+
+```tsx
+import { LhLayout, LhLayoutHeader, LhLayoutMain, LhLayoutFooter } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhLayout direction="vertical">
+      <LhLayoutHeader>ヘッダー</LhLayoutHeader>
+      <LhLayoutMain>コンテンツエリア</LhLayoutMain>
+      <LhLayoutFooter>フッター</LhLayoutFooter>
+    </LhLayout>
+  )
+}
+```
+
+## サイドバーレイアウト
+
+`direction` で子要素の並び方向を明示できます：デフォルトは `horizontal`（横並び）、`vertical`（縦積み）も指定可能。`LhLayoutAside` が含まれる場合、親は自動的に縦方向に切り替わります（ヘッダーが上、サイドバーとコンテンツが横並び）。
+
+```tsx
+import {
+  LhLayout,
+  LhLayoutHeader,
+  LhLayoutAside,
+  LhLayoutMain,
+  LhLayoutFooter,
+} from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhLayout direction="vertical">
+      <LhLayoutHeader>ヘッダー</LhLayoutHeader>
+      <LhLayout>
+        <LhLayoutAside width={140} ariaLabel="サイドナビゲーション">
+          サイドバー
+        </LhLayoutAside>
+        <LhLayoutMain>コンテンツエリア</LhLayoutMain>
+      </LhLayout>
+      <LhLayoutFooter>フッター</LhLayoutFooter>
+    </LhLayout>
+  )
+}
+```
+
+## LhLayout Props
+
+| 属性 | 説明 | 型 | 選択肢 | デフォルト |
+| --- | --- | --- | --- | --- |
+| direction | 並び方向（Aside あり時は自動で vertical） | `'horizontal' \| 'vertical'` | — | `'horizontal'` |
+| sx | レイアウト簡易属性 | `SxProps` | — | — |
+
+## LhLayoutAside Props
+
+| 属性 | 説明 | 型 | 選択肢 | デフォルト |
+| --- | --- | --- | --- | --- |
+| width | サイドバーの幅 | `number \| string` | — | — |
+| ariaLabel | アクセシビリティ名（landmark 命名） | `string` | — | — |
+| sx | レイアウト簡易属性 | `SxProps` | — | — |
+
+:::tip[アクセシビリティ]
+意味的タグにより、`header` / `main` / `footer` / `aside` はそのまま landmark role に対応し、追加の ARIA は不要です。`aside` が複数の場合は `ariaLabel`（「サイドナビゲーション」「関連リンク」など）で区別してください。
+:::
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/layout'
+```

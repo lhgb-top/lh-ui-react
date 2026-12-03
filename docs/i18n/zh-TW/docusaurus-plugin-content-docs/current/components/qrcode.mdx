@@ -1,0 +1,54 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import QrcodeBasic from '@site/demos/qrcode/basic'
+
+# Qrcode
+
+QR Code 渲染器：透過 `@lh-ui/share/core/qrcode` 的自製純 JS 編碼器（完整 ISO/IEC 18004 鏈路：位元組模式 UTF-8、Reed-Solomon 糾錯、8 種遮罩懲罰擇優、版本 1-40）編碼 `value`，並將矩陣渲染為行內 SVG（`span.lh-qrcode > svg.__svg`），每個深色模組是單一 `<path>` 內的 1×1 矩形（`qrcodeToSvgPath`）。
+
+- **空態**：空的 `value`，或超過給定 `level` 下版本 40 容量的 `value`，會優雅降級 — 根節點保持掛載（附帶其無障礙屬性），不渲染 `<svg>`。`encodeQrcode` 對超容量輸入拋錯，因此元件層以 `try/catch` 守護。
+- **確定性**：矩陣在 `[value, level, version, margin]` 上記憶化，相同 props 重複渲染必然得到相同 path。
+- `version` 接受 1-40；`0`（預設）自動挑選能容納的最小版本。`margin` 為模組數的靜默區（預設 4，規格最小值）。
+- SVG 的 `viewBox` 為 `0 0 total total`，其中 `total = size + 2 * margin`（含靜默區的模組數），因此靜默區永遠會渲染，任何 `size` 下都保持可掃描。
+
+## 基本用法
+
+<DemoBlock title="Qrcode（預設 / 高糾錯 / 中文 / 固定版本）">
+  <QrcodeBasic />
+</DemoBlock>
+
+```tsx
+import { LhQrcode } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhQrcode value="https://lh-ui.lhgb.top" />
+      <LhQrcode value="https://lh-ui.lhgb.top" level="H" color="#E4007E" />
+      <LhQrcode value="lh-ui 跨端组件库家族" size={160} margin={2} />
+      <LhQrcode value="version 锁定 v5" version={5} bgColor="#F2F3F5" />
+    </>
+  )
+}
+```
+
+## 糾錯級別
+
+更高的級別以容量換取容錯：`L` 可恢復約 7% 的碼字、`M` 約 15%、`Q` 約 25%、`H` 約 30%。當程式碼可能被部分遮蔽（例如疊加 logo 或印刷磨損）時選 `H`；內容密集時選 `L`。級別會改變交錯區塊佈局，因此即使 `value` 相同，渲染出的 path 也不同。
+
+## Qrcode API
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| value | 要編碼的文字（UTF-8，支援中文；空 = 空態） | `string` | `''` |
+| level | 糾錯級別 | `'L' \| 'M' \| 'Q' \| 'H'` | `'M'` |
+| version | QR 版本 1-40（0 = 自動，能容納的最小版本） | `number` | `0` |
+| margin | 模組數的靜默區 | `number` | `4` |
+| color | 模組（前景）色 | `string` | 主題 token |
+| bgColor | 背景色（未傳 = 無背景矩形） | `string` | — |
+| size | 渲染尺寸 px（svg 寬 / 高） | `number` | `120` |
+| sx | 快速佈局屬性 | `LhSxProps` | — |
+
+## 無障礙
+
+- 根節點帶有 `role="img"` 與 `aria-label`：非空時為編碼文字本身，讓輔助技術能播報程式碼內容（例如 URL）。空態回退到本地化的通用標籤。
+- 無互動行為：本元件僅作展示用途。

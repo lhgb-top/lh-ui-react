@@ -1,0 +1,68 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import GridBasic from '@site/demos/grid/basic'
+
+# شبكة Grid
+
+شبكة من 24 عمودًا مبنية على CSS Grid (`grid-template-columns: repeat(24, 1fr)`)؛ span / offset تُسند مباشرة إلى `grid-column`، دون حسابات نسب مئوية لـ flex.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي">
+  <GridBasic />
+</DemoBlock>
+
+```tsx
+import { LhRow, LhCol } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhRow gutter={12}>
+      <LhCol span={12}>span 12</LhCol>
+      <LhCol span={12}>span 12</LhCol>
+      <LhCol span={8}>span 8</LhCol>
+      <LhCol span={8}>span 8</LhCol>
+      <LhCol span={8}>span 8</LhCol>
+    </LhRow>
+  )
+}
+```
+
+## Row Props
+
+| الخاصية | الوصف | النوع | الخيارات | الافتراضي |
+| --- | --- | --- | --- | --- |
+| justify | الترتيب على المحور الرئيسي | `'start' \| 'center' \| 'end' \| 'space-between' \| 'space-around'` | — | `'start'` |
+| align | المحاذاة على المحور المتقاطع | `'top' \| 'middle' \| 'bottom'` | — | `'top'` |
+| gutter | تباعد الأعمدة (بكسل أو [أفقي, رأسي]) | `number \| [number, number]` | — | `0` |
+| wrap | هل يُسمح بالالتفاف | `boolean` | — | `true` |
+| sx | خصائص تخطيط سريعة | `SxProps` | — | — |
+
+## Col Props
+
+| الخاصية | الوصف | النوع | الخيارات | الافتراضي |
+| --- | --- | --- | --- | --- |
+| span | عدد الأعمدة المشغولة (شبكة من 24) | `number` | — | — |
+| offset | عدد أعمدة الإزاحة من اليسار | `number` | — | — |
+| push | عدد الأعمدة للإزاحة إلى اليمين | `number` | — | — |
+| pull | عدد الأعمدة للإزاحة إلى اليسار | `number` | — | — |
+| xs | يعمل تحت 640px (يرجى لأسفل عند عدم التصريح) | `LhColSize` | — | — |
+| sm | يعمل من 640px | `LhColSize` | — | — |
+| md | يعمل من 768px | `LhColSize` | — | — |
+| lg | يعمل من 1024px | `LhColSize` | — | — |
+| xl | يعمل من 1280px | `LhColSize` | — | — |
+| sizes | أحجام متجاوبة مُصرَّح بها لكل نقطة توقف (تعادل xs~xl، اختر أحدهما) | `Partial<Record<LhGridBreakpoint, LhColSize>>` | — | — |
+| sx | خصائص تخطيط سريعة | `SxProps` | — | — |
+
+:::tip[نقاط التوقف المتجاوبة]
+تتبع xs / sm / md / lg / xl عتبات Tailwind (640 / 768 / 1024 / 1280)؛ المستويات غير المصرَّح بها ترجع إلى مستويات أدنى (xs هي الملاذ الأخير دائمًا)، وعند عدم تصريح أي نقطة توقف يُستخدم `span`. كما يعمل `offset / push / pull` على مستويات نقاط التوقف (صرِّح عن الأحجام ككائنات). غيِّر حجم نافذة المتصفح لملاحظة التغييرات.
+:::
+
+## إمكانية الوصول
+
+- مكوّنات تخطيط خالصة بلا دلالات تفاعلية؛ لا تستخدم الشبكة لحمل قوائم تحتاج بنية دلالية (استخدم List / Table)
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/grid'
+```

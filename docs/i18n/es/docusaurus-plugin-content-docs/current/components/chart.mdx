@@ -1,0 +1,111 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ChartBasic from '@site/demos/chart/basic'
+
+# Chart
+
+Un componente de gráficos ligero: cinco tipos (barra / línea / área / circular / anillo),
+renderizado SVG puro sin dependencias de terceros. Los colores de las series pasan por
+variables CSS del tema, de modo que los temas claro/oscuro y los preestablecidos no
+requieren adaptación.
+
+## Comparación con las soluciones del mercado
+
+| Solución | Características | Nuestra decisión |
+| --- | --- | --- |
+| ECharts | Funciones completas, ecosistema maduro | Tamaño grande (cientos de KB incluso minimizado) y hay que volver a registrar los temas; descartado |
+| @ant-design/charts | Envoltorio declarativo de React | Envuelve G2, runtime pesado y cadena de dependencias larga; descartado |
+| Recharts | SVG declarativo puro de React | Adoptamos su idea de "la geometría son datos"; no hacemos de cada figura un componente de React (el coste de reconciliación es alto con muchos datos). Nuestra geometría la calculan funciones puras y se escribe directamente en el DOM del SVG |
+| Chart.js | Buen rendimiento en canvas | API imperativa, a11y débil y desconectado del sistema de temas CSS; descartado |
+| Element Plus / Naive / Arco | Ninguno incluye gráficos | Los gráficos son un vacío en las bibliotecas de UI principales; lo usamos como diferenciador |
+
+**Nuestras ventajas**: la geometría, las marcas de escala y la detección de aciertos son
+funciones puras de `@lh-ui/share/core/chart` (compartidas e isomorfas con las versiones
+Vue3 / Vue2 / mini-programa; el único conjunto de pruebas está en el repositorio share):
+
+- SVG puro sin dependencias; el motor (types + logic + render) son 1659 líneas; marcas de escala estilo d3 (1/2/5×10ⁿ) y suavizado de Bézier cúbico monótono (Fritsch–Carlson, sin sobrepaso)
+- Los colores de las series usan tokens `var(--lh-chart-series-N)` en línea: los temas claro/oscuro, los cinco preestablecidos y las `themeVars` de componente se aplican automáticamente en cascada CSS; el motor no lee los estilos
+- `ResizeObserver` + rAF combinados, redibuja solo al cambiar el ancho: el cambio de pestañas y mostrar/ocultar el contenedor se adaptan solos, sin resize manual
+- Accesibilidad de primer nivel: nombre accesible `role="img"` más una tabla de datos oculta visualmente; `prefers-reduced-motion` desactiva las animaciones
+- Placeholders integrados para datos vacíos y carga, con textos reactivos según el locale (diez idiomas)
+
+## Uso básico
+
+<DemoBlock title="Uso básico">
+  <ChartBasic />
+</DemoBlock>
+
+```tsx
+import { LhChart } from '@lh-ui/react'
+
+export default function Demo() {
+  const data = {
+    labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'],
+    series: [
+      { name: 'Visitas', data: [120, 200, 150, 80, 170] },
+      { name: 'Pedidos', data: [40, 65, 50, 30, 60] },
+    ],
+  }
+  return <LhChart type="line" data={data} />
+}
+```
+
+:::tip[Equivalente en Vue]
+`type` / `data` / `height` / `smooth` / `stack` / `round` / `legend` / `tooltip` / `grid`
+/ `animated` / `precision` / `innerRadius` / `loading` coinciden con los props de `LhChart`
+de lh-ui-plus; el evento `@legend-change` de plus se corresponde con la prop de callback
+`onLegendChange` de React.
+:::
+
+:::tip[Rendimiento]
+`data` es una referencia de objeto en props y sus cambios provocan un redibujado. Si el
+componente padre crea un nuevo literal `data` en cada render, estabilízalo con `useMemo`
+para evitar recalcular el gráfico en re-renderizaciones ajenas. La geometría interna se
+calcula en funciones puras del core de share; las actualizaciones de datos reconstruyen
+el SVG por completo (con pocos datos es más barato que un diff).
+:::
+
+:::tip[Datos de pie / donut]
+Los gráficos circular y de anillo toman los `data` de la **primera serie visible**, y
+`labels` son las etiquetas de las porciones (un gráfico de proporción de una sola serie);
+para datos de varias series prefiere barra / línea / área.
+:::
+
+:::tip[Accesibilidad]
+La raíz del gráfico lleva `role="img"`; si falta `ariaLabel` se usa como respaldo
+"nombres de las series + tipo de gráfico". Los datos sin procesar permanecen en el DOM como una
+tabla oculta visualmente para que los lectores de pantalla puedan leer los valores uno
+a uno. Para números complejos pasa un `ariaLabel` explícito.
+:::
+
+## Chart Props
+
+| Prop | Descripción | Tipo | Valores | Por defecto |
+| --- | --- | --- | --- | --- |
+| type | Tipo de gráfico | `LhChartType` | `'bar' \| 'line' \| 'area' \| 'pie' \| 'donut'` | `'line'` |
+| data | Datos del gráfico (etiquetas de categoría + series; pie / donut usan la primera serie) | `LhChartData` | — | — |
+| height | Altura del lienzo px | `number` | — | `320` |
+| smooth | Suavizado de línea / área (Bézier cúbica monótona, sin sobrepaso) | `boolean` | — | `false` |
+| stack | Apilado (solo bar / area; los negativos cuentan como 0) | `boolean` | — | `false` |
+| round | Esquinas de barra redondeadas (solo bar) | `boolean` | — | `false` |
+| legend | Mostrar leyenda (clic para alternar una serie) | `boolean` | — | `true` |
+| tooltip | Mostrar capa de sugerencia al pasar el cursor | `boolean` | — | `true` |
+| grid | Mostrar líneas de cuadrícula y etiquetas de ejes | `boolean` | — | `true` |
+| animated | Animación de entrada (solo el primer render; las actualizaciones no la reproducen) | `boolean` | — | `true` |
+| precision | Máximo de decimales de los valores | `number` | — | `2` |
+| innerRadius | Radio interior del gráfico circular (donut por defecto 0.6, pie 0, según el motor) | `number` | `0 - 0.95` | — |
+| loading | Superposición de carga | `boolean` | — | `false` |
+| ariaLabel | Nombre accesible (respaldo a partir de los datos) | `string` | — | — |
+| onLegendChange | Callback de cambio de visibilidad de la leyenda (no controlado; el estado lo mantiene el motor) | `(legend: LhChartLegendItem[]) => void` | — | — |
+| themeVars | Variables de tema a nivel de componente (anulan ConfigProvider y las globales) | `Record<string, string>` | — | — |
+| sx | Propiedades abreviadas de diseño | `SxProps` | — | — |
+
+## Estilos
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/chart'
+```
+
+Los tokens de color de las series son `--lh-chart-series-1` ~ `-6`, además de
+`--lh-chart-grid-color` / `--lh-chart-axis-color` / `--lh-chart-tooltip-bg` /
+`--lh-chart-bar-radius`, entre otros; todos se pueden sobrescribir con `themeVars`.

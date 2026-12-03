@@ -1,0 +1,81 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SearchBasic from '@site/demos/search/basic'
+
+# Search
+
+검색 상자: input 위의 검색 시맨틱 셸(형태 + 제출 키 + 취소). 디바운스
+트리거(창 내 여러 입력을 하나의 `onChange`로 병합), 제출 키 판정(Enter /
+미니프로그램의 confirm-type=search), 클래스명과 지우기 버튼 표시 여부는
+모두 `@lh-ui/share/core/search`의 순수 로직을 소비합니다; 지우기 버튼은
+input의 `__clear` 모양을 재사용합니다.
+
+## 기본 사용법
+
+<DemoBlock title="검색(디바운스 쓰기 + Enter 제출 + 지우기 / 취소)">
+  <SearchBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhSearch } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState('')
+  return (
+    <LhSearch
+      modelValue={value}
+      onChange={setValue}
+      placeholder="키워드를 입력하세요"
+      onSearch={(v) => console.log('제출', v)}
+    />
+  )
+}
+```
+
+## 비활성화와 읽기 전용
+
+```tsx
+<LhSearch modelValue="고정" disabled />
+<LhSearch modelValue="읽기 전용" readonly />
+```
+
+## Search API
+
+### Props
+
+| 이름 | 설명 | 타입 | 기본값 |
+| --- | --- | --- | --- |
+| modelValue | 검색 키워드(제어) | `string` | `''` |
+| placeholder | 자리표시 텍스트 | `string` | `''` |
+| shape | 형태 | `"round" \| "square"` | `'round'` |
+| clearable | 값이 있을 때 지우기 버튼 표시 | `boolean` | `true` |
+| disabled | 비활성화 | `boolean` | `false` |
+| readonly | 읽기 전용(포커스 가능하지만 편집 불가) | `boolean` | `false` |
+| maxLength | 최대 입력 길이 | `number` | — |
+| cancelText | 취소 버튼 텍스트(비어 있으면 렌더링하지 않음) | `string` | — |
+| ariaLabel | 접근 가능한 이름(placeholder / 값으로 대체) | `string` | — |
+| sx | 빠른 레이아웃 props | `LhSxProps` | — |
+| prefix | 접두사 영역(plus #prefix; 기본 검색 아이콘 ⌕) | `ReactNode` | — |
+
+### Events
+
+| 이름 | 설명 | 타입 |
+| --- | --- | --- |
+| onChange | 키워드 변경(디바운스; modelValue 쓰기 경로) | `(value: string) => void` |
+| onSearch | 검색 제출(Enter / 미니프로그램 검색 키) | `(value: string) => void` |
+| onCancel | 취소 버튼 클릭 | `() => void` |
+| onClear | 지우기 버튼 클릭(빈 문자열을 쓰기) | `() => void` |
+| onFocus | 포커스 | `() => void` |
+| onBlur | 블러(대기 중인 디바운스 값 플러시) | `() => void` |
+
+### Accessibility
+
+- 루트의 `aria-label`은 `ariaLabel > placeholder > 값` 순으로 대체됩니다;
+  지우기 버튼은 자체 `aria-label="清除"`를 가집니다
+
+### 플랫폼 간 차이
+
+- plus / vue2: v-model 쓰기 + Enter 제출, prefix는 명명된 슬롯
+- React: v-model은 `modelValue` + `onChange`로 분할, prefix는 ReactNode prop
+- uniapp / wxapp / alipay: 네이티브 input의 `confirm-type="search"` +
+  `bindconfirm`을 search 이벤트에 매핑(각 플랫폼 문서 참조)

@@ -1,0 +1,83 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SearchBasic from '@site/demos/search/basic'
+
+# Search
+
+Zone de recherche : une coquille sémantique de recherche au-dessus d'input
+(forme + touche d'envoi + annulation). Le déclencheur anti-rebond (plusieurs
+saisies dans la fenêtre fusionnent en un seul `onChange`), la détection de la
+touche d'envoi (Enter / confirm-type=search des mini-programmes), les noms de
+classe et la visibilité du bouton d'effacement sont de la logique pure
+consommée depuis `@lh-ui/share/core/search` ; le bouton d'effacement réutilise
+l'apparence `__clear` d'input.
+
+## Utilisation de base
+
+<DemoBlock title="Recherche (écriture anti-rebond + envoi Enter + effacer / annuler)">
+  <SearchBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhSearch } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState('')
+  return (
+    <LhSearch
+      modelValue={value}
+      onChange={setValue}
+      placeholder="Saisissez un mot-clé"
+      onSearch={(v) => console.log('envoi', v)}
+    />
+  )
+}
+```
+
+## Désactivé et en lecture seule
+
+```tsx
+<LhSearch modelValue="fixe" disabled />
+<LhSearch modelValue="lecture seule" readonly />
+```
+
+## API de Search
+
+### Props
+
+| Nom | Description | Type | Par défaut |
+| --- | --- | --- | --- |
+| modelValue | Mot-clé de recherche (contrôlé) | `string` | `''` |
+| placeholder | Texte du placeholder | `string` | `''` |
+| shape | Forme | `"round" \| "square"` | `'round'` |
+| clearable | Afficher le bouton d'effacement quand il y a une valeur | `boolean` | `true` |
+| disabled | Désactivé | `boolean` | `false` |
+| readonly | Lecture seule (focalisable mais non éditable) | `boolean` | `false` |
+| maxLength | Longueur maximale de saisie | `number` | — |
+| cancelText | Texte du bouton annuler (non rendu si vide) | `string` | — |
+| ariaLabel | Nom accessible (rechute sur placeholder / valeur) | `string` | — |
+| sx | Props de mise en page rapides | `LhSxProps` | — |
+| prefix | Zone de préfixe (plus #prefix ; icône de recherche par défaut ⌕) | `ReactNode` | — |
+
+### Événements
+
+| Nom | Description | Type |
+| --- | --- | --- |
+| onChange | Changement de mot-clé (anti-rebond ; chemin d'écriture de modelValue) | `(value: string) => void` |
+| onSearch | Envoi de la recherche (Enter / touche de recherche du mini-programme) | `(value: string) => void` |
+| onCancel | Clic sur le bouton annuler | `() => void` |
+| onClear | Clic sur le bouton d'effacement (écrit une chaîne vide) | `() => void` |
+| onFocus | Focus | `() => void` |
+| onBlur | Flou (expulse la valeur anti-rebond en attente) | `() => void` |
+
+### Accessibilité
+
+- Le `aria-label` racine suit la priorité `ariaLabel > placeholder > valeur` ; le
+  bouton d'effacement porte son propre `aria-label="清除"`
+
+### Différences entre plateformes
+
+- plus / vue2 : écriture v-model + envoi Enter, le préfixe est un slot nommé
+- React : v-model se divise en `modelValue` + `onChange`, le préfixe est une prop ReactNode
+- uniapp / wxapp / alipay : input natif `confirm-type="search"` + `bindconfirm`
+  mappé à l'événement search (voir la documentation de chaque plateforme)

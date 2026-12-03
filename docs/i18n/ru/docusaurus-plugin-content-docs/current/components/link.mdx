@@ -1,0 +1,57 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import LinkBasic from '@site/demos/link/basic'
+
+# Link Ссылка
+
+Текстовая гиперссылка для навигации между страницами или запуска действий.
+
+## Базовое использование
+
+<DemoBlock title="Базовое использование">
+  <LinkBasic />
+</DemoBlock>
+
+```tsx
+import { LhLink } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhLink href="/docs">Базовая ссылка</LhLink>
+      <LhLink href="/docs" type="primary">Основная ссылка</LhLink>
+      <LhLink href="/docs" underline="always">Постоянное подчёркивание</LhLink>
+      <LhLink href="/docs" disabled>Отключённая ссылка</LhLink>
+    </>
+  )
+}
+```
+
+## Link Props
+
+| Свойство | Описание | Тип | Значения | По умолчанию |
+| --- | --- | --- | --- | --- |
+| type | Семантический тип | `'default' \| 'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'` | — | `'default'` |
+| underline | Режим подчёркивания | `'always' \| 'hover' \| 'none'` | — | `'hover'` |
+| disabled | Отключено (рендерится как a без href, блокирует клик и нативную навигацию) | `boolean` | — | `false` |
+| href | URL назначения (игнорируется при отключении) | `string` | — | — |
+| prefixIcon | Узел начальной иконки | `ReactNode` | — | — |
+| suffixIcon | Узел конечной иконки | `ReactNode` | — | — |
+| sx | props макета sx | `SxProps` | — | — |
+
+Остальные нативные атрибуты ссылки (`target`, `rel`, `download`…) пробрасываются в корень `<a>`.
+
+## Link События
+
+| Событие | Описание | Коллбек | Аналог Vue |
+| --- | --- | --- | --- |
+| onClick | Срабатывает при клике (блокируется при отключении) | `(event: MouseEvent) => void` | `@click` |
+
+:::tip[Доступность]
+Отключённое состояние сохраняет `role="link"` и выводит `aria-disabled="true"`: экранные дикторы по-прежнему объявляют «ссылка», помечая её недоступной. Кольцо фокуса управляется токеном `focus-ring`.
+:::
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/link'
+```

@@ -1,0 +1,52 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SpinnerBasic from '@site/demos/spinner/basic'
+
+# Spinner スピナー
+
+基本的な回転図形で、進行中の状態を表します。ローディングオーバーレイ（Loading サービス）の内部表示にも使用されます。
+
+## 基本的な使い方
+
+<DemoBlock title="基本的な使い方">
+  <SpinnerBasic />
+</DemoBlock>
+
+```tsx
+import { LhSpinner } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhSpinner size="small" />
+      <LhSpinner size="medium" />
+      <LhSpinner size="large" />
+      <LhSpinner color="#8f9779" />
+    </>
+  )
+}
+```
+
+## Spinner Props
+
+| プロパティ | 説明 | 型 | 選択肢 | デフォルト |
+| --- | --- | --- | --- | --- |
+| size | サイズ | `'mini' \| 'small' \| 'medium' \| 'large' \| 'x-large'` | — | `'medium'` |
+| color | 回転の色（CSS color 値。未指定時は currentColor を継承） | `string` | — | — |
+| sx | レイアウト簡易プロパティ | `SxProps` | — | — |
+
+:::tip[Vue 版との対応]
+`size` / `color` / `sx` は lh-ui-plus の `LhSpinner` と同名同義です。図形構造も plus の
+テンプレートと同一です（svg リング + ストロークアニメーション）。
+:::
+
+:::tip[アクセシビリティ]
+図形は純粋な装飾であり、ルート要素に `aria-hidden="true"` を出力してアクセシビリティツリーから
+除外します。進行中の状態は外側のコンテナー（例：`role="status"`）が担います。回転アニメーションは
+`prefers-reduced-motion` を尊重し、静止した半円にフォールバックします。
+:::
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/spinner'
+```

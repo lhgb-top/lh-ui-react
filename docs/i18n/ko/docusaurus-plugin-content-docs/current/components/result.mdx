@@ -1,0 +1,59 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ResultBasic from '@site/demos/result/basic'
+
+# Result 결과 페이지
+
+작업 결과의 피드백 페이지: 상태가 아이콘과 색상을 결정하며, 부제목과 액션 영역을 붙일 수 있습니다.
+
+## 기본 사용법
+
+<DemoBlock title="기본 사용법">
+  <ResultBasic />
+</DemoBlock>
+
+```tsx
+import { LhResult, LhButton } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhResult
+        status="success"
+        title="제출 성공"
+        subTitle="예정대로 전달되었으며 중요 파일이 보관되었습니다."
+      />
+      <LhResult
+        status="warning"
+        title="경고"
+        extra={<LhButton type="primary">다시 불러오기</LhButton>}
+      />
+    </>
+  )
+}
+```
+
+## Result Props
+
+| 속성 | 설명 | 타입 | 선택값 | 기본값 |
+| --- | --- | --- | --- | --- |
+| status | 결과 상태(아이콘과 색상 결정) | `LhResultStatus` | `'success' \| 'warning' \| 'info' \| 'error'` | `'info'` |
+| icon | 커스텀 아이콘 이름(상태 기본 아이콘 대체; 빈 문자열=아이콘 없음) | `string` | LhIcon 세트 | — |
+| iconSize | 아이콘 크기(LhIcon에 전달) | `string \| number` | — | `64` |
+| title | 제목 | `ReactNode` | — | — |
+| subTitle | 부제목(전달 시 렌더링) | `ReactNode` | — | — |
+| extra | 하단 액션 영역(버튼 등) | `ReactNode` | — | — |
+| sx | 간편 레이아웃 속성 | `SxProps` | — | — |
+
+:::tip[잘못된 상태 폴백]
+`status`가 잘못되면 core 화이트리스트에 따라 `info`로 수렴하며, 알 수 없는 `--xxx` 수정 클래스는 출력되지 않습니다.
+:::
+
+:::tip[접근성]
+루트 요소는 `role="status"`(스크린 리더를 방해하지 않는 부드러운 안내)이며, 아이콘 영역은 LhIcon 자체의 접근성 의미를 따릅니다.
+:::
+
+## 스타일
+
+```ts
+import '@lh-ui/react/style/result'
+```

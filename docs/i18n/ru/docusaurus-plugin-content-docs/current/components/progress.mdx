@@ -1,0 +1,59 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ProgressBasic from '@site/demos/progress/basic'
+
+# Progress
+
+Показывает степень выполнения задачи или заполнения ёмкости; поддерживает линейную и круговую формы с настраиваемыми цветом и текстом.
+
+## Базовое использование
+
+<DemoBlock title="Базовое использование">
+  <ProgressBasic />
+</DemoBlock>
+
+```tsx
+import { LhProgress } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhProgress percentage={60} />
+      <LhProgress percentage={80} status="warning" />
+      <LhProgress type="circle" percentage={75} />
+    </>
+  )
+}
+```
+
+## Progress Props
+
+| Prop | Описание | Тип | Варианты | По умолчанию |
+| --- | --- | --- | --- | --- |
+| percentage | Процент выполнения; автоматически ограничивается диапазоном [0, 100] | `number` | — | `0` |
+| type | Форма | `'line' \| 'circle'` | — | `'line'` |
+| status | Статус; при `normal` и достижении 100 автоматически становится `success` | `'normal' \| 'success' \| 'warning' \| 'exception'` | — | `'normal'` |
+| color | Цвет полосы: строка или функция, возвращающая цвет по проценту | `string \| ((percentage: number) => string)` | — | — |
+| strokeWidth | Толщина линии в px (высота для line, толщина обводки для circle) | `number` | — | `6` |
+| width | Ширина полотна в px для режима circle | `number` | — | `126` |
+| showText | Показывать ли текст | `boolean` | — | `true` |
+| format | Пользовательский текст (принимает ограниченный процент и возвращает ReactNode) | `(percentage: number) => ReactNode` | — | — |
+| sx | Сокращение раскладки | `SxProps` | — | — |
+
+:::tip[Соответствие с Vue]
+`percentage` / `type` / `status` / `color` / `strokeWidth` / `width` / `showText` совпадают с
+props `LhProgress` из lh-ui-plus; в React нет слотов, поэтому prop `format` и слот `#text` из plus
+объединены в одну функцию рендера `format` (принимает ограниченный процент и возвращает ReactNode).
+:::
+
+:::tip[Доступность]
+Корневой элемент несёт `role="progressbar"` с `aria-valuemin` / `aria-valuemax` / `aria-valuenow`,
+следуя шаблону progressbar из WAI-ARIA; `aria-valuetext` повторяет видимый текст — процент по
+умолчанию или отформатированный текст при передаче `format` (если `format` возвращает не строку,
+используется округлённый процент).
+:::
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/progress'
+```

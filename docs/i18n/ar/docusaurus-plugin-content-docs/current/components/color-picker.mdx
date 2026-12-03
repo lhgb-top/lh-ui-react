@@ -1,0 +1,65 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ColorPickerBasic from '@site/demos/color-picker/basic'
+
+# ColorPicker منتقي الألوان
+
+منتقي ألوان بلوحة HSV: لوحة تشبع / سطوع + منزلقات تدرّج / شفافية + إدخال hex / rgb + لوحة ألوان جاهزة.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي">
+  <ColorPickerBasic />
+</DemoBlock>
+
+```tsx
+import { LhColorPicker } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhColorPicker
+      defaultValue="#2B4C7C"
+      predefine={['#2B4C7C', '#8C2F3B', '#3B6E4F']}
+      showAlpha
+      clearable
+    />
+  )
+}
+```
+
+## ColorPicker Props
+
+| الخاصية | الوصف | النوع | الخيارات | الافتراضي |
+| --- | --- | --- | --- | --- |
+| value / defaultValue | قيمة اللون (متحكم بها / غير متحكم بها، سلسلة hex أو rgb()) | `string` | — | — |
+| onChange | تغيّر قيمة اللون (الإخراج وفق `format`) | `(value: string) => void` | — | — |
+| onClear | زر المسح (يُطلق عند الإفراغ) | `() => void` | — | — |
+| format | صيغة الإخراج | `LhColorFormat` | `'hex' \| 'rgb'` | `'hex'` |
+| showAlpha | قناة الشفافية (إخراج hex من 8 خانات / rgba()) | `boolean` | — | `false` |
+| predefine | لوحة ألوان جاهزة | `string[]` | — | — |
+| size | الحجم | `LhComponentSize` | `'small' \| 'medium' \| 'large'` | `'medium'` |
+| disabled | معطل | `boolean` | — | `false` |
+| clearable | زر المسح (الإفراغ) | `boolean` | — | `false` |
+| placeholder | نص بديل (عند الفراغ) | `string` | — | `''` |
+| ariaLabel | اسم قابل للوصول (يستخدم حزمة اللغة `colorPicker.label` عند الإغفال) | `string` | — | — |
+| sx | خصائص تخطيط سريعة | `SxProps` | — | — |
+
+## Ref (LhColorPickerInstance)
+
+| الطريقة | الوصف |
+| --- | --- |
+| open() | فتح اللوحة |
+| close() | إغلاق اللوحة |
+
+:::tip[تفاصيل التفاعل]
+المشغّل يفتح وغلق بـ Enter / Space، و Esc يغلق؛ المنزلقات تتبع دلالة APG slider (الأسهم للخطوات و Shift لخطوة أكبر)؛ اللوحة تُحمل في body عبر Portal وتُوضَّع بـ useLhPopper (قلب / تقييد)، وأحداث لوحة المفاتيح داخل اللوحة لا تصل إلى المشغّل.
+:::
+
+:::tip[توحيد الصيغة]
+قيم الإخراج موحّدة بصيغة hex / rgba() بأحرف صغيرة؛ عند فشل التحليل يعود الحقل إلى القيمة المعروضة الحالية ولا تُصدر قيمة غير صالحة أبدًا.
+:::
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/color-picker'
+```

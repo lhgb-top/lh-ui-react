@@ -1,0 +1,69 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import MentionsBasic from '@site/demos/mentions/basic'
+
+# Mentions 提及
+
+多行输入控件 + `@` 前缀触发成员建议，选中后把提及写回文本。
+
+## 基础用法
+
+<DemoBlock title="基础用法">
+  <MentionsBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhMentions } from '@lh-ui/react'
+
+const members = [
+  { label: '张三', value: 'zhangsan' },
+  { label: '李四', value: 'lisi' },
+]
+
+export default function Demo() {
+  const [text, setText] = useState('')
+  return <LhMentions options={members} onValueChange={setText} />
+}
+```
+
+## Mentions Props
+
+| 属性 | 说明 | 类型 | 可选值 | 默认值 |
+| --- | --- | --- | --- | --- |
+| options | 候选成员 | `MentionOption[]` | — | `[]` |
+| value | 文本值（受控） | `string` | — | — |
+| defaultValue | 默认文本值（非受控） | `string` | — | — |
+| onValueChange | 文本变化回调 | `(value: string) => void` | — | — |
+| onSelect | 选中候选回调（第二参数为写回后的完整文本） | `(option, insertText) => void` | — | — |
+| prefix | 触发前缀 | `string` | — | `'@'` |
+| rows | 多行输入行数 | `number` | — | `3` |
+| disabled | 禁用 | `boolean` | — | `false` |
+| name | 原生表单名（隐藏 input 承接提交） | `string` | — | — |
+| placeholder / ariaLabel / sx | 通用属性 | — | — | — |
+
+`MentionOption`：`{ label: string; value?: string; disabled?: boolean }`。
+
+## Mentions 事件对照
+
+| 事件 | 说明 | Vue 对照 |
+| --- | --- | --- |
+| onValueChange | 文本变化 | `@input` |
+| onSelect | 选中候选 | `@select` |
+
+:::tip[上下文识别规则]
+- 光标向前找到最近的前缀字符、且前缀与光标之间无空白时激活面板；
+- 邮箱类伪前缀（`a@b.com`，前缀前紧贴 ASCII 字母数字 / `._%+-`）不触发；
+- CJK 字符紧贴前缀（`你好@张三`）正常触发，不受邮箱规则误伤；
+- 选中后写回的是人可读的 `@label`（机器标识 `value` 通过 `onSelect` 传给应用层）。
+:::
+
+:::tip[键盘交互]
+面板展开时 `ArrowUp` / `ArrowDown` 移动高亮，`Enter` 选中建议（不换行），
+`Esc` 关闭面板。输入控件按 combobox 模式输出 aria 属性。
+:::
+
+## 样式
+
+```ts
+import '@lh-ui/react/style/mentions'
+```

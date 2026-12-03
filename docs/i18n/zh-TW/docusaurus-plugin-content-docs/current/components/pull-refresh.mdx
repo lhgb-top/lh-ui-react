@@ -1,0 +1,92 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import PullRefreshBasic from '@site/demos/pull-refresh/basic'
+
+# PullRefresh
+
+下拉更新：手勢狀態機 pulling → loosing → loading → success，位移阻尼換算
+（`dampenPull`）與頂判定（`canPull`）全部消費 `@lh-ui/share/core/pull-refresh`
+純函數；成功提示停留 500ms 後自動復位。
+
+## 基本用法
+
+<DemoBlock title="下拉更新（鬆手觸發 + 成功提示）">
+  <PullRefreshBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhPullRefresh } from '@lh-ui/react'
+
+export default function Demo() {
+  const [refreshing, setRefreshing] = useState(false)
+  const [items, setItems] = useState([1, 2, 3])
+
+  const onRefresh = () => {
+    setTimeout(() => {
+      setItems([1, 2, 3].map((i) => i + 3))
+      setRefreshing(false)
+    }, 800)
+  }
+
+  return (
+    <LhPullRefresh modelValue={refreshing} onChange={setRefreshing} onRefresh={onRefresh}>
+      {items.map((item) => (
+        <div key={item}>條目 {item}</div>
+      ))}
+    </LhPullRefresh>
+  )
+}
+```
+
+## 自訂頭部
+
+`headSlot` 替換預設文案提示：
+
+```tsx
+<LhPullRefresh modelValue={refreshing} onChange={setRefreshing}
+  headSlot={<span>{refreshing ? '載入中…' : '下拉更新'}</span>}
+>
+  <div>內容</div>
+</LhPullRefresh>
+```
+
+## 禁用
+
+```tsx
+<LhPullRefresh modelValue={false} disabled />
+```
+
+## PullRefresh API
+
+### Props
+
+| 屬性 | 說明 | 型別 | 預設值 |
+| --- | --- | --- | --- |
+| modelValue | 更新中（受控） | `boolean` | `false` |
+| headHeight | 頭部高度 / 觸發閾值 px | `number` | `50` |
+| pullingText | 下拉提示（未傳走語言包 pullRefresh.pulling） | `string` | — |
+| loosingText | 釋放提示（未傳走語言包 pullRefresh.loosing） | `string` | — |
+| loadingText | 更新中提示（未傳走語言包 pullRefresh.loading） | `string` | — |
+| successText | 成功提示（未傳走語言包 pullRefresh.success） | `string` | — |
+| disabled | 禁用下拉 | `boolean` | `false` |
+| sx | sx 快速佈局屬性 | `LhSxProps` | — |
+| children | 頁面內容（plus default 插槽） | `ReactNode` | — |
+| headSlot | 自訂頭部（plus #head 插槽） | `ReactNode` | — |
+
+### Events
+
+| 屬性 | 說明 | 型別 |
+| --- | --- | --- |
+| onChange | 更新態變化（回寫路徑） | `(value: boolean) => void` |
+| onRefresh | 到頂下拉過閾值後釋放：拉完資料後置 modelValue=false | `() => void` |
+
+### 無障礙
+
+- 根元素 `aria-busy` 反映更新中
+
+### 各端差異
+
+- plus / vue2: v-model 回寫 + touch 手勢，head 為具名插槽
+- React: v-model 拆為 `modelValue` + `onChange`，head 為 `headSlot` ReactNode prop
+- uniapp / wxapp: scroll-view refresher 事件映射；alipay 頁面級
+  onPullDownRefresh（登記頁面級用法，見各端文件）

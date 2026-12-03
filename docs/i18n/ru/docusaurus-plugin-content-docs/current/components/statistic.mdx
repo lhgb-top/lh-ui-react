@@ -1,0 +1,61 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import StatisticBasic from '@site/demos/statistic/basic'
+
+# Statistic
+
+Компонент для отображения статистических показателей: десятичная точность, разделение разрядов и аффиксы.
+
+## Базовое использование
+
+<DemoBlock title="Базовое использование">
+  <StatisticBasic />
+</DemoBlock>
+
+```tsx
+import { LhStatistic } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhStatistic title="Активные пользователи" value={98800} />
+      <LhStatistic title="Сумма транзакций" value={12600.5} precision={2} prefix="¥" />
+      <LhStatistic title="Всего просмотров" value="99999999999999999999" separator=" " />
+      <LhStatistic title="Процент выполнения" value={87} suffix="%" />
+    </>
+  )
+}
+```
+
+## Statistic Props
+
+| Prop | Описание | Тип | Значения | По умолчанию |
+| --- | --- | --- | --- | --- |
+| title | Подпись показателя (выводится над значением) | `ReactNode` | — | — |
+| value | Статистический показатель; строкой можно передавать сверхбольшие числа или текст со знаком | `string \| number` | — | — |
+| precision | Число знаков после запятой (значение очищается внутри, грязные входы не вызывают ошибок) | `number` | — | `0` |
+| separator | Разделитель разрядов; пустая строка отключает группировку | `string` | — | `','` |
+| prefix | Префикс значения, например символ валюты | `ReactNode` | — | — |
+| suffix | Суффикс значения, например единица измерения | `ReactNode` | — | — |
+| sx | Сокращённая запись раскладки | `SxProps` | — | — |
+
+:::tip[Соответствие с Vue]
+`value` / `precision` / `separator` совпадают с props компонента `LhStatistic` из lh-ui-plus;
+в React нет слотов, поэтому слоты plus `#title` / `#prefix` / `#suffix` превращаются
+в одноимённые props типа ReactNode.
+:::
+
+:::tip[Сверхбольшие и бесконечные значения]
+Передавайте `value` строкой, чтобы работать с числами за пределами `Number.MAX_SAFE_INTEGER`:
+форматирование полностью строковое, поэтому точность и разделение разрядов не теряются.
+Нечисловые значения вроде `NaN` / `Infinity` выводятся как есть.
+:::
+
+:::tip[Доступность]
+Элемент значения несёт `aria-live="polite"`, так что скринридеры озвучивают обновления значения.
+:::
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/statistic'
+```

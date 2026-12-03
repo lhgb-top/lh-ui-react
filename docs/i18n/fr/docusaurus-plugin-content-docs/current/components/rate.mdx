@@ -1,0 +1,56 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import RateBasic from '@site/demos/rate/basic'
+
+# Rate
+
+Notation par étoiles : affichage en lecture seule, notation interactive, demi-étoiles, caractère et nombre personnalisés.
+
+## Utilisation de base
+
+<DemoBlock title="Utilisation de base">
+  <RateBasic />
+</DemoBlock>
+
+La première ligne est la notation interactive ; dans la deuxième ligne, `allowHalf` active les demi-étoiles (un clic sur la moitié gauche compte 0,5) et `readonly` affiche une notation en lecture seule qui produit le texte de score avec `showScore` ; la troisième ligne montre `max` pour le nombre d'étoiles, `disabled` pour bloquer l'interaction et `character` pour remplacer l'étoile par n'importe quel symbole.
+
+```tsx
+import { useState } from 'react'
+import { LhRate } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState(3)
+
+  return <LhRate value={value} onChange={setValue} />
+}
+```
+
+## LhRate Props
+
+| Prop | Description | Type | Valeurs | Défaut |
+| --- | --- | --- | --- | --- |
+| value | Valeur de notation contrôlée | `number` | — | — |
+| defaultValue | Notation par défaut non contrôlée | `number` | — | `0` |
+| max | Nombre maximum d'étoiles | `number` | — | `5` |
+| allowHalf | Autoriser les demi-étoiles | `boolean` | — | `false` |
+| readonly | Lecture seule (produit le texte d'étoiles pour les lecteurs d'écran) | `boolean` | — | `false` |
+| disabled | Désactivé | `boolean` | — | `false` |
+| character | Caractère personnalisé | `string` | — | `★` |
+| showScore | Afficher le texte de score | `boolean` | — | `false` |
+| scoreTemplate | Modèle de score (placeholder `{n}`) | `string` | — | `rate.stars` du locale |
+| sx | Propriétés de mise en page rapide | `SxProps` | — | — |
+
+## Événements de LhRate
+
+| Événement | Description | Signature du callback | Équivalent Vue |
+| --- | --- | --- | --- |
+| onChange | Changement de notation (déclenché au clic comme au clavier) | `(value: number) => void` | `@update:modelValue` / `@change` |
+
+:::tip[Accessibilité]
+Le mode interactif est un `role="radiogroup"` de vrais boutons focalisables (roving tabindex) : les flèches ajustent la note (pas de 0,5 en mode demi-étoile), Home remet à zéro, End remplit au maximum. Le mode lecture seule produit `role="img"` + `aria-label` (p. ex. « 4,5 étoiles ») pour les lecteurs d'écran.
+:::
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/rate'
+```

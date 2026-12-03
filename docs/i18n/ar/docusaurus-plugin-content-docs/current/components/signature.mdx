@@ -1,0 +1,89 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SignatureBasic from '@site/demos/signature/basic'
+
+# Signature
+
+لوحة توقيع مبنية على canvas. يتم تطبيع أحداث المؤشر (الفأرة / اللمس / القلم) إلى `LhSignaturePoint` (إزاحة التخطيط من `canvas.getBoundingClientRect()`، المقياس = بكسل فيزيائي / CSS)، ويُرسم كل جزء بشكل تزايدي عبر `drawSmoothSegment` (تنعيم بنقطة منتصف منحنى بيزير التربيعي)، ويعمل التراجع على لقطات الخطوط المُعاد رسمها عبر `redrawSnapshot`. يأتي كل التنعيم وإزالة التكرار ومنطق الحالة الفارغة من الدوال النقية في `@lh-ui/share/core/signature`، لذا فإن الدلالات متطابقة عبر جميع المنصات.
+
+- الارتفاع الافتراضي `200` بكسل؛ يتدرج المخزن المؤقت للـ canvas مع `devicePixelRatio`، لتبقى الخطوط والتصديرات واضحة على شاشات retina.
+- يرسم `guideline` خطاً أساسياً متقطعاً عند ثلثي الارتفاع؛ يملأ `backgroundColor` الـ canvas قبل الرسم (ويُستخدم أيضاً في التصدير).
+- يحوّل `eraser` الخطوط إلى تركيب `destination-out` لمسح البكسلات؛ يُزال تكرار كل خط (`dedupePoints`) قبل دخوله مكدس التراجع، حتى لا تنتفخ الحزمة بالاهتزاز.
+- في الحالة الفارغة يُعرض `lh-signature__placeholder` حتى يُعتمد أول خط.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="Signature (دليل / تراجع / مسح / معاينة التصدير / ممحاة)">
+  <SignatureBasic />
+</DemoBlock>
+
+```tsx
+import { LhSignature } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhSignature guideline height={180} penColor="#1D2129" backgroundColor="#FFFFFF" />
+      <LhSignature eraser height={120} />
+    </>
+  )
+}
+```
+
+## استدعاءات الرسم
+
+يتطابق `onStart` / `onSigning` / `onEnd` مع حدثي `start` / `signing` / `end` في المنصات الأخرى. يستقبل `onSigning` كل نقطة مطبعة، وهو مفيد لإحصاءات الخطوط:
+
+```tsx
+<LhSignature
+  onStart={(point) => console.log('落笔', point)}
+  onSigning={(point) => console.log('行笔', point)}
+  onEnd={() => console.log('收笔')}
+/>
+```
+
+## الواجهة الأمرية (ref)
+
+تُعرَض الأوامر عبر `forwardRef` + `useImperativeHandle` وتعمل في الشكلين المُتحكَّم وغير المُتحكَّم:
+
+```tsx
+import { useRef } from 'react'
+import { LhSignature, type LhSignatureRef } from '@lh-ui/react'
+
+const ref = useRef<LhSignatureRef>(null)
+ref.current?.toDataURL('image/png') // export the canvas (type / quality passthrough)
+ref.current?.undo() // pop the last stroke and repaint
+ref.current?.clear() // clear all strokes and repaint the base layer
+ref.current?.isEmpty() // snapshot-based blank state
+```
+
+## واجهة Signature
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| penColor | لون الخط (افتراضياً أسود الـ canvas) | `string` | أسود canvas |
+| lineWidth | سُمك الخط بالبكسل | `number` | `3` |
+| backgroundColor | تعبئة خلفية canvas | `string` | شفاف |
+| disabled | تعطيل الرسم (يضيف `--disabled` ويحظر المؤشرات) | `boolean` | `false` |
+| guideline | خط أساسي متقطع عند ثلثي الارتفاع | `boolean` | `false` |
+| height | ارتفاع canvas بالبكسل | `number` | `200` |
+| eraser | وضع الممحاة (تركيب `destination-out`) | `boolean` | `false` |
+| onStart | يُطلق عند بدء الخط (نقطة مطبعة) | `(point: LhSignaturePoint) => void` | — |
+| onSigning | يُطلق لكل نقطة تحريك | `(point: LhSignaturePoint) => void` | — |
+| onEnd | يُطلق عند اعتماد خط | `() => void` | — |
+| label | اسم الوصول (aria-label) | `string` | `签名画布` |
+| sx | خصائص تخطيط سريعة | `LhSxProps` | — |
+
+### LhSignatureRef
+
+| Method | Description | Signature |
+| --- | --- | --- |
+| toDataURL | تصدير canvas كـ data URL (null عند عدم توافر سياق canvas) | `(type?: string, quality?: number) => string \| null` |
+| clear | مسح جميع الخطوط وإعادة رسم الطبقة الأساسية | `() => void` |
+| undo | التراجع عن آخر خط (إزالة اللقطة + إعادة الرسم) | `() => void` |
+| isEmpty | الحالة الفارغة (على أساس اللقطة) | `() => boolean` |
+
+## إمكانية الوصول
+
+- يحمل الجذر `role="img"` مع `aria-label` (prop الخاصية `label` أو القيمة الافتراضية `签名画布`)، ليعلن قارئ الشاشة عن اللوحة.
+- تُنقل الحالة المعطّلة بمُعدِّل `lh-signature--disabled` (حظر المؤشر وتقليل التعتيم)؛ وتُنقل حالة الممحاة بمؤشر `lh-signature--eraser`.
+- الرسم بالمؤشر فقط؛ إذا احتجت بدائل بلوحة المفاتيح، غلّف اللوحة وقدّم أزرار `undo` / `clear` (كما في العرض أعلاه).

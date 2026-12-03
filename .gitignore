@@ -3,9 +3,9 @@ node_modules
 .pnpm-store
 
 # 构建产物（永不手改）
-es
-lib
-dist
+/es
+/lib
+/dist
 coverage
 
 # docs 产物（Docusaurus）
@@ -23,3 +23,7 @@ docs/build
 # 回归测试产物（浏览器走查产出，按需保留）
 regression-report/
 回归测试报告.md
+
+# ---------- AI 工具产物目录（不上传）----------
+.mimosa/
+.v2c/

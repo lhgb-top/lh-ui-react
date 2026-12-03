@@ -1,0 +1,59 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import StatisticBasic from '@site/demos/statistic/basic'
+
+# Statistic 統計數值
+
+展示統計數值，支援小數精度、千位分隔與前後綴修飾。
+
+## 基礎用法
+
+<DemoBlock title="基礎用法">
+  <StatisticBasic />
+</DemoBlock>
+
+```tsx
+import { LhStatistic } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhStatistic title="活躍用戶" value={98800} />
+      <LhStatistic title="成交金額" value={12600.5} precision={2} prefix="¥" />
+      <LhStatistic title="累計瀏覽量" value="99999999999999999999" separator=" " />
+      <LhStatistic title="完成率" value={87} suffix="%" />
+    </>
+  )
+}
+```
+
+## Statistic Props
+
+| 屬性 | 說明 | 型別 | 可選值 | 預設值 |
+| --- | --- | --- | --- | --- |
+| title | 數值標題（顯示在數值上方） | `ReactNode` | — | — |
+| value | 統計數值；字串形式可承載超大數或帶符號文字 | `string \| number` | — | — |
+| precision | 小數精度（內部經淨化，髒值不會觸發錯誤） | `number` | — | `0` |
+| separator | 千位分隔符；空字串關閉分組 | `string` | — | `','` |
+| prefix | 數值前綴，如貨幣符號 | `ReactNode` | — | — |
+| suffix | 數值後綴，如單位 | `ReactNode` | — | — |
+| sx | 快速佈局屬性 | `SxProps` | — | — |
+
+:::tip[與 Vue 版的對應]
+`value` / `precision` / `separator` 與 lh-ui-plus 的 `LhStatistic` 同名同義；React 無插槽，
+plus 的 `#title` / `#prefix` / `#suffix` 插槽合併為同名的 ReactNode props。
+:::
+
+:::tip[超大數與非有限值]
+`value` 傳字串可承載超出 `Number.MAX_SAFE_INTEGER` 的超大數：內部走全字串格式化路徑，
+精度與千位分組均不遺失。`NaN` / `Infinity` 等非有限數字原樣顯示。
+:::
+
+:::tip[無障礙]
+數值元素帶 `aria-live="polite"`，數值更新時螢幕閱讀器會自動播報。
+:::
+
+## 樣式
+
+```ts
+import '@lh-ui/react/style/statistic'
+```

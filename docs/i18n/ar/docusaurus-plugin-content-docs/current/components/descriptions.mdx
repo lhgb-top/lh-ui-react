@@ -1,0 +1,97 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import DescriptionsBasic from '@site/demos/descriptions/basic'
+
+# Descriptions
+
+عرض مجمّع لأزواج المفتاح والقيمة (تسمية + محتوى) مع عدد الأعمدة في كل صف، والامتداد عبر الأعمدة، وتخطيط جدولي بإطار. هي بنية مطابقة لـ `LhDescriptions` في lh-ui-plus: مصفوفة `items` في plus تتخصص كمكوّن فرعي `LhDescriptionsItem` في React، وتسوية الصفوف تشترك في نفس الدوال النقية من نواة share.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي">
+  <DescriptionsBasic />
+</DemoBlock>
+
+```tsx
+import { LhDescriptions, LhDescriptionsItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhDescriptions title="ملف العمل الفني">
+      <LhDescriptionsItem label="اسم العمل">بانوراما النهر في الربيع</LhDescriptionsItem>
+      <LhDescriptionsItem label="الفنان">مو باي</LhDescriptionsItem>
+      <LhDescriptionsItem label="الأسلوب">شيه يي (رسم حر)</LhDescriptionsItem>
+      <LhDescriptionsItem label="ملاحظات" span={2}>
+        جبال بعيدة بحبر فاتح ممتد، ومشاهد قريبة بنقاط حبر كثيف.
+      </LhDescriptionsItem>
+    </LhDescriptions>
+  )
+}
+```
+
+## الإطار والامتداد
+
+يبدّل `border` التخطيط الجدولي؛ ويتحكم `column` في عدد أعمدة العناصر في كل صف؛ ويمتد `span` الخاص بالعنصر عبر الأعمدة — إذا تجاوز العرض المتبقي من الصف الحالي يُقيَّد إليه، وتنتقل الصفوف الممتلئة تلقائيًا، ويُكمَّل آخر صف بالنائب.
+
+```tsx
+import { LhDescriptions, LhDescriptionsItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhDescriptions title="بإطار (عمودان)" border column={2}>
+      <LhDescriptionsItem label="اسم العمل">بانوراما النهر في الربيع</LhDescriptionsItem>
+      <LhDescriptionsItem label="الفنان">مو باي</LhDescriptionsItem>
+      <LhDescriptionsItem label="ملاحظات" span={2}>حبر فاتح في البعيد، نقاط كثيفة في القريب.</LhDescriptionsItem>
+    </LhDescriptions>
+  )
+}
+```
+
+## مقابلة الـ API مع plus
+
+تندمج مصفوفة البيانات `items` والفتحات (slots) في plus بصيغة مكوّن فرعي في React:
+
+| plus | React |
+| --- | --- |
+| الثلاثي label / value / span في مصفوفة `items` | `<LhDescriptionsItem label span>المحتوى</LhDescriptionsItem>` |
+| الفتحة المسماة `#title` | الخاصية `title` (`ReactNode`) |
+| الفتحات المُحَدَّدة النطاق `item-*` (محتوى مخصص) | children الخاصة بـ `LhDescriptionsItem` (`ReactNode`) |
+
+## LhDescriptions Props
+
+| الخاصية | الوصف | النوع | الافتراضي |
+| --- | --- | --- | --- |
+| title | عنوان قائمة الوصف (ReactNode، تدمج فتحة `#title` في plus) | `ReactNode` | — |
+| column | عدد أعمدة العناصر في كل صف | `number` | `3` |
+| border | إظهار الإطار | `boolean` | `false` |
+| sx | خصائص التخطيط المختصرة | `SxProps` | — |
+
+### LhDescriptionsItem Props
+
+| الخاصية | الوصف | النوع | الافتراضي |
+| --- | --- | --- | --- |
+| label | تسمية العنصر (تُعرض كـ `<dt>`) | `string` | — |
+| span | عدد الأعمدة المشغولة (يُقيد عند تجاوز column أو العرض المتبقي) | `number` | `1` |
+| children | محتوى العنصر (يُعرض كـ `<dd>`، تدمج value في plus والفتحة محددة النطاق لكل عنصر) | `ReactNode` | — |
+
+## قواعد تقسيم الصفوف والامتداد
+
+تُسوَّى الصفوف بالدالة النقية `buildDescriptionRows` من نواة share (نفس مصدر plus): القيمة الافتراضية لـ `span` هي 1، والقيم غير الصالحة (غير الرقمية / ≤ 0) تعامل كـ 1؛ وإذا تجاوز العرض المتبقي من الصف الحالي يُقيد إليه (عمود واحد على الأقل)؛ والصفوف الممتلئة تلتف تلقائيًا؛ ويُكمَّل آخر صف غير المكتمل بنائب `lh-descriptions__filler`.
+
+:::tip[جمع العناصر]
+تُجمع العناصر عبر `React.Children`: يتم تسطيح التجميع بـ Fragment والتصيير الشرطي (`{cond && <LhDescriptionsItem />}`)، وتُتجاهل العناصر الفرعية التي ليست `LhDescriptionsItem`. `LhDescriptionsItem` مكوّن واصف لا يعرض أي DOM بذاته — يجب حساب تخطيط الصفوف وتقييد الامتداد صفًا كاملًا في كل مرة، لذا تُعرض بنية dl / dt / dd بواسطة `LhDescriptions`.
+:::
+
+## إمكانية الوصول
+
+بنية قائمة وصف دلالية: كل صف هو `<dl>`، والتسميات `<dt>` والمحتويات `<dd>`، ويقرأها قارئ الشاشة بدلالات قائمة الوصف؛ ويحمل نائب التعبئة `aria-hidden="true"` ليُستبعد من شجرة قارئ الشاشة. الهوامش الافتراضية للمتصفح على `dl` / `dt` / `dd` تصفّرها مصدر الأنماط فلا تربك صفوف flex.
+
+## ref
+
+`forwardRef<HTMLDivElement>` — العنصر الجذر. `LhDescriptionsItem` مكوّن واصف: لا يعرض DOM ولا يعيد تمرير ref.
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/descriptions'
+```

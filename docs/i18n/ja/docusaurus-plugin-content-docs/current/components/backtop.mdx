@@ -1,0 +1,81 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import BacktopBasic from '@site/demos/backtop/basic'
+
+# Backtop 上に戻る
+
+スクロールがしきい値を超えると出現し、クリックでページ先頭へ戻る。スムーススクロールはネイティブの
+`scrollTo({ behavior: 'smooth' })` を使用し、`prefers-reduced-motion` では自動的にフォールバックする。
+
+## 基本的な使い方
+
+<DemoBlock title="基本的な使い方（下へスクロールして確認）">
+  <BacktopBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhBacktop, useLhLocale } from '@lh-ui/react'
+
+export default function Demo() {
+  const { t } = useLhLocale()
+  const [lastStop, setLastStop] = useState<number | null>(null)
+
+  return (
+    <div className="demo-col">
+      <LhBacktop right={24} bottom={24} />
+      <LhBacktop right={24} bottom={88} visibilityHeight={80} smooth={false} />
+      <LhBacktop
+        right={24}
+        bottom={152}
+        onScrollend={(scrollTop) => setLastStop(scrollTop)}
+      />
+      <p>
+        {t('docs.backtop.lastStop')}
+        {lastStop === null ? t('docs.backtop.notScrolled') : `${lastStop}px`}
+      </p>
+      <LhBacktop right={24} bottom={216}>{t('docs.backtop.topText')}</LhBacktop>
+    </div>
+  )
+}
+```
+
+## Backtop Props
+
+| Prop | 説明 | 型 | 指定可能値 | デフォルト |
+| --- | --- | --- | --- | --- |
+| target | スクロールコンテナ（セレクターまたは要素、既定はビューポート） | `string \| HTMLElement` | — | — |
+| visibilityHeight | 何 px スクロールしたら出現するか | `number` | — | `200` |
+| right | 右端からのオフセット px | `number` | — | `40` |
+| bottom | 下端からのオフセット px | `number` | — | `40` |
+| smooth | スムーススクロールするか | `boolean` | — | `true` |
+| children | カスタムボタン内容（既定の上矢印アイコンを置き換え） | `ReactNode` | — | 上矢印アイコン |
+| sx | レイアウト省略記法 | `SxProps` | — | — |
+
+## Backtop イベント
+
+| イベント | 説明 | コールバックシグネチャ | Vue 対応 |
+| --- | --- | --- | --- |
+| onClick | ボタンクリック時に発火（その後に先頭へ戻るスクロールを実行） | `(event: MouseEvent<HTMLButtonElement>) => void` | `@click` |
+| onScrollend | スクロール停止時に発火。現在のスクロール距離を伴う | `(scrollTop: number) => void` | `@scrollend` |
+
+:::tip[Vue 版との対応]
+`target` / `visibilityHeight` / `right` / `bottom` / `smooth` は lh-ui-plus の `LhBackTop` と同名同義。
+React にスロットはないため、plus の `#default` スロットは `children` に統合、
+`@click` / `@scrollend` は `onClick` / `onScrollend` に対応する。
+:::
+
+:::tip[scrollend の互換性]
+`onScrollend` はネイティブの `scrollend` イベントを優先（Chromium 114+ / Safari 18.2+）。
+旧ブラウザは自動的に `scroll` + 150ms デバウンスにフォールバックする。アンカー連動やデータの遅延読み込みによく使われる。
+:::
+
+:::tip[アクセシビリティ]
+実際の `<button>`。アイコンのみの形態は言語パックの `backtop.label` で命名される（既定「返回顶部」）。
+非表示時はボタンごと描画ツリーから外れるため、フォーカス順を占有しない。
+:::
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/backtop'
+```

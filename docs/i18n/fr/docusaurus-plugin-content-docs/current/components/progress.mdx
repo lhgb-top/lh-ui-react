@@ -1,0 +1,60 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ProgressBasic from '@site/demos/progress/basic'
+
+# Progress
+
+Affiche la progression d'achèvement d'une tâche ou d'une capacité ; prend en charge les formes ligne et cercle, avec couleur et texte personnalisables.
+
+## Utilisation de base
+
+<DemoBlock title="Utilisation de base">
+  <ProgressBasic />
+</DemoBlock>
+
+```tsx
+import { LhProgress } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhProgress percentage={60} />
+      <LhProgress percentage={80} status="warning" />
+      <LhProgress type="circle" percentage={75} />
+    </>
+  )
+}
+```
+
+## Progress Props
+
+| Prop | Description | Type | Options | Défaut |
+| --- | --- | --- | --- | --- |
+| percentage | Pourcentage de progression ; automatiquement limité à [0, 100] | `number` | — | `0` |
+| type | Forme | `'line' \| 'circle'` | — | `'line'` |
+| status | Statut ; avec `normal`, passe automatiquement à `success` à 100 | `'normal' \| 'success' \| 'warning' \| 'exception'` | — | `'normal'` |
+| color | Couleur de la barre : une chaîne ou une fonction renvoyant une couleur selon le pourcentage | `string \| ((percentage: number) => string)` | — | — |
+| strokeWidth | Épaisseur du trait en px (hauteur pour line, épaisseur du trait pour circle) | `number` | — | `6` |
+| width | Largeur du canevas en px pour le mode circle | `number` | — | `126` |
+| showText | Afficher ou non le texte | `boolean` | — | `true` |
+| format | Contenu texte personnalisé (reçoit le pourcentage limité et renvoie un ReactNode) | `(percentage: number) => ReactNode` | — | — |
+| sx | Raccourci de mise en page | `SxProps` | — | — |
+
+:::tip[Équivalent Vue]
+`percentage` / `type` / `status` / `color` / `strokeWidth` / `width` / `showText` correspondent aux
+props de `LhProgress` de lh-ui-plus ; React n'a pas de slots, la prop `format` et le slot `#text` de plus
+sont donc fusionnés en une unique fonction de rendu `format` (reçoit le pourcentage limité et renvoie
+un ReactNode).
+:::
+
+:::tip[Accessibilité]
+L'élément racine porte `role="progressbar"` avec `aria-valuemin` / `aria-valuemax` / `aria-valuenow`,
+conformément au modèle progressbar de WAI-ARIA ; `aria-valuetext` reflète le texte visible — le
+pourcentage par défaut, ou le texte formaté lorsque `format` est transmis (si `format` renvoie autre
+chose qu'une chaîne, on retombe sur le pourcentage arrondi).
+:::
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/progress'
+```

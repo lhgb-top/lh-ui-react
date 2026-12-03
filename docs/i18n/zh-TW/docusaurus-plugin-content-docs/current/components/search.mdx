@@ -1,0 +1,80 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SearchBasic from '@site/demos/search/basic'
+
+# Search
+
+搜尋框：input 的搜尋語意外殼（形狀 + 送出鍵 + 取消）。防抖觸發（視窗內多次
+輸入合併為一次 `onChange`）、送出鍵判定（Enter / 小程式 confirm-type=search）、
+類名與清除顯隱全部消費 `@lh-ui/share/core/search` 純邏輯；清除按鈕沿用 input
+的 `__clear` 視覺口徑。
+
+## 基本用法
+
+<DemoBlock title="搜尋框（防抖回寫 + Enter 送出 + 清除 / 取消）">
+  <SearchBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhSearch } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState('')
+  return (
+    <LhSearch
+      modelValue={value}
+      onChange={setValue}
+      placeholder="請輸入關鍵詞"
+      onSearch={(v) => console.log('送出', v)}
+    />
+  )
+}
+```
+
+## 禁用與唯讀
+
+```tsx
+<LhSearch modelValue="固定詞" disabled />
+<LhSearch modelValue="唯讀詞" readonly />
+```
+
+## Search API
+
+### Props
+
+| 屬性 | 說明 | 型別 | 預設值 |
+| --- | --- | --- | --- |
+| modelValue | 搜尋詞（受控） | `string` | `''` |
+| placeholder | 佔位文案 | `string` | `''` |
+| shape | 形狀 | `"round" \| "square"` | `'round'` |
+| clearable | 有值時顯示清除按鈕 | `boolean` | `true` |
+| disabled | 禁用 | `boolean` | `false` |
+| readonly | 唯讀（可聚焦不可輸入） | `boolean` | `false` |
+| maxLength | 最大輸入長度 | `number` | — |
+| cancelText | 取消按鈕文案（不傳 / 空字串 = 不渲染） | `string` | — |
+| ariaLabel | 無障礙名稱（未傳取 placeholder / 值兜底） | `string` | — |
+| sx | sx 快速佈局屬性 | `LhSxProps` | — |
+| prefix | 前綴區（plus #prefix；預設搜尋圖示 ⌕） | `ReactNode` | — |
+
+### Events
+
+| 屬性 | 說明 | 型別 |
+| --- | --- | --- |
+| onChange | 搜尋詞變化（防抖合併後回呼；modelValue 回寫路徑） | `(value: string) => void` |
+| onSearch | 送出搜尋（Enter 鍵 / 小程式搜尋鍵） | `(value: string) => void` |
+| onCancel | 取消按鈕點擊 | `() => void` |
+| onClear | 清除按鈕點擊（清除後回寫空字串） | `() => void` |
+| onFocus | 聚焦 | `() => void` |
+| onBlur | 失焦（失焦前 flush 防抖待發值） | `() => void` |
+
+### 無障礙
+
+- 根節點 `aria-label` 未傳時按 `ariaLabel > placeholder > 值` 兜底；清除按鈕
+  帶獨立 `aria-label="清除"`
+
+### 各端差異
+
+- plus / vue2: v-model 回寫 + Enter 送出，prefix 為具名插槽
+- React: v-model 拆為 `modelValue` + `onChange`，prefix 為 ReactNode prop
+- uniapp / wxapp / alipay: 原生 input `confirm-type="search"` + `bindconfirm`
+  對應到 search 事件（見各端文件）

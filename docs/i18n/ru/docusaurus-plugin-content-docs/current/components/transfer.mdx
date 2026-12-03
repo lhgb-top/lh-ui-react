@@ -1,0 +1,69 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TransferBasic from '@site/demos/transfer/basic'
+
+# Transfer
+
+Двухпанельный список с перемещением по отметке; разбиение данных и логика переноса выполняются в слое core иммутабельно. Обе панели — `role="listbox"` (паттерн listbox из APG).
+
+Семантика значения совпадает с lh-ui-plus: управляемое значение — это список ключей, **оставленных в левой (исходной) панели**; ключ, присутствующий в значении, остаётся слева, иначе — справа.
+
+## Базовое использование
+
+<DemoBlock title="Отметить и перенести">
+  <TransferBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhTransfer } from '@lh-ui/react'
+import type { LhTransferItem } from '@lh-ui/react'
+
+const data: LhTransferItem[] = [
+  { key: 'ink', label: 'Тушь' },
+  { key: 'danqing', label: 'Даньцин' },
+  { key: 'gongbi', label: 'Гунби' },
+  { key: 'blank', label: 'Пустое пространство' },
+  { key: 'xieyi', label: 'Сеи (свободная манера)' },
+  { key: 'seal', label: 'Печать (отключено)', disabled: true },
+]
+
+export default function Demo() {
+  const [value, setValue] = useState<(string | number)[]>([])
+
+  return <LhTransfer data={data} value={value} onChange={(next) => setValue(next)} />
+}
+```
+
+## Transfer Props
+
+| Свойство | Описание | Тип | Значения | По умолчанию |
+| --- | --- | --- | --- | --- |
+| data | Полный набор данных | `LhTransferItem[]` | — | — |
+| value | Управляемое значение (ключи, оставленные слева; соответствует `modelValue` из plus) | `(string \| number)[]` | — | — |
+| defaultValue | Неуправляемое значение по умолчанию (по умолчанию пустой массив, то есть всё справа) | `(string \| number)[]` | — | `[]` |
+| disabled | Отключить весь шаттл | `boolean` | — | `false` |
+| sx | Сокращённые свойства разметки | `SxProps` | — | — |
+
+### LhTransferItem
+
+| Свойство | Описание | Тип |
+| --- | --- | --- |
+| key | Уникальный ключ | `string \| number` |
+| label | Отображаемый текст (при отсутствии — ключ) | `string` |
+| disabled | Отключено (нельзя отметить и перенести) | `boolean` |
+
+## События Transfer
+
+| Событие | Описание | Сигнатура колбэка | Аналог в Vue |
+| --- | --- | --- | --- |
+| onChange | Срабатывает после переноса отмеченных элементов (новый список исходных ключей и направление) | `(keys: (string \| number)[], direction: 'left-to-right' \| 'right-to-left') => void` | `@change` |
+
+## Клавиатурное взаимодействие
+
+Каждая панель — `role="listbox"` с `aria-multiselectable` и использует roving tabindex: одна позиция табуляции на панель, привязанная к последнему отмеченному элементу (если привязка отключена — к первому доступному). `ArrowUp` / `ArrowDown` перемещаются по отфильтрованному списку (пропуская отключённые, без выхода за границы), `Enter` / `Space` отмечают текущий элемент, `ArrowRight` в левой панели / `ArrowLeft` в правой переносят фокус между панелями, `Escape` возвращает фокус к привязке. Чекбокс «отметить всё» в шапке поддерживает состояние `indeterminate`.
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/transfer'
+```

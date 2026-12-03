@@ -1,0 +1,83 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import AnchorBasic from '@site/demos/anchor/basic'
+
+# Anchor المراسي
+
+تنقل بالمراسي داخل الصفحة مع تمييز متزامن مع التمرير. مدفوع بالبيانات عبر `items` (مع دعم
+`children`)، ويستهلك المنطق النقي من `@lh-ui/share/core/anchor`.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي (انقر على مرساة أو مرّر الصفحة لمشاهدة التتبع)">
+  <AnchorBasic />
+</DemoBlock>
+
+```tsx
+import { LhAnchor } from '@lh-ui/react'
+
+export default function Demo() {
+  const items = [
+    { id: 'sec-1', title: 'القسم 1' },
+    { id: 'sec-2', title: 'القسم 2', children: [{ id: 'sec-2-1', title: 'القسم 2.1' }] },
+    { id: 'sec-3', title: 'القسم 3' },
+  ]
+
+  return <LhAnchor items={items} offset={8} />
+}
+```
+
+`direction="horizontal"` للتبديل إلى الترتيب الأفقي؛ `target` لمراقبة حاوية تمرير محددة
+(النافذة افتراضيًا)؛ `smooth` لإيقاف التمرير السلس؛ `offset` لتعويض بُعد منطقة المراسي عن
+أعلى حاوية التمرير.
+
+## Anchor Props
+
+| الخاصية | الوصف | النوع | القيم | الافتراضي |
+| --- | --- | --- | --- | --- |
+| items | بيانات المراسي (يدعم الأبناء) | `LhAnchorItem[]` | — | — |
+| target | حاوية التمرير (محدد أو عنصر، النافذة افتراضيًا) | `string \| HTMLElement` | — | — |
+| offset | بُعد منطقة المراسي عن أعلى حاوية التمرير (يُستخدم للمزامنة) | `number` | — | `0` |
+| direction | اتجاه الترتيب | `string` | `'vertical' \| 'horizontal'` | `'vertical'` |
+| smooth | التمرير السلس | `boolean` | — | `true` |
+| sx | خصائص تخطيط سريعة | `SxProps` | — | — |
+
+### LhAnchorItem
+
+| الحقل | الوصف | النوع |
+| --- | --- | --- |
+| id | معرّف العنصر الهدف | `string` |
+| title | النص المعروض | `string` |
+| children | المراسي الفرعية | `LhAnchorItem[]` |
+
+## أحداث Anchor
+
+| الحدث | الوصف | توقيع الدالة | المقابل في Vue |
+| --- | --- | --- | --- |
+| onChange | يُطلق عند تغيّر المرساة النشطة (مزامنة التمرير أو النقر) | `(id: string) => void` | `@change` |
+| onLinkClick | يُطلق عند النقر على رابط مرساة (قبل انتقال التمرير) | `(event, id: string) => void` | `@click` |
+
+:::tip[المقابل في إصدار Vue]
+`items` / `target` / `offset` / `direction` / `smooth` / `sx` تحمل الأسماء والمعاني نفسها كما في
+`LhAnchor` من lh-ui-plus؛ و`@change` في plus يقابل `onChange`، و`@click` (النقر على رابط
+مرساة) يقابل `onLinkClick` — جذر المكوّن هو `<nav>` والنقر على رابط يختلف دلاليًا عن النقر
+على الكتلة كاملة، لذا لا يُعاد استخدام اسم `onClick`.
+:::
+
+:::tip[إمكانية الوصول]
+الحاوية عنصر `<nav aria-label>` دلالي (حزمة اللغة `anchor.label`)، والمرساة النشطة تحمل
+`aria-current="location"`؛ الروابط عناصر `<a href="#id">` حقيقية (تعمل حتى بدون JS ويُعزَّز
+النقر بتمرير سلس)؛ ويتراجع التمرير السلس إلى قفزة فورية عند تفعيل `prefers-reduced-motion: reduce`.
+:::
+
+:::warning[يجب توفر العناصر الهدف]
+تُقاس المزامنة عبر `getBoundingClientRect().top` لكل عنصر هدف؛ والعناصر التي لا يوجد
+معرّفها في المستند تُتجاهل ولا تدخل في المزامنة. يُنصح بعرض العناصر الهدف في الصفحة نفسها
+مع المرساة.
+:::
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/anchor'
+```

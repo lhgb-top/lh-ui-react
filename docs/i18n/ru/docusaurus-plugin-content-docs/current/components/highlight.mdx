@@ -1,0 +1,62 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import HighlightBasic from '@site/demos/highlight/basic'
+
+# Highlight
+
+Подсветка ключевых слов: разбивает содержимое на обычные / совпавшие сегменты через `splitByKeywords` из `@lh-ui/share/core/highlight` (по умолчанию без учёта регистра, для перекрывающихся ключевых слов побеждает самое длинное совпадение, спецсимволы регулярных выражений экранированы) и отображает совпадения как `<mark class="lh-highlight__mark">`. Вся логика потребляется из `@lh-ui/share/core/highlight`, поэтому семантика разбиения одинакова на всех платформах.
+
+## Базовое использование
+
+<DemoBlock title="Highlight (одно слово / несколько / учёт регистра / усечение)">
+  <HighlightBasic />
+</DemoBlock>
+
+```tsx
+import { LhHighlight } from '@lh-ui/react'
+
+const content = 'lh-ui 是一个跨端组件库家族，双血脉架构，八仓齐发'
+
+export default function Demo() {
+  return (
+    <>
+      <LhHighlight content={content} keywords="跨端" />
+      <LhHighlight content={content} keywords={['lh-ui', '家族', '不存在']} />
+      <LhHighlight content={content} keywords="LH-UI" caseSensitive />
+      <LhHighlight content={content} keywords="双血脉" maxLength={16} />
+    </>
+  )
+}
+```
+
+## Кастомный рендер совпадений
+
+`renderMark` перехватывает рендер совпавших сегментов (стандартный `<mark>` для них больше не выводится) и получает не зависимый от фреймворка `LhHighlightSegment` (`text` / `hit` / `keyword` / `index`):
+
+```tsx
+<LhHighlight
+  content={content}
+  keywords="跨端"
+  renderMark={(segment) => <em className="my-hit">{segment.text}</em>}
+/>
+```
+
+`highlightClass` / `highlightStyle` добавляют класс / строку инлайн-стиля к стандартному `<mark>`, а не заменяют его.
+
+## API Highlight
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| content | Текстовое содержимое (обязательно) | `string` | — |
+| keywords | Ключевое слово(а) для подсветки; при перекрытии побеждает самое длинное совпадение | `string | string[]` | — |
+| caseSensitive | Учёт регистра при совпадении (по умолчанию: без учёта) | `boolean` | — |
+| highlightClass | Дополнительный класс для элемента mark | `string` | — |
+| highlightStyle | Строка инлайн-стиля элемента mark | `string` | — |
+| maxLength | Усекает содержимое до этой длины (добавляет `…`) перед разбиением | `number` | — |
+| highlightLabel | Имя доступности (по умолчанию: сводка из 40 символов содержимого) | `string` | — |
+| renderMark | Кастомный рендер совпавших сегментов (заменяет стандартный mark) | `(segment: LhHighlightSegment) => ReactNode` | — |
+| sx | Быстрые props раскладки | `LhSxProps` | — |
+
+## Доступность
+
+- Корневой элемент несёт `aria-label` (`highlightLabel`, если задано, иначе первые 40 символов содержимого).
+- Совпавшие сегменты используют нативный элемент `<mark>`, поэтому скринридеры объявляют их как выделенные.

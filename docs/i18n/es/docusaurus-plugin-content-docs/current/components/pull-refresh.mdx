@@ -1,0 +1,93 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import PullRefreshBasic from '@site/demos/pull-refresh/basic'
+
+# PullRefresh
+
+Desliza para actualizar: máquina de estados de gesto pulling → loosing →
+loading → success. La amortiguación de distancia (`dampenPull`) y la detección
+del tope (`canPull`) son funciones puras consumidas desde
+`@lh-ui/share/core/pull-refresh`; la pista de éxito se reinicia sola tras 500ms.
+
+## Uso básico
+
+<DemoBlock title="Desliza para actualizar (suelta para enviar + pista de éxito)">
+  <PullRefreshBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhPullRefresh } from '@lh-ui/react'
+
+export default function Demo() {
+  const [refreshing, setRefreshing] = useState(false)
+  const [items, setItems] = useState([1, 2, 3])
+
+  const onRefresh = () => {
+    setTimeout(() => {
+      setItems([1, 2, 3].map((i) => i + 3))
+      setRefreshing(false)
+    }, 800)
+  }
+
+  return (
+    <LhPullRefresh modelValue={refreshing} onChange={setRefreshing} onRefresh={onRefresh}>
+      {items.map((item) => (
+        <div key={item}>Elemento {item}</div>
+      ))}
+    </LhPullRefresh>
+  )
+}
+```
+
+## Cabecera personalizada
+
+`headSlot` sustituye la pista de texto por defecto:
+
+```tsx
+<LhPullRefresh modelValue={refreshing} onChange={setRefreshing}
+  headSlot={<span>{refreshing ? 'Cargando…' : 'Desliza para actualizar'}</span>}
+>
+  <div>Contenido</div>
+</LhPullRefresh>
+```
+
+## Deshabilitado
+
+```tsx
+<LhPullRefresh modelValue={false} disabled />
+```
+
+## PullRefresh API
+
+### Props
+
+| Nombre | Descripción | Tipo | Por defecto |
+| --- | --- | --- | --- |
+| modelValue | Actualizando (controlado) | `boolean` | `false` |
+| headHeight | Altura de cabecera / umbral de disparo px | `number` | `50` |
+| pullingText | Pista de deslizamiento (por defecto locale pullRefresh.pulling) | `string` | — |
+| loosingText | Pista de liberación (por defecto locale pullRefresh.loosing) | `string` | — |
+| loadingText | Pista de carga (por defecto locale pullRefresh.loading) | `string` | — |
+| successText | Pista de éxito (por defecto locale pullRefresh.success) | `string` | — |
+| disabled | Deshabilitar deslizamiento | `boolean` | `false` |
+| sx | Props de diseño rápido | `LhSxProps` | — |
+| children | Contenido de la página (slot default de plus) | `ReactNode` | — |
+| headSlot | Cabecera personalizada (slot #head de plus) | `ReactNode` | — |
+
+### Events
+
+| Nombre | Descripción | Tipo |
+| --- | --- | --- |
+| onChange | Cambio de estado de actualización (ruta de escritura) | `(value: boolean) => void` |
+| onRefresh | Liberado pasado el umbral: establece modelValue=false tras solicitar | `() => void` |
+
+### Accesibilidad
+
+- El elemento raíz refleja la carga mediante `aria-busy`
+
+### Diferencias entre plataformas
+
+- plus / vue2: escritura v-model + gestos touch, head es un slot con nombre
+- React: v-model se divide en `modelValue` + `onChange`, head es una prop ReactNode `headSlot`
+- uniapp / wxapp: mapeo de eventos refresher de scroll-view; alipay usa
+  onPullDownRefresh a nivel de página (consulta la documentación de cada plataforma)

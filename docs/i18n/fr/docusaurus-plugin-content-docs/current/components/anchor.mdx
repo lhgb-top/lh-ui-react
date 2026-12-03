@@ -1,0 +1,86 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import AnchorBasic from '@site/demos/anchor/basic'
+
+# Anchor Ancres
+
+Navigation par ancres dans la page avec surlignage synchronisé au défilement. Piloté par les
+données `items` (avec prise en charge des `children`), en consommant la logique pure de
+`@lh-ui/share/core/anchor`.
+
+## Utilisation de base
+
+<DemoBlock title="Utilisation de base (cliquez sur une ancre ou faites défiler la page pour voir le suivi)">
+  <AnchorBasic />
+</DemoBlock>
+
+```tsx
+import { LhAnchor } from '@lh-ui/react'
+
+export default function Demo() {
+  const items = [
+    { id: 'sec-1', title: 'Section 1' },
+    { id: 'sec-2', title: 'Section 2', children: [{ id: 'sec-2-1', title: 'Section 2.1' }] },
+    { id: 'sec-3', title: 'Section 3' },
+  ]
+
+  return <LhAnchor items={items} offset={8} />
+}
+```
+
+`direction="horizontal"` bascule en disposition horizontale ; `target` écoute un conteneur de
+défilement spécifique (la fenêtre par défaut) ; `smooth` désactive le défilement fluide ;
+`offset` compense l'écart de la zone d'ancres par rapport au haut du conteneur de défilement.
+
+## Anchor Props
+
+| Prop | Description | Type | Valeurs | Défaut |
+| --- | --- | --- | --- | --- |
+| items | Données des ancres (enfants pris en charge) | `LhAnchorItem[]` | — | — |
+| target | Conteneur de défilement (sélecteur ou élément, fenêtre par défaut) | `string \| HTMLElement` | — | — |
+| offset | Écart de la zone d'ancres par rapport au haut du conteneur (pour la synchronisation) | `number` | — | `0` |
+| direction | Direction de disposition | `string` | `'vertical' \| 'horizontal'` | `'vertical'` |
+| smooth | Défilement fluide | `boolean` | — | `true` |
+| sx | Propriétés de mise en page rapides | `SxProps` | — | — |
+
+### LhAnchorItem
+
+| Champ | Description | Type |
+| --- | --- | --- |
+| id | Id de l'élément cible | `string` |
+| title | Texte affiché | `string` |
+| children | Ancres enfants | `LhAnchorItem[]` |
+
+## Événements de Anchor
+
+| Événement | Description | Signature du callback | Équivalent Vue |
+| --- | --- | --- | --- |
+| onChange | Déclenché quand l'ancre active change (suivi au défilement ou clic) | `(id: string) => void` | `@change` |
+| onLinkClick | Déclenché au clic sur un lien d'ancre (avant le saut de défilement) | `(event, id: string) => void` | `@click` |
+
+:::tip[Équivalence avec la version Vue]
+`items` / `target` / `offset` / `direction` / `smooth` / `sx` portent les mêmes noms et la même
+sémantique que le `LhAnchor` de lh-ui-plus ; le `@change` de plus correspond à `onChange` et
+`@click` (clic sur un lien d'ancre) à `onLinkClick` — la racine du composant est un `<nav>` et
+le clic sur un lien a une sémantique différente de celle du bloc entier, d'où le non-réemploi
+du nom `onClick`.
+:::
+
+:::tip[Accessibilité]
+Le conteneur est un `<nav aria-label>` sémantique (pack de langue `anchor.label`) ; l'ancre
+active porte `aria-current="location"` ; les liens sont de vrais `<a href="#id">` (la navigation
+fonctionne sans JS et le clic est enrichi en défilement fluide) ; le défilement fluide se
+dégrade en saut immédiat sous `prefers-reduced-motion: reduce`.
+:::
+
+:::warning[Les éléments cibles doivent exister]
+La synchronisation est mesurée via le `getBoundingClientRect().top` de chaque élément cible ;
+les items dont l'`id` n'existe pas dans le document sont ignorés et exclus du suivi. Rendez les
+éléments cibles sur la même page que l'ancre.
+:::
+
+## Styles
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/anchor'
+```

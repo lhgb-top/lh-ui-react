@@ -1,0 +1,166 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TreeBasic from '@site/demos/tree/basic'
+
+# Tree
+
+Expansion, sélection et cochage liés pour des données hiérarchiques. La logique d'aplatissement et de cascade vit entièrement dans des fonctions pures de core ; la couche composant ne câble que le rendu et le clavier, avec une API identique à celle du LhTree de lh-ui-plus.
+
+## Utilisation de base
+
+Passez les données de l'arbre via `data` ; `defaultExpandedKeys` développe de façon non contrôlée, et un clic sur la flèche ou sur le nœud (`expandOnClickNode` actif par défaut) bascule l'expansion. Les nœuds désactivés ne peuvent pas être sélectionnés et sont ignorés par la navigation clavier.
+
+<DemoBlock title="Utilisation de base">
+  <TreeBasic />
+</DemoBlock>
+
+```tsx
+import { LhTree } from '@lh-ui/react'
+
+export default function Demo() {
+  const treeData = [
+    {
+      key: 'a',
+      label: 'Frontend',
+      children: [
+        { key: 'a-1', label: 'Vue' },
+        { key: 'a-2', label: 'React' },
+      ],
+    },
+    { key: 'b', label: 'Backend', children: [{ key: 'b-1', label: 'Node' }] },
+    { key: 'c', label: 'Opérations', disabled: true },
+  ]
+
+  return <LhTree data={treeData} defaultExpandedKeys={['a']} />
+}
+```
+
+## Avec cases à cocher (cascade)
+
+`showCheckbox` affiche des cases à cocher : cocher un parent se propage en cascade à tous les descendants ; lorsque tous les enfants sont cochés, le parent se coche automatiquement, et le cochage partiel affiche l'état indéterminé.
+
+```tsx
+<LhTree data={treeData} showCheckbox defaultExpandedKeys={['a', 'b']} />
+```
+
+## Cochage strict (checkStrictly)
+
+Avec `checkStrictly`, cocher n'affecte que le nœud lui-même : pas de cascade vers les descendants, pas de remontée vers les ancêtres, pas d'état indéterminé.
+
+```tsx
+<LhTree data={treeData} showCheckbox checkStrictly defaultExpandedKeys={['a', 'b']} />
+```
+
+## Expansion / sélection / cochage contrôlés
+
+Passer un tableau de clés le rend contrôlé : dès que `expandedKeys` / `selectedKeys` / `checkedKeys` est passé, ses changements sont entièrement pilotés par l'état externe, accompagné des callbacks `onExpandedKeysChange` / `onSelectedKeysChange` / `onCheckedKeysChange` ; ne passer que `defaultExpandedKeys` etc. utilise l'état interne non contrôlé. `multiple` permet la sélection multiple (un clic bascule la sélection au lieu de la remplacer).
+
+```tsx
+import { useState } from 'react'
+import { LhTree } from '@lh-ui/react'
+
+export default function Demo() {
+  const [selectedKeys, setSelectedKeys] = useState<string[]>(['x'])
+  const [checkedKeys, setCheckedKeys] = useState<string[]>(['x-1'])
+
+  return (
+    <LhTree
+      data={ctrlData}
+      multiple
+      expandOnClickNode
+      expandedKeys={['x']}
+      selectedKeys={selectedKeys}
+      checkedKeys={checkedKeys}
+      onSelectedKeysChange={setSelectedKeys}
+      onCheckedKeysChange={setCheckedKeys}
+    />
+  )
+}
+```
+
+## Chargement différé
+
+Avec `lazy` activé, développer un nœud non chargé appelle la callback `load` (`resolve` valide les enfants et les développe automatiquement ; `reject` ou une erreur levée annule) ; la flèche tourne pendant le chargement. **Les nœuds chargeables doivent déclarer `isLeaf: false` explicitement** (sinon un nœud sans enfants est déduit comme feuille et n'affiche pas de flèche), et les vraies feuilles déclarent `isLeaf: true`.
+
+```tsx
+<LhTree
+  data={[{ key: 'lazy', label: 'Cliquer pour charger', isLeaf: false }]}
+  lazy
+  load={(node, resolve, reject) => {
+    setTimeout(() => {
+      if (node.key === 'lazy') {
+        resolve([
+          { key: 'lazy-1', label: 'Enfant 1', isLeaf: true },
+          { key: 'lazy-2', label: 'Enfant 2', isLeaf: true },
+        ])
+      } else {
+        reject(new Error('nothing to load'))
+      }
+    }, 600)
+  }}
+/>
+```
+
+## LhTree Props
+
+| Prop | Description | Type | Défaut |
+| --- | --- | --- | --- |
+| data | Données de l'arbre | `LhTreeNode[]` | — |
+| showCheckbox | Afficher les cases à cocher | `boolean` | `false` |
+| multiple | Sélection multiple (un clic bascule la sélection au lieu de la remplacer) | `boolean` | `false` |
+| expandOnClickNode | Déplier/replier au clic sur un nœud non feuille | `boolean` | `true` |
+| defaultExpandedKeys | Clés dépliées par défaut (non contrôlé) | `string[]` | `[]` |
+| expandedKeys | Clés dépliées contrôlées | `string[]` | — |
+| defaultSelectedKeys | Clés sélectionnées par défaut (non contrôlé) | `string[]` | `[]` |
+| selectedKeys | Clés sélectionnées contrôlées | `string[]` | — |
+| defaultCheckedKeys | Clés cochées par défaut (non contrôlé) | `string[]` | `[]` |
+| checkedKeys | Clés cochées contrôlées | `string[]` | — |
+| checkStrictly | Cochage strict (par nœud uniquement, sans cascade ni indéterminé) | `boolean` | `false` |
+| lazy | Mode différé (appelle load au développement d'un nœud non chargé) | `boolean` | `false` |
+| load | Callback de chargement différé (resolve valide les enfants et développe, reject annule) | `(node: LhTreeNode, resolve: (children: LhTreeNode[]) => void, reject: (reason?: unknown) => void) => void` | — |
+| disabled | Désactiver tout l'arbre | `boolean` | `false` |
+| sx | Props de mise en page rapide | `SxProps` | — |
+| renderNode | Rendu de nœud personnalisé (slot scopé `#node` de plus) | `(scope: { node: LhTreeNode; level: number; expanded: boolean; selected: boolean }) => ReactNode` | — |
+| renderEmpty | Rendu vide personnalisé (slot `#empty` de plus) | `() => ReactNode` | — |
+
+## Événements
+
+| Événement | Description | Signature de callback | Équivalent Vue |
+| --- | --- | --- | --- |
+| onExpandedKeysChange | Émis lorsque les clés dépliées changent | `(keys: string[]) => void` | `update:expandedKeys` |
+| onSelectedKeysChange | Émis lorsque les clés sélectionnées changent | `(keys: string[]) => void` | `update:selectedKeys` |
+| onCheckedKeysChange | Émis lorsque les clés cochées changent | `(keys: string[]) => void` | `update:checkedKeys` |
+| onSelect | Émis après sélection / bascule d'un nœud au clic | `(key: string, node: LhTreeNode) => void` | `@select` |
+| onCheck | Émis après un changement de cochage | `(keys: string[], node: LhTreeNode) => void` | `@check` |
+| onExpand | Émis après le développement / repli d'un nœud | `(key: string, expanded: boolean) => void` | `@expand` |
+| onNodeLoad | Émis à l'arrivée des enfants chargés en différé | `(node: LhTreeNode, children: LhTreeNode[]) => void` | `@node-load` |
+
+:::tip[Contrôlé / non contrôlé]
+Les trois états de clés (dépliées / sélectionnées / cochées) sont indépendants : passer un tableau de clés le rend contrôlé, passer `default*Keys` utilise l'état interne non contrôlé, et les callbacks de changement se déclenchent dans les deux modes. Les `v-model:expanded-keys` etc. de plus se mappent sur le trio React idiomatique « prop contrôlée + valeur par défaut + callback onXxxChange », avec la même sémantique.
+:::
+
+## LhTreeNode
+
+| Champ | Description | Type |
+| --- | --- | --- |
+| key | Clé unique | `string` |
+| label | Texte affiché | `string` |
+| children | Nœuds enfants | `LhTreeNode[]` |
+| disabled | Désactivé | `boolean` |
+| isLeaf | Feuille ou non (déduit de children ; les branches différées doivent mettre `false`) | `boolean` |
+
+## Accessibilité
+
+- `role="tree"` + `role="treeitem"`, avec `aria-level` / `aria-expanded` / `aria-selected` / `aria-disabled` entièrement exposés
+- Case à cocher : `role="checkbox"` + `aria-checked` (`mixed` en état indéterminé)
+- Clavier (motif tree de l'APG) : ↑/↓ se déplace entre les éléments (en ignorant les désactivés, en boucle), → déplie ou entre dans le premier enfant, ← replie ou remonte au parent, Home/End saute au premier/dernier, Enter active, Space coche (avec `showCheckbox`) ou active ; roving tabindex
+
+## ref
+
+`forwardRef<HTMLDivElement>` — l'élément racine.
+
+## Styles
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/tree'
+```

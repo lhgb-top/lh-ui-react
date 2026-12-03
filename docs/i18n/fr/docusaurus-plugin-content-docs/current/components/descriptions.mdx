@@ -1,0 +1,97 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import DescriptionsBasic from '@site/demos/descriptions/basic'
+
+# Descriptions
+
+Affichage groupé de paires clé-valeur (libellé + contenu) avec nombre de colonnes par ligne, fusion de colonnes et disposition tabulaire avec bordure. Isomorphe à `LhDescriptions` de lh-ui-plus : le tableau `items` de plus se spécialise en composant enfant `LhDescriptionsItem` dans React, et la normalisation des lignes partage les mêmes fonctions pures du cœur share.
+
+## Utilisation de base
+
+<DemoBlock title="Utilisation de base">
+  <DescriptionsBasic />
+</DemoBlock>
+
+```tsx
+import { LhDescriptions, LhDescriptionsItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhDescriptions title="Fiche de l'œuvre">
+      <LhDescriptionsItem label="Œuvre">Panorama du fleuve au printemps</LhDescriptionsItem>
+      <LhDescriptionsItem label="Artiste">Mobai</LhDescriptionsItem>
+      <LhDescriptionsItem label="Style">Xieyi (touche libre)</LhDescriptionsItem>
+      <LhDescriptionsItem label="Notes" span={2}>
+        Montagnes lointaines estompées à l'encre claire, premier plan ponctué d'encre dense.
+      </LhDescriptionsItem>
+    </LhDescriptions>
+  )
+}
+```
+
+## Avec bordure et fusion de colonnes
+
+`border` bascule la disposition tabulaire ; `column` fixe le nombre de colonnes d'éléments par ligne ; le `span` d'un élément fusionne des colonnes — au-delà de la largeur restante de la ligne, il est ramené à celle-ci, les lignes pleines passent automatiquement à la ligne suivante, et la dernière ligne incomplète est complétée par un élément de remplissage.
+
+```tsx
+import { LhDescriptions, LhDescriptionsItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhDescriptions title="Avec bordure (deux colonnes)" border column={2}>
+      <LhDescriptionsItem label="Œuvre">Panorama du fleuve au printemps</LhDescriptionsItem>
+      <LhDescriptionsItem label="Artiste">Mobai</LhDescriptionsItem>
+      <LhDescriptionsItem label="Notes" span={2}>Encre claire au loin, points denses au près.</LhDescriptionsItem>
+    </LhDescriptions>
+  )
+}
+```
+
+## Correspondance d'API avec plus
+
+Le tableau de données `items` et les slots de plus fusionnent sous forme de composant enfant dans React :
+
+| plus | React |
+| --- | --- |
+| Le triplet label / value / span du tableau `items` | `<LhDescriptionsItem label span>Contenu</LhDescriptionsItem>` |
+| Le slot nommé `#title` | La prop `title` (`ReactNode`) |
+| Les slots scopés `item-*` (contenu personnalisé) | Les children de `LhDescriptionsItem` (`ReactNode`) |
+
+## LhDescriptions Props
+
+| Prop | Description | Type | Défaut |
+| --- | --- | --- | --- |
+| title | Titre de la liste de descriptions (ReactNode, fusionne le slot `#title` de plus) | `ReactNode` | — |
+| column | Nombre de colonnes d'éléments par ligne | `number` | `3` |
+| border | Afficher la bordure | `boolean` | `false` |
+| sx | Props de mise en page abrégée | `SxProps` | — |
+
+### LhDescriptionsItem Props
+
+| Prop | Description | Type | Défaut |
+| --- | --- | --- | --- |
+| label | Libellé de l'élément (rendu comme `<dt>`) | `string` | — |
+| span | Nombre de colonnes occupées (ramené s'il dépasse column ou la largeur restante) | `number` | `1` |
+| children | Contenu de l'élément (rendu comme `<dd>`, fusionne le value de plus et le slot scopé par élément) | `ReactNode` | — |
+
+## Règles de découpage en lignes et de fusion
+
+Les lignes sont normalisées par la fonction pure `buildDescriptionRows` du cœur share (même source que plus) : `span` vaut 1 par défaut, les valeurs invalides (non numériques / ≤ 0) sont traitées comme 1 ; au-delà de la largeur restante de la ligne, il est ramené à celle-ci (au moins 1 colonne) ; les lignes pleines passent automatiquement à la ligne ; la dernière ligne incomplète est complétée par le remplisseur `lh-descriptions__filler`.
+
+:::tip[Collecte des éléments]
+Les éléments sont collectés via `React.Children` : le regroupement par Fragment et le rendu conditionnel (`{cond && <LhDescriptionsItem />}`) sont aplatis, et les enfants qui ne sont pas des `LhDescriptionsItem` sont ignorés. `LhDescriptionsItem` est un composant descripteur qui ne rend aucun DOM lui-même — la disposition des lignes et le bridage de fusion doivent être calculés ligne entière par ligne entière, la structure dl / dt / dd est donc rendue par `LhDescriptions`.
+:::
+
+## Accessibilité
+
+Structure sémantique de liste de descriptions : chaque ligne est un `<dl>`, les libellés sont des `<dt>` et les contenus des `<dd>`, lus par les lecteurs d'écran avec la sémantique de liste de descriptions ; l'élément de remplissage porte `aria-hidden="true"` et sort de l'arbre du lecteur d'écran. Les marges par défaut du navigateur sur `dl` / `dt` / `dd` sont annulées par la source de styles et ne perturbent pas les lignes flex.
+
+## ref
+
+`forwardRef<HTMLDivElement>` — l'élément racine. `LhDescriptionsItem` est un composant descripteur : il ne rend aucun DOM et ne transmet pas de ref.
+
+## Styles
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/descriptions'
+```

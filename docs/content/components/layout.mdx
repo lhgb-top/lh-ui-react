@@ -1,0 +1,80 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import LayoutBasic from '@site/demos/layout/basic'
+
+# Layout 布局
+
+页面级骨架：`LhLayout` + `LhLayoutHeader` / `LhLayoutAside` / `LhLayoutMain` / `LhLayoutFooter`，全部使用语义标签（`header` / `aside` / `main` / `footer`），landmark 由标签天然获得。
+
+## 基础用法
+
+<DemoBlock title="上中下布局">
+  <LayoutBasic />
+</DemoBlock>
+
+```tsx
+import { LhLayout, LhLayoutHeader, LhLayoutMain, LhLayoutFooter } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhLayout direction="vertical">
+      <LhLayoutHeader>页头</LhLayoutHeader>
+      <LhLayoutMain>内容区</LhLayoutMain>
+      <LhLayoutFooter>页脚</LhLayoutFooter>
+    </LhLayout>
+  )
+}
+```
+
+## 侧栏布局
+
+`direction` 显式控制子项排列方向：默认 `horizontal`（并排），也可手动指定 `vertical`（堆叠）。含 `LhLayoutAside` 时父级自动切换为垂直方向（页头在上、侧栏与内容并排）。
+
+```tsx
+import {
+  LhLayout,
+  LhLayoutHeader,
+  LhLayoutAside,
+  LhLayoutMain,
+  LhLayoutFooter,
+} from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhLayout direction="vertical">
+      <LhLayoutHeader>页头</LhLayoutHeader>
+      <LhLayout>
+        <LhLayoutAside width={140} ariaLabel="侧边导航">
+          侧栏
+        </LhLayoutAside>
+        <LhLayoutMain>内容区</LhLayoutMain>
+      </LhLayout>
+      <LhLayoutFooter>页脚</LhLayoutFooter>
+    </LhLayout>
+  )
+}
+```
+
+## LhLayout Props
+
+| 属性 | 说明 | 类型 | 可选值 | 默认值 |
+| --- | --- | --- | --- | --- |
+| direction | 排列方向（含 Aside 时自动为 vertical） | `'horizontal' \| 'vertical'` | — | `'horizontal'` |
+| sx | 快速布局属性 | `SxProps` | — | — |
+
+## LhLayoutAside Props
+
+| 属性 | 说明 | 类型 | 可选值 | 默认值 |
+| --- | --- | --- | --- | --- |
+| width | 侧栏宽度 | `number \| string` | — | — |
+| ariaLabel | 无障碍名称（landmark 命名） | `string` | — | — |
+| sx | 快速布局属性 | `SxProps` | — | — |
+
+:::tip[无障碍]
+全部使用语义标签，`header` / `main` / `footer` / `aside` 直接映射到 landmark role，无需额外 ARIA；多个 `aside` 时建议用 `ariaLabel` 区分（如「侧边导航」「相关链接」）。
+:::
+
+## 样式
+
+```ts
+import '@lh-ui/react/style/layout'
+```

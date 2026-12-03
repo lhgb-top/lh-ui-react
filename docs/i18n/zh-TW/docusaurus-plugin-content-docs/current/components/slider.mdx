@@ -1,0 +1,57 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SliderBasic from '@site/demos/slider/basic'
+
+# Slider 滑塊
+
+在數值區間內透過拖動滑塊或鍵盤步進選擇數值：單滑塊 / 雙滑塊區間 / 刻度標記 / 數值顯示。
+
+## 基礎用法
+
+<DemoBlock title="基礎用法">
+  <SliderBasic />
+</DemoBlock>
+
+第一行為單滑塊受控用法；第二行 `range` 開啟雙滑塊區間模式；第三行 `step` 限制步長並配合 `showInput` 顯示當前值、`disabled` 停用；第四行 `size` 切換尺寸；第五行 `marks` 渲染刻度標記。
+
+```tsx
+import { useState } from 'react'
+import { LhSlider } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState(30)
+
+  return <LhSlider value={value} onChange={setValue} />
+}
+```
+
+## LhSlider Props
+
+| 屬性 | 說明 | 類型 | 可選值 | 預設值 |
+| --- | --- | --- | --- | --- |
+| value | 受控值（range 傳二元組） | `number \| [number, number]` | — | — |
+| defaultValue | 非受控預設值 | `number \| [number, number]` | — | `min`（range 為 `[min, (min + max) / 2]`） |
+| min | 最小值 | `number` | — | `0` |
+| max | 最大值 | `number` | — | `100` |
+| step | 步長 | `number` | — | `1` |
+| disabled | 停用 | `boolean` | — | `false` |
+| range | 雙滑塊區間模式 | `boolean` | — | `false` |
+| showInput | 顯示當前值文字 | `boolean` | — | `false` |
+| size | 尺寸 | `string` | small / medium / large | `medium` |
+| marks | 刻度標記（鍵為數值，值為文案） | `Record<number, string>` | — | — |
+| sx | 快速佈局屬性 | `SxProps` | — | — |
+
+## LhSlider 事件
+
+| 事件 | 說明 | 回呼簽名 | Vue 對照 |
+| --- | --- | --- | --- |
+| onChange | 值變化（鍵盤每鍵觸發；拖拽在指標抬起時提交） | `(value: number \| [number, number]) => void` | `@update:modelValue` / `@change` |
+
+:::tip[無障礙]
+每個滑塊是 `role="slider"`，輸出 `aria-valuemin/max/now` 與值文字（range 模式兩端分別標註「起始滑塊 / 結束滑塊」）。鍵盤：方向鍵按 step 步進、PageUp/PageDown 大步進、Home/End 直達極值；range 模式下鍵盤不越過另一端，焦點所在滑塊與被修改的值始終一致。
+:::
+
+## 樣式
+
+```ts
+import '@lh-ui/react/style/slider'
+```

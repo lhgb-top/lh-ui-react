@@ -1,0 +1,97 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ImageBasic from '@site/demos/image/basic'
+
+# Image 이미지
+
+로드 실패 플레이스홀더가 있는 이미지 컴포넌트로, 전체 화면 미리보기(확대 / 회전 / 여러 이미지 전환)를 선택적으로 지원합니다. 네이티브 `loading="lazy"` + `decoding="async"`.
+
+## 기본 사용법
+
+<DemoBlock title="기본 사용법">
+  <ImageBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhImage, LhImageViewer } from '@lh-ui/react'
+
+export default function Demo() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <LhImage src="/images/ink.png" alt="샘플 이미지" sx={{ w: 240, h: 140 }} />
+      <LhImage src="/missing.png" alt="샘플 이미지" />
+      <LhImage src="/images/ink.png" alt="샘플 이미지" fit="contain" sx={{ w: 110, h: 80 }} />
+      <LhImage src="/images/ink.png" alt="샘플 이미지" lazy />
+      <LhImage
+        src="/images/thumb.png"
+        alt="미리보기 가능한 이미지"
+        preview
+        previewSrcList={['/images/a.png', '/images/b.png']}
+      />
+      {open && (
+        <LhImageViewer
+          images={['/images/a.png', '/images/b.png']}
+          initialIndex={1}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  )
+}
+```
+
+## LhImage Props
+
+| 속성 | 설명 | 타입 | 선택값 | 기본값 |
+| --- | --- | --- | --- | --- |
+| src | 이미지 주소 | `string` | — | — |
+| alt | 대체 텍스트(a11y 강제, TS 레벨에서 필수) | `string` | — | — |
+| fit | 자르기 모드(네이티브 object-fit) | `'contain' \| 'cover' \| 'fill' \| 'none' \| 'scale-down'` | — | `'cover'` |
+| preview | 클릭 미리보기 여부 | `boolean` | — | `false` |
+| previewSrcList | 미리보기 이미지 목록(미지정 시 `[src]`로 축소) | `string[]` | — | — |
+| lazy | 네이티브 지연 로딩(뷰포트 진입 시 로드) | `boolean` | — | `false` |
+| error | 로드 실패 플레이스홀더 내용(plus의 `#error` 슬롯에 대응) | `ReactNode` | — | 언어 팩의「로드 실패」 |
+| sx | 빠른 레이아웃 속성 | `SxProps` | — | — |
+
+## LhImageViewer Props
+
+전체 화면 이미지 뷰어는 독립적으로 내보냅니다: **렌더링되는 순간 열립니다**(plus의 `teleport` + `v-if`와 동형). 표시 여부는 부모의 조건부 렌더링으로 제어합니다.
+
+| 속성 | 설명 | 타입 | 선택값 | 기본값 |
+| --- | --- | --- | --- | --- |
+| images | 미리보기 이미지 목록 | `string[]` | — | — |
+| initialIndex | 초기 미리보기 이미지 인덱스 | `number` | — | `0` |
+| sx | 빠른 레이아웃 속성(미리보기 이미지에 적용) | `SxProps` | — | — |
+
+## LhImage 이벤트
+
+| 이벤트 | 설명 | 콜백 시그니처 | Vue 대응 |
+| --- | --- | --- | --- |
+| onLoad | 이미지 로드 성공 시 발생 | `(event: SyntheticEvent<HTMLImageElement>) => void` | `@load` |
+| onError | 이미지 로드 실패 시 발생(실패 플레이스홀더로 전환) | `(event: SyntheticEvent<HTMLImageElement>) => void` | `@error` |
+
+## LhImageViewer 이벤트
+
+| 이벤트 | 설명 | 콜백 시그니처 | Vue 대응 |
+| --- | --- | --- | --- |
+| onClose | 미리보기를 닫을 때 발생(닫기 버튼 / Esc) | `() => void` | `@close` |
+| onSwitch | 이미지를 전환할 때 발생(방향키 포함) | `(index: number) => void` | `@switch` |
+
+:::tip[실패 플레이스홀더와 리셋]
+이미지 로드에 실패하면 전체가 실패 플레이스홀더로 대체됩니다(`error` prop 우선, 미지정 시 언어 팩의「로드 실패」). `src`가 바뀌면 실패 플래그가 자동으로 리셋되어 새 이미지를 다시 시도합니다(plus에는 이 리셋이 없으며, React 버전은 avatar의 실패 리셋 규율에 맞췄습니다).
+:::
+
+:::tip[Vue 버전과의 대응]
+`src` / `alt` / `fit` / `preview` / `previewSrcList` / `lazy` / `sx`는 lh-ui-plus의 `LhImage`와 이름·의미가 같습니다. React에는 슬롯이 없으므로 plus의 `#error` 슬롯은 `error` prop으로, `load` / `error` 이벤트는 `onLoad` / `onError`로 대응합니다. 뷰어 `LhImageViewer`는 동형(`teleport` → `createPortal`)이며, React 버전은 내부 표시 상태를 갖지 않고 렌더링되는 순간 열리므로 독립 사용 시 조건부 렌더링으로 제어하세요. plus 문서의「버튼으로 감싸 열기」방식은 React에서 state 기반으로 바꿔야 합니다.
+:::
+
+:::tip[접근성]
+`alt`는 TS 레벨에서 필수이며 대체 텍스트 없는 이미지를 차단합니다. 뷰어는 `role="dialog"` + `aria-modal="true"`, 포커스 트랩, Esc로 닫기, 방향키 전환을 지원하고 도구 모음 버튼은 모두 이름이 지정됩니다(확대 / 축소 / 회전 / 이전 / 다음 / 닫기). 확대·회전 전환 애니메이션은 `prefers-reduced-motion`을 존중합니다.
+:::
+
+## 스타일
+
+```ts
+import '@lh-ui/react/style/image'
+```

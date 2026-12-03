@@ -1,0 +1,97 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import DescriptionsBasic from '@site/demos/descriptions/basic'
+
+# Descriptions 記述リスト
+
+ラベル + 内容のキーと値のペアをグループで表示するコンポーネント。1 行あたりの列数、列スパン、ボーダー付きテーブルレイアウトに対応します。lh-ui-plus の `LhDescriptions` と同型で、plus の `items` 配列は React では `LhDescriptionsItem` 子コンポーネントに特化され、行の正規化は plus と share core の同一の純粋関数を共有します。
+
+## 基本的な使い方
+
+<DemoBlock title="基本的な使い方">
+  <DescriptionsBasic />
+</DemoBlock>
+
+```tsx
+import { LhDescriptions, LhDescriptionsItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhDescriptions title="作品プロフィール">
+      <LhDescriptionsItem label="作品名">春江万象図</LhDescriptionsItem>
+      <LhDescriptionsItem label="作者">墨白</LhDescriptionsItem>
+      <LhDescriptionsItem label="画風">写意</LhDescriptionsItem>
+      <LhDescriptionsItem label="創作ノート" span={2}>
+        遠山は淡墨で暈し、近景は濃墨で点を打ち、虚実が相生まれます。
+      </LhDescriptionsItem>
+    </LhDescriptions>
+  )
+}
+```
+
+## ボーダーと列スパン
+
+`border` でテーブルレイアウトに切り替え、`column` で 1 行あたりの項目列数を制御します。項目の `span` は列をまたいで表示できます——現在の行の残り幅を超える場合は残り幅にクランプされ、行が満たされると自動的に折り返し、最終行の余りはプレースホルダーで埋められます。
+
+```tsx
+import { LhDescriptions, LhDescriptionsItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhDescriptions title="ボーダー付き（2 列）" border column={2}>
+      <LhDescriptionsItem label="作品名">春江万象図</LhDescriptionsItem>
+      <LhDescriptionsItem label="作者">墨白</LhDescriptionsItem>
+      <LhDescriptionsItem label="創作ノート" span={2}>遠山は淡墨、近景は濃点。</LhDescriptionsItem>
+    </LhDescriptions>
+  )
+}
+```
+
+## plus との API 対応
+
+plus の `items` データ配列とスロットは React で子コンポーネント形式に統合されます。
+
+| plus | React |
+| --- | --- |
+| `items` 配列の label / value / span 三つ組 | `<LhDescriptionsItem label span>内容</LhDescriptionsItem>` |
+| `#title` 名前付きスロット | `title` プロップ（`ReactNode`） |
+| `item-*` スコープ付きスロット（項目内容のカスタマイズ） | `LhDescriptionsItem` の children（`ReactNode`） |
+
+## LhDescriptions Props
+
+| プロパティ | 説明 | 型 | デフォルト |
+| --- | --- | --- | --- |
+| title | 記述リストのタイトル（ReactNode、plus の `#title` スロットを統合） | `ReactNode` | — |
+| column | 1 行に表示する項目の列数 | `number` | `3` |
+| border | ボーダーを表示するか | `boolean` | `false` |
+| sx | 簡易レイアウトプロパティ | `SxProps` | — |
+
+### LhDescriptionsItem Props
+
+| プロパティ | 説明 | 型 | デフォルト |
+| --- | --- | --- | --- |
+| label | 項目のラベル（`<dt>` として描画） | `string` | — |
+| span | 占める列数（column や残り幅を超えるとクランプ） | `number` | `1` |
+| children | 項目の内容（`<dd>` として描画、plus の value と per-item スコープ付きスロットを統合） | `ReactNode` | — |
+
+## 行分割とスパンのルール
+
+行の分割は share core の純粋関数 `buildDescriptionRows` で正規化されます（plus と同源）：`span` のデフォルトは 1、不正な値（非数値 / ≤ 0）は 1 として扱われ、現在の行の残り幅を超える場合は残り幅にクランプ（最低 1 列）、行が満たされると自動的に折り返し、最終行の余りは `lh-descriptions__filler` プレースホルダーで埋められます。
+
+:::tip[項目の収集]
+項目は `React.Children` で収集されます：Fragment によるグループ化も条件付き描画（`{cond && <LhDescriptionsItem />}`）もフラット化され、`LhDescriptionsItem` 以外の子要素は無視されます。`LhDescriptionsItem` は記述子コンポーネントで、自身は DOM を描画しません——行レイアウトとスパンのクランプは `LhDescriptions` が行全体で計算する必要があるため、dl / dt / dd 構造は親が統一して描画します。
+:::
+
+## アクセシビリティ
+
+セマンティックな記述リスト構造：各行は `<dl>`、ラベルは `<dt>`、内容は `<dd>` で、スクリーンリーダーは記述リストのセマンティクスで読み上げます。埋め合わせのプレースホルダーは `aria-hidden="true"` を持ち、スクリーンリーダーのツリーから外れます。`dl` / `dt` / `dd` の UA デフォルトマージンはスタイルソースでリセット済みのため、flex 行を崩しません。
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— ルート要素。`LhDescriptionsItem` は記述子コンポーネントのため、DOM を描画せず ref も転送しません。
+
+## スタイル
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/descriptions'
+```

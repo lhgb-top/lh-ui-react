@@ -1,0 +1,62 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CountdownBasic from '@site/demos/countdown/basic'
+
+# Countdown
+
+Real-time countdown driven by wall-clock deltas (no drift after background switches),
+with controlled direct display and uncontrolled self-driving modes, and format tokens
+`DD / HH / mm / ss / S`.
+
+## Basic usage
+
+<DemoBlock title="Basic usage">
+  <CountdownBasic />
+</DemoBlock>
+
+```tsx
+import { LhCountdown } from '@lh-ui/react'
+
+export default function Demo() {
+  return <LhCountdown time={2 * 3600 * 1000} />
+}
+```
+
+## Countdown Props
+
+| Prop | Description | Type | Options | Default |
+| --- | --- | --- | --- | --- |
+| value | Remaining ms (controlled direct display: the component does not self-drive) | `number` | — | — |
+| time | Uncontrolled total duration ms (auto-starts on mount when autoStart) | `number` | — | — |
+| format | Format string (tokens `DD/HH/mm/ss/S`; without DD, HH carries total hours) | `string` | — | `'HH:mm:ss'` |
+| autoStart | Auto-start on mount in uncontrolled mode | `boolean` | — | `true` |
+| millisecond | Per-frame updates (recommended when showing milliseconds) | `boolean` | — | `false` |
+| disabled | Disabled (greyed and pauses ticking) | `boolean` | — | `false` |
+| ariaLabel | Accessible name (falls back to formatted text) | `string` | — | — |
+| onChange | Remaining ms changed (each tick in uncontrolled mode) | `(value: number) => void` | — | — |
+| onFinish | Countdown reached zero | `() => void` | — | — |
+| sx | Shorthand layout props | `SxProps` | — | — |
+
+## Ref (LhCountdownInstance)
+
+| Method | Description |
+| --- | --- |
+| start() | Start / resume (continues from the paused point) |
+| pause() | Pause (keeps the remaining time) |
+| reset() | Reset to the time total (restarts immediately when autoStart) |
+
+:::tip[Clock semantics]
+Remaining time is computed from wall-clock deltas (target wall clock − now), never by
+accumulated subtraction — background switching and timer throttling cause no drift;
+enable `millisecond` when showing milliseconds (16ms steps).
+:::
+
+:::tip[Accessibility]
+The root element is `role="timer"` with the accessible name taken from `ariaLabel` or
+the formatted text; digits use tabular figures (tabular-nums) so ticking does not jitter.
+:::
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/countdown'
+```

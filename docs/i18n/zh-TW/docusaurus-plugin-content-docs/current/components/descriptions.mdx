@@ -1,0 +1,108 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import DescriptionsBasic from '@site/demos/descriptions/basic'
+
+# Descriptions 描述列表
+
+成組的鍵值對資訊展示（標籤 + 內容），支援每欄列數、跨欄與帶邊框的表格佈局。
+與 lh-ui-plus 的 `LhDescriptions` 同構：plus 的 `items` 陣列在 React 特化為
+`LhDescriptionsItem` 子元件，分行歸一化與 plus 共用 share core 的同一套純函式。
+
+## 基礎用法
+
+<DemoBlock title="基礎用法">
+  <DescriptionsBasic />
+</DemoBlock>
+
+```tsx
+import { LhDescriptions, LhDescriptionsItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhDescriptions title="作品檔案">
+      <LhDescriptionsItem label="作品名">春江萬象圖</LhDescriptionsItem>
+      <LhDescriptionsItem label="作者">墨白</LhDescriptionsItem>
+      <LhDescriptionsItem label="畫風">寫意</LhDescriptionsItem>
+      <LhDescriptionsItem label="創作說明" span={2}>
+        遠山以淡墨暈染，近景用濃墨點苔，虛實相生。
+      </LhDescriptionsItem>
+    </LhDescriptions>
+  )
+}
+```
+
+## 帶邊框與跨欄
+
+`border` 切換表格佈局；`column` 控制每欄的條目欄數；條目 `span` 跨欄——超過本欄剩餘
+欄寬時鉗制到剩餘欄寬，滿欄後自動換欄，末欄不足時由佔位符補滿整欄。
+
+```tsx
+import { LhDescriptions, LhDescriptionsItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhDescriptions title="帶邊框（兩欄）" border column={2}>
+      <LhDescriptionsItem label="作品名">春江萬象圖</LhDescriptionsItem>
+      <LhDescriptionsItem label="作者">墨白</LhDescriptionsItem>
+      <LhDescriptionsItem label="創作說明" span={2}>遠山淡墨，近景濃點。</LhDescriptionsItem>
+    </LhDescriptions>
+  )
+}
+```
+
+## 與 plus 的 API 對照
+
+plus 的 `items` 資料陣列與插槽在 React 合併為子元件形態：
+
+| plus | React |
+| --- | --- |
+| `items` 陣列的 label / value / span 三元組 | `<LhDescriptionsItem label span>內容</LhDescriptionsItem>` |
+| `#title` 具名插槽 | `title` prop（`ReactNode`） |
+| `item-*` 作用域插槽（自訂條目內容） | `LhDescriptionsItem` 的 children（`ReactNode`） |
+
+## LhDescriptions Props
+
+| 屬性 | 說明 | 型別 | 預設值 |
+| --- | --- | --- | --- |
+| title | 描述列表標題（ReactNode，對齊 plus 的 `#title` 插槽） | `ReactNode` | — |
+| column | 每欄展示的條目欄數 | `number` | `3` |
+| border | 是否顯示邊框 | `boolean` | `false` |
+| sx | 快速佈局屬性 | `SxProps` | — |
+
+### LhDescriptionsItem Props
+
+| 屬性 | 說明 | 型別 | 預設值 |
+| --- | --- | --- | --- |
+| label | 條目標籤（渲染為 `<dt>`） | `string` | — |
+| span | 佔據的欄數（超出 column 或剩餘欄寬會被鉗制） | `number` | `1` |
+| children | 條目內容（渲染為 `<dd>`，對齊 plus 的 value 與 per-item 作用域插槽） | `ReactNode` | — |
+
+## 分欄與跨欄規則
+
+分行由 share core 的純函式 `buildDescriptionRows` 歸一化（與 plus 同源）：`span` 預設為 1，
+非法值（非數字 / ≤ 0）按 1 處理；超過本欄剩餘欄寬時鉗制到剩餘欄寬（至少佔 1 欄）；
+滿欄後自動換欄；最後一欄不足時渲染 `lh-descriptions__filler` 佔位補滿整欄。
+
+:::tip[條目收集]
+條目經 `React.Children` 收集：Fragment 分組與條件渲染（`{cond && <LhDescriptionsItem />}`）
+都會被拍平處理，非 `LhDescriptionsItem` 的子元素會被忽略。`LhDescriptionsItem` 是
+描述符元件，自身不渲染任何 DOM——欄佈局與跨欄鉗制必須由 `LhDescriptions` 整欄計算，
+故 dl / dt / dd 結構由父級統一渲染。
+:::
+
+## 無障礙
+
+語意化描述列表結構：每欄為 `<dl>`，標籤為 `<dt>`、內容為 `<dd>`，讀屏器按描述列表
+語意朗讀；補位元素帶 `aria-hidden="true"` 移出讀屏樹。`dl` / `dt` / `dd` 的 UA 預設
+外邊距已由樣式源歸零，不會頂亂 flex 欄。
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— 根元素。`LhDescriptionsItem` 是描述符元件，
+不渲染 DOM、不轉發 ref。
+
+## 樣式
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/descriptions'
+```

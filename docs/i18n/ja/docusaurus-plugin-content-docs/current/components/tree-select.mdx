@@ -1,0 +1,92 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TreeSelectBasic from '@site/demos/tree-select/basic'
+
+# TreeSelect ツリーセレクト
+
+ドロップダウントリガー + ツリーパネルを組み合わせたセレクター：単一選択は `string` を、複数選択（チェックボックス）は `string[]` を返します。
+
+## 基本的な使い方
+
+<DemoBlock title="単一選択 / 複数選択">
+  <TreeSelectBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhTreeSelect } from '@lh-ui/react'
+import type { LhTreeNode } from '@lh-ui/react'
+
+const data: LhTreeNode[] = [
+  {
+    key: 'frontend',
+    label: 'フロントエンド',
+    children: [
+      { key: 'vue', label: 'Vue' },
+      { key: 'react', label: 'React' },
+    ],
+  },
+  {
+    key: 'backend',
+    label: 'バックエンド',
+    children: [{ key: 'node', label: 'Node' }],
+  },
+]
+
+export default function Demo() {
+  const [value, setValue] = useState<string>()
+
+  return (
+    <LhTreeSelect
+      data={data}
+      value={value}
+      placeholder="技術スタックを選択"
+      onChange={(next) => setValue(next as string | undefined)}
+    />
+  )
+}
+```
+
+## TreeSelect Props
+
+| プロパティ | 説明 | 型 | 値 | デフォルト |
+| --- | --- | --- | --- | --- |
+| data | ツリーデータ | `LhTreeNode[]` | — | `[]` |
+| value | 制御値（単一選択 string / 複数選択 string[]） | `string \| string[]` | — | — |
+| defaultValue | 非制御のデフォルト値 | `string \| string[]` | — | — |
+| multiple | 複数選択（チェックボックスを表示、値はチェック済みキーの配列） | `boolean` | — | `false` |
+| disabled | 無効化 | `boolean` | — | `false` |
+| placeholder | プレースホルダー | `string` | — | 言語パックのフォールバック |
+| teleported | パネルを body にマウントするか（false はその場描画） | `boolean` | — | `true` |
+| sx | 簡易レイアウトプロパティ | `SxProps` | — | — |
+
+### LhTreeNode
+
+| プロパティ | 説明 | 型 |
+| --- | --- | --- |
+| key | 一意キー | `string` |
+| label | 表示テキスト | `string` |
+| children | 子ノード | `LhTreeNode[]` |
+| disabled | このノードを無効化（無効なサブツリーは連動チェックの対象外） | `boolean` |
+| isLeaf | 葉マーク（未指定なら children から推測） | `boolean` |
+
+## TreeSelect イベント
+
+| イベント | 説明 | コールバックシグネチャ | Vue 対応 |
+| --- | --- | --- | --- |
+| onChange | 選択変更時（単一選択 `string` / 複数選択 `string[]`；単一選択のクリアは `undefined`） | `(value: string \| string[] \| undefined) => void` | `update:modelValue` / `@change` |
+
+## キーボード操作
+
+トリガーは実際の `<button>` で、`aria-haspopup="tree"` と `aria-expanded` が開閉状態を示し、Enter / Space はネイティブなボタン活性化を使います。パネルは `role="listbox"`（複数選択時は `aria-multiselectable` を付与）で、内部は LhTree の APG tree pattern キーボードナビゲーション：上下キーでフォーカス移動、右キーで展開 / 子へ移動、左キーで折りたたみ / 親へ戻る、`Home` / `End` で先頭と末尾へジャンプ、`Enter` で選択、複数選択時の `Space` でチェックします。コンポーネントの外側のクリックまたは `Escape` で閉じ、閉じたらフォーカスはトリガーに戻ります。
+
+操作の約束事：単一選択では非葉ノードの最初のクリックは展開のみ（展開済みの親ノードを再度クリックして初めて選択）。複数選択では値はチェックボックスのみで駆動し、パネルは開いたまま連続でチェックでき、親子のチェックは連動します（無効なサブツリーはスキップ）。
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— ルート要素。`LhTreeSelectInstance` は `open()` / `close()` / `toggle()` / `clear()` / `isOpen` を公開します。
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/tree-select'
+```

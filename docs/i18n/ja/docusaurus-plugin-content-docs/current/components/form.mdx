@@ -71,7 +71,7 @@ export default function Demo() {
 | model | フォームデータオブジェクト（必須） | `Record<string, unknown>` | — |
 | rules | バリデーションルール。キーはフィールド名 | `Record<string, LhFormRule[]>` | — |
 | labelWidth | ラベルの幅 | `string \| number` | — |
-| labelPosition | ラベルの位置 | `'left' \| 'right' \| 'top'` | `'right'` |
+| labelPosition | ラベルの位置（left / right=コントロールの左側に置いたラベルの文字揃え；top=上部；bottom=ラベルはコントロールの下に配置） | `'left' \| 'right' \| 'top' \| 'bottom'` | `'right'` |
 | inline | インラインレイアウト | `boolean` | `false` |
 | disabled | すべての子項目を無効化 | `boolean` | `false` |
 | size | 子項目のサイズ | `'large' \| 'middle' \| 'small'` | ConfigProvider に準拠 |

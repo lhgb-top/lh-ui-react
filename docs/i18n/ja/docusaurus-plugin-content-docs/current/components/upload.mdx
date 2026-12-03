@@ -1,0 +1,105 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import UploadBasic from '@site/demos/upload/basic'
+
+# Upload アップロード
+
+ネイティブの `<input type="file">` 駆動 + ドラッグ＆ドロップエリア。**アップロードリクエストは利用者側で `request` prop として提供します**（ライブラリはランタイム依存ゼロ、HTTP クライアントは内蔵しません）。
+
+## 基本の使い方
+
+<DemoBlock title="Upload アップロード">
+  <UploadBasic />
+</DemoBlock>
+
+```tsx
+import { LhUpload } from '@lh-ui/react'
+
+export default function Demo() {
+  return <LhUpload maxSize={1024 * 1024} accept={['.png', '.jpg']} />
+}
+```
+
+`accept` はカンマ区切りの文字列も使えます（例：`accept=".png,.jpg"`）。
+
+## ドラッグ＆ドロップ + カスタムリクエスト
+
+`request` は `{ file, onProgress }` を受け取り `Promise<{ url?: string }>` を返します：進捗は
+`onProgress` コールバックで駆動します（実際の XHR アップロードでは利用者側の `onprogress`
+イベント内で呼び出せます）。成功時はサーバーの URL で resolve、失敗時は throw します。
+
+```tsx
+import { LhUpload } from '@lh-ui/react'
+import type { LhUploadRequest } from '@lh-ui/react'
+
+const fakeRequest: LhUploadRequest = ({ file, onProgress }) =>
+  new Promise((resolve) => {
+    let percent = 0
+    const timer = setInterval(() => {
+      percent += 20
+      onProgress(percent)
+      if (percent >= 100) {
+        clearInterval(timer)
+        resolve({ url: `https://example.com/${file.name}` })
+      }
+    }, 200)
+  })
+
+export default function Demo() {
+  return <LhUpload drag multiple request={fakeRequest} />
+}
+```
+
+## 無効化と個数上限
+
+`disabled` でアップロードを無効化し、`maxCount` でアップロードできるファイル数の上限を指定します。
+
+```tsx
+import { LhUpload } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhUpload disabled />
+      <LhUpload maxCount={2} />
+    </>
+  )
+}
+```
+
+## LhUpload Props
+
+| プロパティ | 説明 | 型 | 選択肢 | デフォルト |
+| --- | --- | --- | --- | --- |
+| children | トリガー領域のカスタムコンテンツ（plus の default スロットに対応） | `ReactNode` | — | — |
+| multiple | 複数選択を許可 | `boolean` | — | `false` |
+| drag | ドラッグ＆ドロップエリア | `boolean` | — | `false` |
+| disabled | 無効 | `boolean` | — | `false` |
+| accept | 許可する拡張子 / MIME。配列（`['.png', 'image/*']`）とカンマ区切り文字列（`'.png,.jpg'`）の両方に対応 | `string \| string[]` | — | — |
+| maxSize | 1 ファイルあたりのサイズ上限（バイト） | `number` | — | `5 * 1024 * 1024`（`LH_UPLOAD_MAX_SIZE`） |
+| maxCount | 個数上限（0 は無制限） | `number` | — | `0` |
+| request | アップロードリクエスト関数（未指定ならローカル選択とバリデーションのみ） | `(options: { file: File; onProgress: (percent: number) => void }) => Promise<{ url?: string }>` | — | — |
+| onChange | ファイルリスト変化時に発火（ファイル追加・アップロード完了・削除後） | `(files: LhUploadFile[]) => void` | — | — |
+| onSuccess | 単一ファイルのアップロード成功後に発火 | `(file: LhUploadFile) => void` | — | — |
+| onError | 単一ファイルのアップロード失敗後に発火 | `(file: LhUploadFile, reason: string) => void` | — | — |
+| onRemove | ファイル削除後に発火 | `(uid: string) => void` | — | — |
+| sx | レイアウト簡易指定 | `SxProps` | — | — |
+
+:::tip[Vue 版との対応]
+`multiple` / `drag` / `disabled` / `accept` / `maxSize` / `maxCount` / `request` は lh-ui-plus の
+`LhUpload` と同名同義です。plus の `@change` / `@success` / `@error` / `@remove` の各 emit は
+`onChange` / `onSuccess` / `onError` / `onRemove` に対応し、default スロットは `children` に統合されます。
+:::
+
+:::tip[アクセシビリティ]
+ネイティブの `<input type="file">` は視覚的に非表示ですがアクセシビリティツリーには残ります
+（`aria-label` で命名）。トリガーは `role="button"` + `tabindex` を持ち、Enter / Space でファイル
+選択を開き、無効時は `aria-disabled` で操作対象から外れます。アップロード中のファイル項には
+`role="progressbar"` と `aria-valuenow` / `aria-valuemin` / `aria-valuemax` を内包し、バリデーション
+失敗は `role="alert"` で通知します。各削除ボタンは「削除 + ファイル名」で命名されています。
+:::
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/upload'
+```

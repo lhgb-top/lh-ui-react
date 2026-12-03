@@ -1,0 +1,56 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import RateBasic from '@site/demos/rate/basic'
+
+# Rate
+
+Valoración por estrellas: visualización de solo lectura, valoración interactiva, medias estrellas, carácter y cantidad personalizados.
+
+## Uso básico
+
+<DemoBlock title="Uso básico">
+  <RateBasic />
+</DemoBlock>
+
+La primera fila es la valoración interactiva; en la segunda fila `allowHalf` habilita las medias estrellas (clicar la mitad izquierda cuenta 0.5) y `readonly` muestra una valoración de solo lectura que emite el texto de puntuación con `showScore`; la tercera fila muestra `max` para la cantidad de estrellas, `disabled` para bloquear la interacción y `character` para sustituir la estrella por cualquier símbolo.
+
+```tsx
+import { useState } from 'react'
+import { LhRate } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState(3)
+
+  return <LhRate value={value} onChange={setValue} />
+}
+```
+
+## LhRate Props
+
+| Propiedad | Descripción | Tipo | Opciones | Por defecto |
+| --- | --- | --- | --- | --- |
+| value | Valor de valoración controlado | `number` | — | — |
+| defaultValue | Valoración por defecto no controlada | `number` | — | `0` |
+| max | Número máximo de estrellas | `number` | — | `5` |
+| allowHalf | Permitir medias estrellas | `boolean` | — | `false` |
+| readonly | Solo lectura (emite el texto de estrellas para lectores de pantalla) | `boolean` | — | `false` |
+| disabled | Desactivado | `boolean` | — | `false` |
+| character | Carácter personalizado | `string` | — | `★` |
+| showScore | Mostrar texto de puntuación | `boolean` | — | `false` |
+| scoreTemplate | Plantilla de puntuación (marcador `{n}`) | `string` | — | `rate.stars` del locale |
+| sx | Propiedades de maquetación rápida | `SxProps` | — | — |
+
+## Eventos de LhRate
+
+| Evento | Descripción | Firma del callback | Equivalente en Vue |
+| --- | --- | --- | --- |
+| onChange | Cambio de valoración (se activa tanto por clic como por teclado) | `(value: number) => void` | `@update:modelValue` / `@change` |
+
+:::tip[Accesibilidad]
+El modo interactivo es un `role="radiogroup"` de botones reales enfocables (roving tabindex): las flechas ajustan la valoración (pasos de 0.5 en modo de media estrella), Home la pone a 0, End la llena al máximo. El modo de solo lectura emite `role="img"` + `aria-label` (p. ej. «4.5 estrellas») para los lectores de pantalla.
+:::
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/rate'
+```

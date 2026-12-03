@@ -1,0 +1,82 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ImagePreviewBasic from '@site/demos/image-preview/basic'
+
+# ImagePreview
+
+Visor de imágenes a pantalla completa (`createPortal` en `document.body`): una capa (`lh-image-preview__overlay`), un ámbito de gestos (`lh-image-preview__wrapper`) que porta la imagen (`lh-image-preview__image`, `transform: translate() scale()`), un indicador de índice (`lh-image-preview__index`), un botón de cierre (`lh-image-preview__close`) y los botones de escritorio anterior/siguiente (`lh-image-preview__nav--prev` / `--next`). Toda la aritmética de índices, el recorte y las máscaras se consumen de las funciones puras de `@lh-ui/share/core/image-preview`, por lo que la semántica es idéntica en todas las plataformas.
+
+- La visibilidad la controla `modelValue`: `>= 0` es el índice de la imagen abierta; `-1` (o sin pasar) significa cerrado. `onIndexChange` se dispara en cualquier cambio de índice (paginación y apertura desde cerrado); cualquier ruta de cierre (tocar la capa, `Esc`, botón de cierre, `close()` imperativo) dispara `onClose`.
+- El manejador imperativo (`LhImagePreviewRef`) expone `open(index?)` (por defecto `0`, normalizado con `resolveImagePreviewIndex`) y `close()`, por lo que funciona en modo no controlado sin `modelValue`.
+- Gestos (forma auto-dibujada de web): arrastrar para desplazar cuando `scale > 1` (recortado con `clampPan` al soltar), deslizamiento horizontal para paginar cuando `scale === 1` (umbral de 50px), zoom con la rueda (`clampScale`, limitado por `minZoom` / `maxZoom`), zoom con dos dedos (proporción de distancia de punteros) y navegación por teclado (`←` / `→` pagina, `Esc` cierra) una vez el visor tiene el foco.
+
+## Uso básico
+
+<DemoBlock title="ImagePreview (ref imperativo / modelValue controlado / sin bucle)">
+  <ImagePreviewBasic />
+</DemoBlock>
+
+```tsx
+import { useRef } from 'react'
+import { LhImagePreview, type LhImagePreviewRef } from '@lh-ui/react'
+
+const IMAGES = ['ink-1.jpg', 'ink-2.jpg', 'ink-3.jpg']
+
+export default function Demo() {
+  const ref = useRef<LhImagePreviewRef>(null)
+  return (
+    <>
+      <button type="button" onClick={() => ref.current?.open(0)}>
+        打开预览
+      </button>
+      <LhImagePreview ref={ref} images={IMAGES} />
+    </>
+  )
+}
+```
+
+## modelValue controlado
+
+```tsx
+const [index, setIndex] = useState(-1)
+
+<LhImagePreview
+  images={IMAGES}
+  modelValue={index}
+  onIndexChange={setIndex}
+  onClose={() => setIndex(-1)}
+/>
+```
+
+## API de ImagePreview
+
+| Prop | Descripción | Tipo | Predeterminado |
+| --- | --- | --- | --- |
+| images | Lista de urls de imágenes (una lista vacía nunca se abre) | `string[]` | `[]` |
+| modelValue | Índice actual (-1 / omitido = cerrado) | `number` | `-1` |
+| loop | Paginación en bucle | `boolean` | `true` |
+| showIndex | Mostrar el indicador de índice | `boolean` | `true` |
+| swipeDuration | Duración de la transición de deslizamiento / desplazamiento en ms | `number` | `300` |
+| closeOnPressOverlay | Cerrar al hacer clic en la capa | `boolean` | `true` |
+| showClose | Mostrar el botón de cierre de escritorio | `boolean` | `true` |
+| minZoom | Zoom mínimo | `number` | `1` |
+| maxZoom | Zoom máximo | `number` | `3` |
+| label | Nombre accesible (aria-label; por defecto `图片预览 第 i / N 张`) | `string` | — |
+| sx | Props rápidas de layout | `LhSxProps` | — |
+| onIndexChange | Se dispara en cualquier cambio de índice (paginación, apertura) | `(index: number) => void` | — |
+| onClose | Se dispara en cualquier ruta de cierre (capa / Esc / botón / `close()`) | `() => void` | — |
+
+## Manejador imperativo
+
+```ts
+export interface LhImagePreviewRef {
+  /** Open at index (defaults to 0, normalized by resolveImagePreviewIndex) */
+  open: (index?: number) => void
+  /** Close (sets index to -1 and fires onClose) */
+  close: () => void
+}
+```
+
+## Accesibilidad
+
+- La raíz del portal lleva `role="dialog"` y `aria-modal="true"`, con `aria-label` de `getImagePreviewAria` (gana el `label` personalizado; en caso contrario `图片预览 第 i / N 张`); se enfoca al abrir para que las flechas y `Esc` caigan en el visor.
+- Los botones de navegación y cierre llevan `aria-label` (claves de locale `image.prev` / `image.next` / `image.close`) y se ocultan cuando el índice objetivo es `-1` (límite de una lista sin bucle o una sola imagen).

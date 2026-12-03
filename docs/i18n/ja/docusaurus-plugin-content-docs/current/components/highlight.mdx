@@ -1,0 +1,62 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import HighlightBasic from '@site/demos/highlight/basic'
+
+# Highlight
+
+キーワードハイライト：`@lh-ui/share/core/highlight` の `splitByKeywords` で本文を plain / hit セグメントに分割し（デフォルトは大小文字正規化、重複キーワードは最長一致、正規メタ文字はエスケープ）、ヒットを `<mark class="lh-highlight__mark">` として描画します。ロジックはすべて `@lh-ui/share/core/highlight` の純関数を消費するため、分割セマンティクスは全端で完全に一致します。
+
+## 基本的な使い方
+
+<DemoBlock title="Highlight（単一キーワード / 複数キーワード / 大小文字区別 / 切り詰め）">
+  <HighlightBasic />
+</DemoBlock>
+
+```tsx
+import { LhHighlight } from '@lh-ui/react'
+
+const content = 'lh-ui 是一个跨端组件库家族，双血脉架构，八仓齐发'
+
+export default function Demo() {
+  return (
+    <>
+      <LhHighlight content={content} keywords="跨端" />
+      <LhHighlight content={content} keywords={['lh-ui', '家族', '不存在']} />
+      <LhHighlight content={content} keywords="LH-UI" caseSensitive />
+      <LhHighlight content={content} keywords="双血脉" maxLength={16} />
+    </>
+  )
+}
+```
+
+## ヒットセグメントのカスタム描画
+
+`renderMark` を渡すとヒットセグメントの描画を引き継ぎます（デフォルトの `<mark>` は該当セグメントに描画されません）。フレームワーク非依存の `LhHighlightSegment`（`text` / `hit` / `keyword` / `index`）を受け取ります：
+
+```tsx
+<LhHighlight
+  content={content}
+  keywords="跨端"
+  renderMark={(segment) => <em className="my-hit">{segment.text}</em>}
+/>
+```
+
+`highlightClass` / `highlightStyle` はデフォルトの `<mark>` にクラス / インラインスタイル文字列を追加し、置き換えるものではありません。
+
+## Highlight API
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| content | テキスト内容（必須） | `string` | — |
+| keywords | ハイライトするキーワード（重複時は最長一致が優先） | `string | string[]` | — |
+| caseSensitive | 大小文字を区別するマッチング（デフォルト：区別しない） | `boolean` | — |
+| highlightClass | mark 要素に追加するクラス | `string` | — |
+| highlightStyle | mark 要素のインラインスタイル文字列 | `string` | — |
+| maxLength | 分割前に本文をこの長さに切り詰め（`…` を追加） | `number` | — |
+| highlightLabel | アクセシビリティ名（デフォルトは本文最初の 40 文字） | `string` | — |
+| renderMark | ヒットセグメントのカスタムレンダラー（デフォルトの mark を置換） | `(segment: LhHighlightSegment) => ReactNode` | — |
+| sx | レイアウト用ショートハンド props | `LhSxProps` | — |
+
+## アクセシビリティ
+
+- ルート要素は `aria-label` を持ちます（`highlightLabel` があればそれ、なければ本文の最初の 40 文字）。
+- ヒットセグメントはネイティブの `<mark>` 要素を使用するため、スクリーンリーダーがハイライトとして読み上げます。

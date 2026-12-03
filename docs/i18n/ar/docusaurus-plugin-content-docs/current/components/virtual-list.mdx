@@ -1,0 +1,120 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import VirtualListBasic from '@site/demos/virtual-list/basic'
+
+# VirtualList قائمة افتراضية
+
+يعرض العناصر الواقعة داخل النافذة المرئية فقط، بواسطتين: **ارتفاع ثابت** و**ارتفاع ديناميكي**
+(الثانية تحدد موقع النافذة عبر إزاحات محسوبة مسبقًا + بحث ثنائي).
+
+## الاستخدام الأساسي
+
+<DemoBlock title="ارتفاع ثابت / ديناميكي / overscan">
+  <VirtualListBasic />
+</DemoBlock>
+
+```tsx
+import { LhVirtualList } from '@lh-ui/react'
+
+const listData = Array.from({ length: 1000 }, (_, i) => `عنصر ${i + 1}`)
+const dynamicSize = (index: number) => (index % 3 === 0 ? 56 : 36)
+
+export default function Demo() {
+  return (
+    <div className="demo-col">
+      {/* ثابت: ارتفاع محتوى الصف يطابق itemHeight (border-box عند ضبط height + padding معًا) */}
+      <LhVirtualList
+        data={listData}
+        height={200}
+        itemHeight={40}
+        renderItem={(item, index) => (
+          <div
+            style={{
+              height: '100%',
+              boxSizing: 'border-box',
+              display: 'flex',
+              alignItems: 'center',
+              padding: '0 12px',
+            }}
+          >
+            {`#${index}`} · {item}
+          </div>
+        )}
+      />
+      {/* ديناميكي: itemSize يعيد ارتفاع كل عنصر (يمكن أن يستند إلى قياسات فعلية) */}
+      <LhVirtualList
+        data={listData}
+        height={200}
+        itemSize={dynamicSize}
+        renderItem={(item, index) => (
+          <div
+            style={{
+              height: `${dynamicSize(index)}px`,
+              padding: '10px 12px',
+              boxSizing: 'border-box',
+            }}
+          >
+            {`#${index}`} · {item}
+          </div>
+        )}
+      />
+      {/* overscan: يعرض 8 صفوف إضافية أعلى/أسفل النافذة لتقليل الشاشات الفارغة عند التمرير السريع */}
+      <LhVirtualList
+        data={listData}
+        height={200}
+        itemHeight={40}
+        overscan={8}
+        renderItem={(item, index) => (
+          <div
+            style={{
+              height: '100%',
+              boxSizing: 'border-box',
+              display: 'flex',
+              alignItems: 'center',
+              padding: '0 12px',
+            }}
+          >
+            {`#${index}`} · {item}
+          </div>
+        )}
+      />
+    </div>
+  )
+}
+```
+
+## VirtualList Props
+
+| الخاصية | الوصف | النوع | الخيارات | الافتراضي |
+| --- | --- | --- | --- | --- |
+| data | مصدر البيانات | `T[]` | — | — |
+| height | ارتفاع الحاوية (الأرقام بالبكسل) | `number \| string` | — | — |
+| itemHeight | ارتفاع العنصر في الوضع الثابت (اختر أحد itemHeight / itemSize) | `number` | — | — |
+| itemSize | الوضع الديناميكي: دالة تعيد ارتفاع كل عنصر | `(index: number) => number` | — | — |
+| renderItem | دالة عرض العنصر (وسائط scoped‏ `{ item, index }`) | `(item: T, index: number) => ReactNode` | — | — |
+| overscan | عدد صفوف overscan (صفوف إضافية أعلى/أسفل النافذة) | `number` | — | `2` |
+| sx | خصائص تخطيط سريعة | `SxProps` | — | — |
+
+:::tip[المقابل في نسخة Vue]
+`data` / `height` / `itemHeight` / `itemSize` / `overscan` تطابق `LhVirtualList` في lh-ui-plus؛
+لا توجد slots في React، لذا يُدمج الـ slot المScoped ‏`#default` في plus‏ (`{ item, index }`)
+داخل دالة `renderItem` (الاصطلاح نفسه المتبع في renderNode لـ Tree وrender لأعمدة Table).
+:::
+
+:::tip[الوضعان]
+عند تمرير `itemSize` يعمل الوضع الديناميكي (يحسب النواة الإزاحات مسبقًا ويحدد النافذة ببحث ثنائي)؛
+وإلا فيُستخدم الارتفاع الثابت `itemHeight` (يُقدَّر بـ 40px عند إغفاله). حافظ على تطابق ارتفاع
+الصف الفعلي مع القياس: استخدم `box-sizing: border-box` عند ضبط height وpadding معًا وإلا
+سألت ارتفاعات الصفوف الفعلية عن حساب النافذة.
+:::
+
+:::tip[إمكانية الوصول]
+الحاوية ‏`overflow: auto`‏ وقابلة للتمرير بلوحة المفاتيح؛ العناصر خارج النافذة غير موجودة في
+DOM وتجلبها قارئات الشاشة عند الحاجة (مقايضة متأصلة في القوائم الطويلة — يُفضَّل دمجها مع بحث /
+تصفية). لجدول دلالي كامل استخدم Table (تمريره الافتراضي مدفوع أيضًا بنفس الدوال النقية للنواة).
+:::
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/virtual-list'
+```

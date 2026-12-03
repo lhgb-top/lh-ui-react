@@ -1,0 +1,72 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TimelineBasic from '@site/demos/timeline/basic'
+
+# Timeline 时间线
+
+纵向事件流。语义 `<ol>` 列表，时间顺序即文档顺序。
+
+## 基础用法
+
+<DemoBlock title="基础用法">
+  <TimelineBasic />
+</DemoBlock>
+
+```tsx
+import { LhTimeline, LhTimelineItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhTimeline>
+      <LhTimelineItem timestamp="2026-09-01">立项评审</LhTimelineItem>
+      <LhTimelineItem timestamp="2026-09-15" type="success">
+        一期交付
+      </LhTimelineItem>
+      <LhTimelineItem timestamp="2026-09-25" type="warning">
+        验收进行中
+      </LhTimelineItem>
+    </LhTimeline>
+  )
+}
+```
+
+`mode="alternate"` 开启左右交替布局；`hollow` 让节点显示为空心圆点，常用于未完成的状态。
+
+## Timeline Props
+
+| 属性 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| mode | 布局模式（alternate 左右交替） | `'left' \| 'alternate'` | `'left'` |
+| sx | 快速布局属性 | `SxProps` | — |
+
+### TimelineItem Props
+
+| 属性 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| timestamp | 时间戳 | `ReactNode` | — |
+| type | 节点语义类型（圆点着色） | `'primary' \| 'success' \| 'warning' \| 'danger'` | — |
+| hollow | 空心节点 | `boolean` | `false` |
+| dot | 自定义圆点内容 | `ReactNode` | — |
+| sx | 快速布局属性 | `SxProps` | — |
+
+:::tip[插槽对照]
+plus 的三个插槽在 React 版合并为 props：#default → `children`、#timestamp → `timestamp`、#dot → `dot`。
+:::
+
+:::warning[子节点限制]
+`children` 必须直接是 `LhTimelineItem`（可用 `.map` 渲染），不可被自定义组件包裹 —— 父组件靠 `Children.toArray` 过滤子元素类型来注入 index / isLast，包裹会导致末项连接线与 alternate 交替侧计算错乱。
+:::
+
+## 无障碍
+
+- 语义 `<ol>` 列表，时间顺序即文档顺序，屏读按序播报
+- 节点圆点为纯装饰（`aria-hidden="true"`），自定义圆点同样不进入无障碍树
+
+## ref
+
+`forwardRef<HTMLOListElement>` —— `<ol>` 根元素。`LhTimelineItem` 转发 `HTMLLIElement`。
+
+## 样式
+
+```ts
+import '@lh-ui/react/style/timeline'
+```

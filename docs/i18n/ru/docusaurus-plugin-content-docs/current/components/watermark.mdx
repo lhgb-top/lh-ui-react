@@ -1,0 +1,50 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import WatermarkBasic from '@site/demos/watermark/basic'
+
+# Watermark
+
+Водяной знак: тайл генерируется оффскрин в canvas dataURL и размножается фоном поверх защищаемого содержимого (pointer-events: none, нельзя выделить). Режимы текста и изображения; H5 — самовосстановление через MutationObserver.
+
+## Базовое использование
+
+<DemoBlock title="Текстовый водяной знак (многострочность через \n)">
+  <WatermarkBasic />
+</DemoBlock>
+
+```tsx
+import { LhWatermark } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhWatermark content="lh-ui 家族" fontSize={16} gapX={120}>
+      <div>受保护内容</div>
+    </LhWatermark>
+  )
+}
+```
+
+## Изображение и полноэкранный режим
+
+image приоритетнее content; fullscreen покрывает viewport (fixed):
+
+```tsx
+<LhWatermark image="/logo.png" opacity={0.2} fullscreen />
+```
+
+## Watermark API
+
+| Свойство | Описание | Тип | По умолчанию |
+| --- | --- | --- | --- |
+| content | string | `string` | — |
+| image | string | `string` | — |
+| opacity | number | `number` | `0.15` |
+| rotate | number | `number` | `-22` |
+| gapX | number | `number` | `100` |
+| gapY | number | `number` | — |
+| fontSize | number | `number` | `14` |
+| fontColor | string | `string` | — |
+| zIndex | number | `number` | `100` |
+| fullscreen | boolean | `boolean` | `false` |
+| disabled | boolean | `boolean` | `false` |
+| sx | LhSxProps | `LhSxProps` | — |
+| children | ReactNode | `ReactNode` | — |

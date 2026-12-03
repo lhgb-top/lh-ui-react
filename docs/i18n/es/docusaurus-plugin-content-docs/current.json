@@ -1,0 +1,26 @@
+{
+  "version.label": {
+    "message": "Próxima",
+    "description": "The label for version current"
+  },
+  "sidebar.guide.category.指南": {
+    "message": "Guía",
+    "description": "The label for category '指南' in sidebar 'guide'"
+  },
+  "sidebar.components.category.基础组件": {
+    "message": "Componentes básicos",
+    "description": "The label for category '基础组件' in sidebar 'components'"
+  },
+  "sidebar.components.category.导航组件": {
+    "message": "Componentes de navegación",
+    "description": "The label for category '导航组件' in sidebar 'components'"
+  },
+  "sidebar.components.category.表单组件": {
+    "message": "Componentes de formulario",
+    "description": "The label for category '表单组件' in sidebar 'components'"
+  },
+  "sidebar.components.category.反馈组件": {
+    "message": "Componentes de retroalimentación",
+    "description": "The label for category '反馈组件' in sidebar 'components'"
+  }
+}

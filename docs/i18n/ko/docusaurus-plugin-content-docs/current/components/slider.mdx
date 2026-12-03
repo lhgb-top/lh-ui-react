@@ -1,0 +1,57 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SliderBasic from '@site/demos/slider/basic'
+
+# Slider 슬라이더
+
+수치 구간 내에서 슬라이더를 드래그하거나 키보드로 조작하여 값을 선택합니다: 단일 슬라이더 / 이중 슬라이더 구간 / 눈금 표시 / 값 표시.
+
+## 기본 사용법
+
+<DemoBlock title="기본 사용법">
+  <SliderBasic />
+</DemoBlock>
+
+첫 번째 줄은 단일 슬라이더의 제어된 사용법입니다. 두 번째 줄은 `range`로 이중 슬라이더 구간 모드를 활성화합니다. 세 번째 줄은 `step`으로 증분을 제한하고 `showInput`으로 현재 값을 표시하며 `disabled`로 비활성화합니다. 네 번째 줄은 `size`로 크기를 전환합니다. 다섯 번째 줄은 `marks`로 눈금을 표시합니다.
+
+```tsx
+import { useState } from 'react'
+import { LhSlider } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState(30)
+
+  return <LhSlider value={value} onChange={setValue} />
+}
+```
+
+## LhSlider Props
+
+| 속성 | 설명 | 타입 | 선택 값 | 기본값 |
+| --- | --- | --- | --- | --- |
+| value | 제어된 값(range는 튜플) | `number \| [number, number]` | — | — |
+| defaultValue | 비제어 기본값 | `number \| [number, number]` | — | `min`(range는 `[min, (min + max) / 2]`) |
+| min | 최솟값 | `number` | — | `0` |
+| max | 최댓값 | `number` | — | `100` |
+| step | 증분 | `number` | — | `1` |
+| disabled | 비활성화 | `boolean` | — | `false` |
+| range | 이중 슬라이더 구간 모드 | `boolean` | — | `false` |
+| showInput | 현재 값 텍스트 표시 | `boolean` | — | `false` |
+| size | 크기 | `string` | small / medium / large | `medium` |
+| marks | 눈금 표시(키: 값, 값: 레이블) | `Record<number, string>` | — | — |
+| sx | 빠른 레이아웃 속성 | `SxProps` | — | — |
+
+## LhSlider 이벤트
+
+| 이벤트 | 설명 | 콜백 시그니처 | Vue 대응 |
+| --- | --- | --- | --- |
+| onChange | 값 변경(키보드는 키 입력마다 발생, 드래그는 포인터를 뗄 때 확정) | `(value: number \| [number, number]) => void` | `@update:modelValue` / `@change` |
+
+:::tip[접근성]
+각 슬라이더는 `role="slider"`이며 `aria-valuemin/max/now`와 값 텍스트를 출력합니다(range 모드에서는 양쪽 끝에 「시작 슬라이더 / 끝 슬라이더」 레이블을 붙입니다). 키보드: 방향키로 step 단위 이동, PageUp/PageDown으로 큰 폭 이동, Home/End로 양극값 이동. range 모드에서는 키보드가 다른 쪽 끝을 넘지 않아 포커스된 슬라이더와 수정되는 값이 항상 일치합니다.
+:::
+
+## 스타일
+
+```ts
+import '@lh-ui/react/style/slider'
+```

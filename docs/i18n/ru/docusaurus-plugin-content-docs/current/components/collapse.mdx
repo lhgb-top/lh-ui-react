@@ -1,0 +1,115 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CollapseBasic from '@site/demos/collapse/basic'
+
+# Collapse Раскрывающаяся панель
+
+Группа сворачиваемого содержимого с режимом аккордеона (одна открыта), управляемым / неуправляемым режимами и отключёнными пунктами; строго соответствует шаблону accordion из APG.
+
+## Базовое использование
+
+<DemoBlock title="Базовое использование">
+  <CollapseBasic />
+</DemoBlock>
+
+```tsx
+import { LhCollapse, LhCollapseItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhCollapse>
+      <LhCollapseItem name="a" title="Согласованность и разнообразие">
+        Сохраняйте единство визуала и взаимодействия со страницей в целом.
+      </LhCollapseItem>
+      <LhCollapseItem name="b" title="Обратная связь">
+        После действия давайте понятный и своевременный отклик о состоянии.
+      </LhCollapseItem>
+    </LhCollapse>
+  )
+}
+```
+
+## Аккордеон
+
+Включите режим одной открытой панели через `accordion`: одновременно развёрнуто не более одного пункта, повторный щелчок сворачивает его (полное сворачивание разрешено).
+
+```tsx
+import { LhCollapse, LhCollapseItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhCollapse accordion>
+      <LhCollapseItem name="a" title="Открыт только один">Одновременно развёрнуто не более одного пункта.</LhCollapseItem>
+      <LhCollapseItem name="b" title="Щёлкните ещё раз, чтобы свернуть">Полное сворачивание разрешено.</LhCollapseItem>
+    </LhCollapse>
+  )
+}
+```
+
+## Управляемое раскрытие и отключённые пункты
+
+Передача `value` делает компонент управляемым (массив в обычном режиме, одно значение в режиме аккордеона); `disabled` отключает отдельную панель.
+
+```tsx
+import { useState } from 'react'
+import { LhCollapse, LhCollapseItem } from '@lh-ui/react'
+import type { LhCollapseKey } from '@lh-ui/react'
+
+export default function Demo() {
+  const [activeKeys, setActiveKeys] = useState<LhCollapseKey[]>(['a'])
+
+  return (
+    <LhCollapse value={activeKeys} onChange={setActiveKeys}>
+      <LhCollapseItem name="a" title="Панель A">Управляемое содержимое A</LhCollapseItem>
+      <LhCollapseItem name="b" title="Панель B (отключено)" disabled>Отключённое содержимое</LhCollapseItem>
+      <LhCollapseItem name="c" title="Панель C">Управляемое содержимое C</LhCollapseItem>
+    </LhCollapse>
+  )
+}
+```
+
+## Collapse Props
+
+| Свойство | Описание | Тип | По умолчанию |
+| --- | --- | --- | --- |
+| value | Текущие развёрнутые панели (управляемое; значение или массив) | `LhCollapseKey \| LhCollapseKey[]` | — |
+| defaultValue | Текущие развёрнутые панели (неуправляемое значение по умолчанию) | `LhCollapseKey \| LhCollapseKey[]` | — |
+| accordion | Режим аккордеона: одновременно развёрнута только одна | `boolean` | `false` |
+| sx | Сокращённые свойства раскладки | `SxProps` | — |
+
+### CollapseItem Props
+
+| Свойство | Описание | Тип | По умолчанию |
+| --- | --- | --- | --- |
+| name | Уникальный идентификатор панели (ключ состояния раскрытия) | `string \| number` | — |
+| title | Заголовок (ReactNode, объединяет слот `#title` из plus) | `ReactNode` | — |
+| disabled | Отключено ли | `boolean` | `false` |
+| children | Содержимое панели | `ReactNode` | — |
+
+## События
+
+| Событие | Описание | Сигнатура колбэка | Аналог в Vue |
+| --- | --- | --- | --- |
+| onChange | Срабатывает при изменении развёрнутых панелей (обычный режим возвращает весь массив ключей; режим аккордеона — одно значение, `undefined` при полном сворачивании) | `(value: LhCollapseKey \| LhCollapseKey[]) => void` | `@change` / `v-model` |
+
+:::tip[Управляемый / неуправляемый]
+Передача `value` делает компонент управляемым; передача `defaultValue` использует внутреннее неуправляемое состояние. `onChange` срабатывает в обоих режимах. v-model `modelValue` из plus отображается на React-триаду `value` / `defaultValue` / `onChange` с той же семантикой.
+:::
+
+## Анимация раскрытия
+
+Переход высоты управляется приёмом `grid-template-rows: 0fr / 1fr` из источника стилей (`lh-collapse__wrap` переключает высоту строки вместе с `lh-collapse__item--active`, без JS-измерения высоты) и учитывает `prefers-reduced-motion`. Слой React отвечает только за переключение классов — дополнительная машина состояний перехода не нужна.
+
+## Доступность
+
+Соответствует шаблону accordion из APG: заголовок — настоящий `<button aria-expanded aria-controls>` (внутри семантики заголовка `<h3>`), область содержимого — `role="region"` с `aria-labelledby`; свёрнутое содержимое удаляется из дерева скринридера через `aria-hidden`. Enter / Space переключают через нативную семантику кнопки; отключённые пункты выводятся из взаимодействия нативным `disabled`.
+
+## ref
+
+‏`forwardRef<HTMLDivElement>` — корневой элемент. `LhCollapseItem` не передаёт ref (в соответствии с формой tab-pane из plus).
+
+## Стили
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/collapse'
+```

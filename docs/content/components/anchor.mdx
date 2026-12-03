@@ -1,0 +1,77 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import AnchorBasic from '@site/demos/anchor/basic'
+
+# Anchor 锚点
+
+页面内锚点导航 + 滚动联动高亮。`items` 数据驱动（支持 `children` 子级），消费 `@lh-ui/share/core/anchor` 纯逻辑。
+
+## 基础用法
+
+<DemoBlock title="基础用法（点击锚点或滚动页面查看联动）">
+  <AnchorBasic />
+</DemoBlock>
+
+```tsx
+import { LhAnchor } from '@lh-ui/react'
+
+export default function Demo() {
+  const items = [
+    { id: 'sec-1', title: '第一节' },
+    { id: 'sec-2', title: '第二节', children: [{ id: 'sec-2-1', title: '第二节之一' }] },
+    { id: 'sec-3', title: '第三节' },
+  ]
+
+  return <LhAnchor items={items} offset={8} />
+}
+```
+
+`direction="horizontal"` 切换横向排列；`target` 监听指定滚动容器（默认视口）；`smooth` 关闭平滑滚动；`offset` 补偿锚点区域相对滚动容器顶部的偏移。
+
+## Anchor Props
+
+| 属性 | 说明 | 类型 | 可选值 | 默认值 |
+| --- | --- | --- | --- | --- |
+| items | 锚点数据（支持子级） | `LhAnchorItem[]` | — | — |
+| target | 滚动容器（选择器或元素，默认视口） | `string \| HTMLElement` | — | — |
+| offset | 锚点区域相对滚动容器顶部的偏移（用于联动判定） | `number` | — | `0` |
+| direction | 排列方向 | `string` | `'vertical' \| 'horizontal'` | `'vertical'` |
+| smooth | 平滑滚动 | `boolean` | — | `true` |
+| sx | 快速布局属性 | `SxProps` | — | — |
+
+### LhAnchorItem
+
+| 字段 | 说明 | 类型 |
+| --- | --- | --- |
+| id | 目标元素 id | `string` |
+| title | 显示文本 | `string` |
+| children | 子级锚点 | `LhAnchorItem[]` |
+
+## Anchor 事件
+
+| 事件 | 说明 | 回调签名 | Vue 对照 |
+| --- | --- | --- | --- |
+| onChange | 当前激活锚点变化时触发（滚动联动或点击锚点） | `(id: string) => void` | `@change` |
+| onLinkClick | 点击锚点链接时触发（先于滚动跳转抛出） | `(event, id: string) => void` | `@click` |
+
+:::tip[与 Vue 版的对应]
+`items` / `target` / `offset` / `direction` / `smooth` / `sx` 与 lh-ui-plus 的 `LhAnchor` 同名同义；
+plus 的 `@change` 对应 `onChange`，`@click`（锚点链接点击）对应 `onLinkClick` ——
+组件根是 `<nav>`，链接点击与整块点击语义不同，不复用 `onClick` 命名。
+:::
+
+:::tip[无障碍]
+容器为语义 `<nav aria-label>`（语言包 `anchor.label`），当前锚点标记 `aria-current="location"`；
+链接为真实 `<a href="#id">`（无 JS 也能跳转，点击时增强为平滑滚动）；平滑滚动在
+`prefers-reduced-motion: reduce` 下自动降级为即时跳转。
+:::
+
+:::warning[目标元素需就位]
+联动判定按各锚点目标元素的 `getBoundingClientRect().top` 测量；`items` 中的 `id` 在文档中不存在时该项跳过、不参与联动。目标元素建议与锚点同页渲染。
+:::
+
+## 样式
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/anchor'
+```

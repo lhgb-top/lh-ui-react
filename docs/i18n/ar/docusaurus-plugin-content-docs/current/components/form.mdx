@@ -71,7 +71,7 @@ export default function Demo() {
 | model | كائن بيانات النموذج (مطلوب) | `Record<string, unknown>` | — |
 | rules | قواعد التحقق، ومفاتيحها هي أسماء الحقول | `Record<string, LhFormRule[]>` | — |
 | labelWidth | عرض العلامة | `string \| number` | — |
-| labelPosition | موضع العلامة | `'left' \| 'right' \| 'top'` | `'right'` |
+| labelPosition | موضع العلامة (left / right = محاذاة نص العلامة الموضوعة إلى يسار عنصر التحكم؛ top = أعلى؛ bottom = العلامة أسفل عنصر التحكم) | `'left' \| 'right' \| 'top' \| 'bottom'` | `'right'` |
 | inline | تخطيط سطري | `boolean` | `false` |
 | disabled | تعطيل جميع العناصر الفرعية | `boolean` | `false` |
 | size | حجم العناصر الفرعية | `'large' \| 'middle' \| 'small'` | يتبع ConfigProvider |

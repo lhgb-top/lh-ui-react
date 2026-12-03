@@ -1,0 +1,81 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import DatePickerBasic from '@site/demos/date-picker/basic'
+
+# DatePicker 日付選択
+
+日付 / 月 / 年の 3 つのパネルモード、制御 / 非制御、キーボードグリッド操作、クリアに対応した日付選択コンポーネントです。
+
+## 基本的な使い方
+
+<DemoBlock title="制御付き選択">
+  <DatePickerBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhDatePicker } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState<Date | null>(null)
+
+  return (
+    <LhDatePicker
+      value={value}
+      onChange={(val) => setValue(val as Date | null)}
+    />
+  )
+}
+```
+
+## DatePicker Props
+
+| プロパティ | 説明 | 型 | 選択肢 | デフォルト |
+| --- | --- | --- | --- | --- |
+| value | 制御値 | `Date \| [Date, Date] \| null` | — | — |
+| defaultValue | 非制御の初期値 | `Date \| [Date, Date] \| null` | — | `null` |
+| mode | パネルモード | `'date' \| 'month' \| 'year' \| 'datetime' \| 'range'` | — | `'date'` |
+| size | サイズ | `'large' \| 'medium' \| 'small'` | — | ConfigProvider に従う |
+| disabled | 無効化 | `boolean` | — | `false` |
+| clearable | クリア可否 | `boolean` | — | `true` |
+| placeholder | プレースホルダー | `string` | — | format と言語パックから導出 |
+| format | 表示フォーマット | `string` | — | `'yyyy-MM-dd'` |
+| readonly | 内部入力の読み取り専用 | `boolean` | — | `true` |
+| rangeSeparator | 区間値の区切り文字 | `string` | — | `'~'` |
+| cellClassName | 日付セルのカスタムクラス | `(date: Date) => string` | — | — |
+| popperClass | パネルの追加クラス | `string` | — | — |
+| sx | レイアウト簡易指定 | `SxProps` | — | — |
+
+:::note lh-ui-plus との違い
+
+- `modelValue` / `update:modelValue` は `value` / `defaultValue` / `onChange` の 3 点セットに対応（React 慣用命名）;
+- パネル位置は `useLhPopper`（幾何計算 + ビューポート反転）を使用し、Vue 版の手書き fixed 位置指定（反転なし）と異なります;
+- `mode` の `datetime` / `range` 専用 UI は plus 側でも未実装（台帳 P-08）で、現在は `date` と同じ挙動です。
+  配列の区間値が渡されている場合、確定ではパネルを閉じるだけで上書きしないため、区間データが失われません。
+
+:::
+
+## DatePicker イベント
+
+| イベント | 説明 | コールバックシグネチャ | Vue 対応 |
+| --- | --- | --- | --- |
+| onChange | 選択の確定 / クリア時に発火 | `(value: Date \| [Date, Date] \| null) => void` | `@change` |
+
+## パネル操作
+
+- タイトルをクリックして段階的にドリルダウン：日付 → 月 → 年。年ビューでタイトルをクリックすると月ビューに戻る;
+- フッターの「今日」で今月に移動して今日を仮選択、「OK」で仮選択値を確定;
+- 隣接月の埋めセルをクリックすると、パネルがその月に追従して移動します。
+
+## キーボード操作
+
+トリガー：`Enter` / `Space` / 矢印キー / `Home` / `End` でパネルを開き、`Escape` で閉じます。日付グリッド：矢印キーでフォーカス移動（横方向のはみ出しで自動的に月送り）、`PageUp` / `PageDown` で列位置を保ったまま月送り、`Enter` / `Space` で選択、`Escape` で閉じる。月 / 年グリッドはグリッド内をループ移動します。トリガーは `role="combobox"`、パネルは `role="dialog"`、カレンダーは roving tabindex 付きの `role="grid"` です。
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— トリガーのルート要素。
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/date-picker'
+```

@@ -1,0 +1,72 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TimelineBasic from '@site/demos/timeline/basic'
+
+# Лента времени
+
+Вертикальный поток событий. Семантичный список `<ol>`, хронологический порядок совпадает с порядком в документе.
+
+## Базовое использование
+
+<DemoBlock title="Базовое использование">
+  <TimelineBasic />
+</DemoBlock>
+
+```tsx
+import { LhTimeline, LhTimelineItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhTimeline>
+      <LhTimelineItem timestamp="2026-09-01">Утверждение проекта</LhTimelineItem>
+      <LhTimelineItem timestamp="2026-09-15" type="success">
+        Первый этап сдан
+      </LhTimelineItem>
+      <LhTimelineItem timestamp="2026-09-25" type="warning">
+        Приёмка идёт
+      </LhTimelineItem>
+    </LhTimeline>
+  )
+}
+```
+
+`mode="alternate"` включает чередование слева / справа; `hollow` делает узел полым кружком — обычно используется для незавершённых состояний.
+
+## Timeline Props
+
+| Свойство | Описание | Тип | По умолчанию |
+| --- | --- | --- | --- |
+| mode | Режим раскладки (alternate чередует стороны) | `'left' \| 'alternate'` | `'left'` |
+| sx | Свойства быстрой раскладки | `SxProps` | — |
+
+### TimelineItem Props
+
+| Свойство | Описание | Тип | По умолчанию |
+| --- | --- | --- | --- |
+| timestamp | Отметка времени | `ReactNode` | — |
+| type | Семантический тип узла (раскрашивает кружок) | `'primary' \| 'success' \| 'warning' \| 'danger'` | — |
+| hollow | Полый узел | `boolean` | `false` |
+| dot | Пользовательское содержимое кружка | `ReactNode` | — |
+| sx | Свойства быстрой раскладки | `SxProps` | — |
+
+:::tip[Соответствие слотов]
+Три слота plus в React-версии объединены в props: #default → `children`, #timestamp → `timestamp`, #dot → `dot`.
+:::
+
+:::warning[Ограничение на дочерние узлы]
+`children` должны быть напрямую `LhTimelineItem` (можно рендерить через `.map`); оборачивать в пользовательский компонент нельзя —— родитель внедряет index / isLast, фильтруя типы дочерних элементов через `Children.toArray`, а обёртка ломает расчёт линии у последнего элемента и чередующейся стороны в alternate.
+:::
+
+## Доступность
+
+- Семантичный список `<ol>`: хронологический порядок совпадает с порядком в документе, программа чтения экрана зачитывает по порядку
+- Кружки узлов — чистая декорация (`aria-hidden="true"`); пользовательские кружки также не попадают в дерево доступности
+
+## ref
+
+`forwardRef<HTMLOListElement>` —— корневой элемент `<ol>`. `LhTimelineItem` пересылает `HTMLLIElement`.
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/timeline'
+```

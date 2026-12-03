@@ -1,0 +1,89 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SignatureBasic from '@site/demos/signature/basic'
+
+# Signature
+
+canvas 기반 서명 패드입니다. 포인터 이벤트(마우스 / 터치 / 펜)는 `LhSignaturePoint`로 정규화되고(`canvas.getBoundingClientRect()` 기준 레이아웃 오프셋, 비율 = 물리 / CSS 픽셀), 각 선분은 `drawSmoothSegment`(2차 베지어 중점 스무딩)로 증분 그려지며, 실행 취소는 `redrawSnapshot`으로 다시 그려지는 획 스냅샷 단위로 동작합니다. 모든 스무딩·중복 제거·빈 상태 로직은 `@lh-ui/share/core/signature` 순수 함수에서 소비하므로 모든 플랫폼에서 의미가 동일합니다.
+
+- 기본 높이는 `200` px입니다. canvas 버퍼는 `devicePixelRatio`에 맞춰 스케일되어 레티나 화면에서도 획과 내보내기 결과가 선명합니다.
+- `guideline`은 높이 2/3 지점에 점선 기준선을 그립니다. `backgroundColor`는 그리기 전에 canvas를 채웁니다(내보내기에도 사용됨).
+- `eraser`는 획을 `destination-out` 합성으로 전환하여 픽셀을 지웁니다. 모든 획은 실행 취소 스택에 들어가기 전에 `dedupePoints`로 중복 제거되므로 떨림이 스택을 부풀리지 않습니다.
+- 빈 상태에서는 첫 획이 확정될 때까지 `lh-signature__placeholder`를 렌더링합니다.
+
+## 기본 사용법
+
+<DemoBlock title="Signature(가이드라인 / 실행 취소 / 지우기 / 내보내기 미리보기 / 지우개)">
+  <SignatureBasic />
+</DemoBlock>
+
+```tsx
+import { LhSignature } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhSignature guideline height={180} penColor="#1D2129" backgroundColor="#FFFFFF" />
+      <LhSignature eraser height={120} />
+    </>
+  )
+}
+```
+
+## 그리기 콜백
+
+`onStart` / `onSigning` / `onEnd`는 다른 플랫폼의 `start` / `signing` / `end` 이벤트에 대응합니다. `onSigning`은 정규화된 모든 점을 받으므로 획 통계에 유용합니다:
+
+```tsx
+<LhSignature
+  onStart={(point) => console.log('落笔', point)}
+  onSigning={(point) => console.log('行笔', point)}
+  onEnd={() => console.log('收笔')}
+/>
+```
+
+## 명령형 API(ref)
+
+명령은 `forwardRef` + `useImperativeHandle`로 노출되며 제어·비제어 형태 모두에서 동작합니다:
+
+```tsx
+import { useRef } from 'react'
+import { LhSignature, type LhSignatureRef } from '@lh-ui/react'
+
+const ref = useRef<LhSignatureRef>(null)
+ref.current?.toDataURL('image/png') // export the canvas (type / quality passthrough)
+ref.current?.undo() // pop the last stroke and repaint
+ref.current?.clear() // clear all strokes and repaint the base layer
+ref.current?.isEmpty() // snapshot-based blank state
+```
+
+## Signature API
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| penColor | 획 색상(기본은 canvas 기본 검정) | `string` | canvas 기본 |
+| lineWidth | 획 너비 px | `number` | `3` |
+| backgroundColor | canvas 배경 채우기 | `string` | 투명 |
+| disabled | 그리기 비활성화(`--disabled` 추가, 포인터 차단) | `boolean` | `false` |
+| guideline | 높이 2/3 지점의 점선 기준선 | `boolean` | `false` |
+| height | canvas 높이 px | `number` | `200` |
+| eraser | 지우개 모드(`destination-out` 합성) | `boolean` | `false` |
+| onStart | 획 시작 시 발생(정규화된 점) | `(point: LhSignaturePoint) => void` | — |
+| onSigning | 이동하는 모든 점마다 발생 | `(point: LhSignaturePoint) => void` | — |
+| onEnd | 획이 확정될 때 발생 | `() => void` | — |
+| label | 접근성 이름(aria-label) | `string` | `签名画布` |
+| sx | 레이아웃 바로가기 props | `LhSxProps` | — |
+
+### LhSignatureRef
+
+| Method | Description | Signature |
+| --- | --- | --- |
+| toDataURL | canvas를 data URL로 내보내기(canvas 컨텍스트가 없으면 null) | `(type?: string, quality?: number) => string \| null` |
+| clear | 모든 획을 지우고 베이스 레이어 다시 그리기 | `() => void` |
+| undo | 마지막 획 실행 취소(스냅샷 팝 + 다시 그리기) | `() => void` |
+| isEmpty | 빈 상태(스냅샷 기반) | `() => boolean` |
+
+## 접근성
+
+- 루트 요소는 `role="img"`와 `aria-label`(`label` prop 또는 `签名画布` 폴백)을 가져 스크린 리더가 패드를 안내합니다.
+- 비활성 상태는 `lh-signature--disabled` 수정자(포인터 차단 및 불투명도 감소)로 전달되고, 지우개 상태는 `lh-signature--eraser` 커서 표시로 전달됩니다.
+- 그리기는 포인터 전용입니다. 키보드 동등 구성이 필요하면 패드를 감싸고 `undo` / `clear` 버튼을 함께 제공하세요(위 데모 참고).

@@ -1,0 +1,65 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import MentionsBasic from '@site/demos/mentions/basic'
+
+# Mentions メンション
+
+複数行入力 + `@` プレフィックスでメンバー候補を表示し、選択するとテキストに書き戻します。
+
+## 基本的な使い方
+
+<DemoBlock title="基本的な使い方">
+  <MentionsBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhMentions } from '@lh-ui/react'
+
+const members = [
+  { label: '山田', value: 'yamada' },
+  { label: '佐藤', value: 'sato' },
+]
+
+export default function Demo() {
+  const [text, setText] = useState('')
+  return <LhMentions options={members} onValueChange={setText} />
+}
+```
+
+## Mentions Props
+
+| プロパティ | 説明 | 型 | 値 | デフォルト |
+| --- | --- | --- | --- | --- |
+| options | 候補メンバー | `MentionOption[]` | — | `[]` |
+| value | テキスト値（制御） | `string` | — | — |
+| defaultValue | デフォルトテキスト値（非制御） | `string` | — | — |
+| onValueChange | テキスト変化コールバック | `(value: string) => void` | — | — |
+| onSelect | 候補選択コールバック（第 2 引数は書き戻し後の完全テキスト） | `(option, insertText) => void` | — | — |
+| prefix | トリガープレフィックス | `string` | — | `'@'` |
+| rows | 複数行入力の行数 | `number` | — | `3` |
+| disabled | 無効 | `boolean` | — | `false` |
+| name | ネイティブフォーム名（非表示 input が送信を担う） | `string` | — | — |
+| placeholder / ariaLabel / sx | 共通プロパティ | — | — | — |
+
+`MentionOption`：`{ label: string; value?: string; disabled?: boolean }`。テキストに書き戻されるのは人間が読める `@label`（機器用 `value` は `onSelect` でアプリに渡されます）。
+
+## Mentions イベント
+
+| イベント | 説明 | コールバック | Vue 対照 |
+| --- | --- | --- | --- |
+| onValueChange | テキスト変化 | `(value: string) => void` | `@input` |
+| onSelect | 候補選択 | `(option, insertText) => void` | `@select` |
+
+:::tip[コンテキスト認識ルール]
+カーソルより前にある最寄りのプレフィックスとカーソル間に空白がないときパネルが開きます。メール風の疑似プレフィックス（`a@b.com`、直前に英数字 / `._%+-`）は反応せず、CJK が前置した `你好@張三` は正常に反応します。
+:::
+
+:::tip[キーボード操作]
+パネル展開中は `ArrowUp` / `ArrowDown` でハイライト移動、`Enter` で候補を選択（改行なし）、`Esc` で閉じます。入力は combobox の aria 属性を出力します。
+:::
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/mentions'
+```

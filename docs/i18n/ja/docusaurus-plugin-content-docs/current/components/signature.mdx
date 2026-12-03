@@ -1,0 +1,89 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SignatureBasic from '@site/demos/signature/basic'
+
+# Signature
+
+canvas ベースの署名パッドです。ポインターイベント（マウス / タッチ / ペン）は `LhSignaturePoint` に正規化され（レイアウトオフセットは `canvas.getBoundingClientRect()`、倍率 = 物理ピクセル / CSS ピクセル）、各線分は `drawSmoothSegment`（二次ベジェ中点スムージング）で増分描画され、元に戻すは `redrawSnapshot` で再描画される筆跡スナップショット単位で動作します。スムージング・重複排除・空状態のロジックはすべて `@lh-ui/share/core/signature` の純関数を消費するため、全端でセマンティクスが完全に一致します。
+
+- デフォルトの高さは `200` px。canvas のバッキングストアは `devicePixelRatio` に合わせてスケールするため、Retina 画面でも筆跡とエクスポートが鮮明です。
+- `guideline` は高さ 2/3 の位置に破線の基準線を描きます。`backgroundColor` は描画前に canvas を塗りつぶします（エクスポートにも使用されます）。
+- `eraser` は筆跡を `destination-out` 合成に切り替えてピクセルを消します。各筆跡は `dedupePoints` で重複排除されてから元に戻すスタックに入るため、手ぶれでスタックが膨らみません。
+- 空状態では最初の筆跡が確定するまで `lh-signature__placeholder` を表示します。
+
+## 基本的な使い方
+
+<DemoBlock title="Signature（ガイドライン / 元に戻す / クリア / エクスポートプレビュー / 消しゴム）">
+  <SignatureBasic />
+</DemoBlock>
+
+```tsx
+import { LhSignature } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhSignature guideline height={180} penColor="#1D2129" backgroundColor="#FFFFFF" />
+      <LhSignature eraser height={120} />
+    </>
+  )
+}
+```
+
+## 描画コールバック
+
+`onStart` / `onSigning` / `onEnd` は他端の `start` / `signing` / `end` イベントと対応します。`onSigning` は正規化されたすべての点を受け取るため、筆跡の統計に便利です：
+
+```tsx
+<LhSignature
+  onStart={(point) => console.log('落笔', point)}
+  onSigning={(point) => console.log('行笔', point)}
+  onEnd={() => console.log('收笔')}
+/>
+```
+
+## 命令型 API（ref）
+
+コマンドは `forwardRef` + `useImperativeHandle` で公開され、制御・非制御どちらの形式でも使用できます：
+
+```tsx
+import { useRef } from 'react'
+import { LhSignature, type LhSignatureRef } from '@lh-ui/react'
+
+const ref = useRef<LhSignatureRef>(null)
+ref.current?.toDataURL('image/png') // export the canvas (type / quality passthrough)
+ref.current?.undo() // pop the last stroke and repaint
+ref.current?.clear() // clear all strokes and repaint the base layer
+ref.current?.isEmpty() // snapshot-based blank state
+```
+
+## Signature API
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| penColor | 筆の色（未指定時は canvas のデフォルトの黒） | `string` | canvas デフォルト |
+| lineWidth | 筆の太さ px | `number` | `3` |
+| backgroundColor | canvas の背景塗りつぶし | `string` | 透明 |
+| disabled | 描画を無効化（`--disabled` を追加しポインターをブロック） | `boolean` | `false` |
+| guideline | 高さ 2/3 の破線基準線 | `boolean` | `false` |
+| height | canvas の高さ px | `number` | `200` |
+| eraser | 消しゴムモード（`destination-out` 合成） | `boolean` | `false` |
+| onStart | 筆跡開始時に発火（正規化された点） | `(point: LhSignaturePoint) => void` | — |
+| onSigning | 移移動のすべての点で発火 | `(point: LhSignaturePoint) => void` | — |
+| onEnd | 筆跡が確定した時に発火 | `() => void` | — |
+| label | アクセシビリティ名（aria-label） | `string` | `签名画布` |
+| sx | レイアウト用ショートハンド props | `LhSxProps` | — |
+
+### LhSignatureRef
+
+| Method | Description | Signature |
+| --- | --- | --- |
+| toDataURL | canvas を data URL としてエクスポート（canvas コンテキストがない場合は null） | `(type?: string, quality?: number) => string \| null` |
+| clear | すべての筆跡を消去しベースレイヤーを再描画 | `() => void` |
+| undo | 最後の筆跡を元に戻す（スナップショットのポップ + 再描画） | `() => void` |
+| isEmpty | 空状態（スナップショットベース） | `() => boolean` |
+
+## アクセシビリティ
+
+- ルート要素は `role="img"` と `aria-label`（`label` prop または `签名画布` のフォールバック）を持ち、スクリーンリーダーがパッドを読み上げます。
+- 無効状態は `lh-signature--disabled` 修飾子（ポインターブロックと不透明度の低下）で伝達され、消しゴム状態は `lh-signature--eraser` のカーソル表示で伝達されます。
+- 描画はポインターのみです。キーボードによる同等操作が必要な場合は、パッドをラップして `undo` / `clear` ボタンを併設してください（上記デモ参照）。

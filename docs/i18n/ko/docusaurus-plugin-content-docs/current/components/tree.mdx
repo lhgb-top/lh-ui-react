@@ -1,0 +1,166 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TreeBasic from '@site/demos/tree/basic'
+
+# Tree 트리
+
+계층 데이터의 펼침·선택·체크 연동입니다. 평탄화와 캐스케이드 로직은 모두 core 순수 함수에 집중되어 있고, 컴포넌트 계층은 렌더링과 키보드 배선만 담당합니다. API는 lh-ui-plus의 LhTree와 이름과 의미가 같습니다.
+
+## 기본 사용법
+
+`data`에 트리 데이터를 전달합니다. `defaultExpandedKeys`는 비제어 펼침이며, 화살표나 노드(`expandOnClickNode`는 기본값이 활성)를 클릭하여 펼침을 전환합니다. 비활성화된 노드는 선택할 수 없고 키보드 내비게이션에서도 건너뛰어집니다.
+
+<DemoBlock title="기본 사용법">
+  <TreeBasic />
+</DemoBlock>
+
+```tsx
+import { LhTree } from '@lh-ui/react'
+
+export default function Demo() {
+  const treeData = [
+    {
+      key: 'a',
+      label: '프론트엔드',
+      children: [
+        { key: 'a-1', label: 'Vue' },
+        { key: 'a-2', label: 'React' },
+      ],
+    },
+    { key: 'b', label: '백엔드', children: [{ key: 'b-1', label: 'Node' }] },
+    { key: 'c', label: '운영', disabled: true },
+  ]
+
+  return <LhTree data={treeData} defaultExpandedKeys={['a']} />
+}
+```
+
+## 체크박스(캐스케이드)
+
+`showCheckbox`는 체크박스를 표시합니다: 부모를 체크하면 모든 자손에 캐스케이드되고, 자식이 모두 체크되면 부모가 자동으로 체크되며, 부분 체크 시 반쯤 선택된(indeterminate) 상태가 표시됩니다.
+
+```tsx
+<LhTree data={treeData} showCheckbox defaultExpandedKeys={['a', 'b']} />
+```
+
+## 부자 연동 없음(checkStrictly)
+
+`checkStrictly`를 켜면 체크가 해당 노드 자신에게만 작용합니다: 자손으로의 캐스케이드, 조상으로의 역추적, 반쯤 선택된 상태가 없습니다.
+
+```tsx
+<LhTree data={treeData} showCheckbox checkStrictly defaultExpandedKeys={['a', 'b']} />
+```
+
+## 제어되는 펼침 / 선택 / 체크
+
+키 배열을 전달하면 제어 모드입니다: `expandedKeys` / `selectedKeys` / `checkedKeys`를 전달하면 그 변화는 전적으로 외부 state에 의해 구동되며, `onExpandedKeysChange` / `onSelectedKeysChange` / `onCheckedKeysChange` 콜백과 짝을 이룹니다. `defaultExpandedKeys` 등만 전달하면 비제어 내부 state를 사용합니다. `multiple`은 다중 선택을 허용합니다(클릭으로 선택을 전환하며 대체하지 않음).
+
+```tsx
+import { useState } from 'react'
+import { LhTree } from '@lh-ui/react'
+
+export default function Demo() {
+  const [selectedKeys, setSelectedKeys] = useState<string[]>(['x'])
+  const [checkedKeys, setCheckedKeys] = useState<string[]>(['x-1'])
+
+  return (
+    <LhTree
+      data={ctrlData}
+      multiple
+      expandOnClickNode
+      expandedKeys={['x']}
+      selectedKeys={selectedKeys}
+      checkedKeys={checkedKeys}
+      onSelectedKeysChange={setSelectedKeys}
+      onCheckedKeysChange={setCheckedKeys}
+    />
+  )
+}
+```
+
+## 지연 로딩
+
+`lazy`를 켜면, 로드되지 않은 노드를 펼칠 때 `load` 콜백이 호출됩니다(`resolve`는 자식 노드를 등록하고 자동으로 펼치며, `reject`나 예외 던지기는 취소합니다). 로딩 중에는 화살표가 회전합니다. **로드 가능한 노드는 `isLeaf: false`를 명시적으로 선언해야 합니다**(그렇지 않으면 children이 없는 노드는 잎으로 추정되어 펼침 화살표가 표시되지 않습니다). 진짜 잎은 `isLeaf: true`를 선언합니다.
+
+```tsx
+<LhTree
+  data={[{ key: 'lazy', label: '클릭하여 로드', isLeaf: false }]}
+  lazy
+  load={(node, resolve, reject) => {
+    setTimeout(() => {
+      if (node.key === 'lazy') {
+        resolve([
+          { key: 'lazy-1', label: '자식 노드 1', isLeaf: true },
+          { key: 'lazy-2', label: '자식 노드 2', isLeaf: true },
+        ])
+      } else {
+        reject(new Error('nothing to load'))
+      }
+    }, 600)
+  }}
+/>
+```
+
+## LhTree Props
+
+| 속성 | 설명 | 타입 | 기본값 |
+| --- | --- | --- | --- |
+| data | 트리 데이터 | `LhTreeNode[]` | — |
+| showCheckbox | 체크박스 표시 | `boolean` | `false` |
+| multiple | 다중 선택(클릭으로 선택을 전환하며 대체하지 않음) | `boolean` | `false` |
+| expandOnClickNode | 잎이 아닌 노드를 클릭하면 펼침/접기 | `boolean` | `true` |
+| defaultExpandedKeys | 기본 펼침 키(비제어) | `string[]` | `[]` |
+| expandedKeys | 제어되는 펼침 키 | `string[]` | — |
+| defaultSelectedKeys | 기본 선택 키(비제어) | `string[]` | `[]` |
+| selectedKeys | 제어되는 선택 키 | `string[]` | — |
+| defaultCheckedKeys | 기본 체크 키(비제어) | `string[]` | `[]` |
+| checkedKeys | 제어되는 체크 키 | `string[]` | — |
+| checkStrictly | 부자 체크 비연동(체크가 자신에게만 작용, 캐스케이드와 반쯤 선택된 상태 없음) | `boolean` | `false` |
+| lazy | 지연 로딩 모드(로드되지 않은 노드를 펼칠 때 load 호출) | `boolean` | `false` |
+| load | 지연 로딩 콜백(resolve는 자식 노드를 등록하고 펼침, reject는 취소) | `(node: LhTreeNode, resolve: (children: LhTreeNode[]) => void, reject: (reason?: unknown) => void) => void` | — |
+| disabled | 전체 비활성화 | `boolean` | `false` |
+| sx | 빠른 레이아웃 속성 | `SxProps` | — |
+| renderNode | 노드 사용자 지정 렌더링(plus의 `#node` 스코프 슬롯에 해당) | `(scope: { node: LhTreeNode; level: number; expanded: boolean; selected: boolean }) => ReactNode` | — |
+| renderEmpty | 빈 데이터 사용자 지정 렌더링(plus의 `#empty` 슬롯에 해당) | `() => ReactNode` | — |
+
+## 이벤트
+
+| 이벤트 | 설명 | 콜백 시그니처 | Vue 대응 |
+| --- | --- | --- | --- |
+| onExpandedKeysChange | 펼침 키 배열이 변할 때 발생 | `(keys: string[]) => void` | `update:expandedKeys` |
+| onSelectedKeysChange | 선택 키 배열이 변할 때 발생 | `(keys: string[]) => void` | `update:selectedKeys` |
+| onCheckedKeysChange | 체크 키 배열이 변할 때 발생 | `(keys: string[]) => void` | `update:checkedKeys` |
+| onSelect | 노드가 클릭으로 선택 / 전환된 후 발생 | `(key: string, node: LhTreeNode) => void` | `@select` |
+| onCheck | 체크 변화 후 발생 | `(keys: string[], node: LhTreeNode) => void` | `@check` |
+| onExpand | 노드 펼침 / 접기 후 발생 | `(key: string, expanded: boolean) => void` | `@expand` |
+| onNodeLoad | 지연 로딩 자식 노드 도착 후 발생 | `(node: LhTreeNode, children: LhTreeNode[]) => void` | `@node-load` |
+
+:::tip[제어 / 비제어]
+3組의 키 상태(펼침 / 선택 / 체크)는 서로 독립적입니다: 키 배열을 전달하면 제어 모드, `default*Keys`를 전달하면 비제어 내부 state가 되며, 두 모드 모두에서 변화 콜백이 발생합니다. plus의 `v-model:expanded-keys` 등은 React식의 "제어 prop + 기본값 + onXxxChange 콜백" 3종 세트에 대응하며 의미가 같습니다.
+:::
+
+## LhTreeNode
+
+| 필드 | 설명 | 타입 |
+| --- | --- | --- |
+| key | 고유 키 | `string` |
+| label | 표시 텍스트 | `string` |
+| children | 자식 노드 | `LhTreeNode[]` |
+| disabled | 비활성화 | `boolean` |
+| isLeaf | 잎 여부(미지정 시 children으로 추정. 지연 로딩 분기는 명시적으로 `false`) | `boolean` |
+
+## 접근성
+
+- `role="tree"` + `role="treeitem"`, `aria-level` / `aria-expanded` / `aria-selected` / `aria-disabled` 전체 노출
+- 체크박스는 `role="checkbox"` + `aria-checked`(반쯤 선택됨은 `mixed`)
+- 키보드(APG tree 패턴): ↑/↓ 항목 간 이동(비활성화 건너뜀·순환), → 펼치기 또는 첫 자식으로, ← 접기 또는 부모로 복귀, Home/End 처음/끝, Enter 활성화, Space 체크(`showCheckbox`일 때) 또는 활성화; roving tabindex
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— 루트 요소.
+
+## 스타일
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/tree'
+```

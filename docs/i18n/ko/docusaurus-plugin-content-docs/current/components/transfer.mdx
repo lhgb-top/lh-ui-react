@@ -1,0 +1,69 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TransferBasic from '@site/demos/transfer/basic'
+
+# Transfer(트랜스퍼)
+
+양쪽 목록 + 체크 이동. 데이터 분할과 이동 로직은 core 계층에서 불변 방식으로 처리됩니다. 양쪽 패널 모두 `role="listbox"`(APG listbox 패턴)입니다.
+
+값 시맨틱은 lh-ui-plus와 일치합니다: 제어 값은 **왼쪽(소스)에 남아 있는 키 목록**입니다. 키가 값에 있으면 왼쪽 패널에, 없으면 오른쪽 패널에 표시됩니다.
+
+## 기본 사용법
+
+<DemoBlock title="체크 후 이동">
+  <TransferBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhTransfer } from '@lh-ui/react'
+import type { LhTransferItem } from '@lh-ui/react'
+
+const data: LhTransferItem[] = [
+  { key: 'ink', label: '수묵' },
+  { key: 'danqing', label: '단청' },
+  { key: 'gongbi', label: '공필' },
+  { key: 'blank', label: '여백' },
+  { key: 'xieyi', label: '사의' },
+  { key: 'seal', label: '낙관(비활성화)', disabled: true },
+]
+
+export default function Demo() {
+  const [value, setValue] = useState<(string | number)[]>([])
+
+  return <LhTransfer data={data} value={value} onChange={(next) => setValue(next)} />
+}
+```
+
+## Transfer Props
+
+| 속성 | 설명 | 타입 | 값 | 기본값 |
+| --- | --- | --- | --- | --- |
+| data | 전체 데이터 | `LhTransferItem[]` | — | — |
+| value | 제어 값(왼쪽에 남은 키 목록, plus의 `modelValue`에 해당) | `(string \| number)[]` | — | — |
+| defaultValue | 비제어 기본값(생략 시 빈 배열, 즉 전부 오른쪽) | `(string \| number)[]` | — | `[]` |
+| disabled | 트랜스퍼 전체 비활성화 | `boolean` | — | `false` |
+| sx | 간편 레이아웃 속성 | `SxProps` | — | — |
+
+### LhTransferItem
+
+| 속성 | 설명 | 타입 |
+| --- | --- | --- |
+| key | 고유 키 | `string \| number` |
+| label | 표시 텍스트(없으면 key로 대체) | `string` |
+| disabled | 비활성화(체크 및 이동 불가) | `boolean` |
+
+## Transfer 이벤트
+
+| 이벤트 | 설명 | 콜백 시그니처 | Vue 대응 |
+| --- | --- | --- | --- |
+| onChange | 체크 항목 이동 후 발생(새 소스 측 키 목록 + 이동 방향) | `(keys: (string \| number)[], direction: 'left-to-right' \| 'right-to-left') => void` | `@change` |
+
+## 키보드 상호작용
+
+각 패널은 `aria-multiselectable`인 `role="listbox"`이며 roving tabindex를 사용합니다: 패널당 탭 정지점은 하나이고, 포커스는 가장 최근 체크한 항목에 고정됩니다(앵커가 비활성화이면 첫 번째 사용 가능 항목으로 대체). `ArrowUp` / `ArrowDown`은 필터된 목록 안에서 이동(비활성화 항목 건너뛰기, 양 끝에서 정지), `Enter` / `Space`는 현재 항목 체크, 왼쪽 패널 `ArrowRight` / 오른쪽 패널 `ArrowLeft`는 패널 간 포커스 이동, `Escape`는 포커스를 앵커로 되돌립니다. 헤더의 전체 선택 체크박스는 `indeterminate` 반선택 상태를 지원합니다.
+
+## 스타일
+
+```ts
+import '@lh-ui/react/style/transfer'
+```

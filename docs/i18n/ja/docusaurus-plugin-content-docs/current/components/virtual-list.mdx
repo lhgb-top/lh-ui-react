@@ -1,0 +1,122 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import VirtualListBasic from '@site/demos/virtual-list/basic'
+
+# VirtualList 仮想リスト
+
+可視ウィンドウ内の項のみをレンダリングします。**固定高**と**可変高**の 2 モードに対応
+（可変高モードは事前計算したオフセット + 二分探索でウィンドウを特定します）。
+
+## 基本的な使い方
+
+<DemoBlock title="固定高 / 可変高 / overscan">
+  <VirtualListBasic />
+</DemoBlock>
+
+```tsx
+import { LhVirtualList } from '@lh-ui/react'
+
+const listData = Array.from({ length: 1000 }, (_, i) => `項目 ${i + 1}`)
+const dynamicSize = (index: number) => (index % 3 === 0 ? 56 : 36)
+
+export default function Demo() {
+  return (
+    <div className="demo-col">
+      {/* 固定高：itemHeight と行内容の高さを一致させる（height + padding 時は border-box） */}
+      <LhVirtualList
+        data={listData}
+        height={200}
+        itemHeight={40}
+        renderItem={(item, index) => (
+          <div
+            style={{
+              height: '100%',
+              boxSizing: 'border-box',
+              display: 'flex',
+              alignItems: 'center',
+              padding: '0 12px',
+            }}
+          >
+            {`#${index}`} · {item}
+          </div>
+        )}
+      />
+      {/* 可変高：itemSize が各行の高さを返す（実測値に基づく動的な返却も可） */}
+      <LhVirtualList
+        data={listData}
+        height={200}
+        itemSize={dynamicSize}
+        renderItem={(item, index) => (
+          <div
+            style={{
+              height: `${dynamicSize(index)}px`,
+              padding: '10px 12px',
+              boxSizing: 'border-box',
+            }}
+          >
+            {`#${index}`} · {item}
+          </div>
+        )}
+      />
+      {/* overscan：ウィンドウ外の上下に 8 行ずつ余分にレンダリングし、高速スクロール時の白画面を減らす */}
+      <LhVirtualList
+        data={listData}
+        height={200}
+        itemHeight={40}
+        overscan={8}
+        renderItem={(item, index) => (
+          <div
+            style={{
+              height: '100%',
+              boxSizing: 'border-box',
+              display: 'flex',
+              alignItems: 'center',
+              padding: '0 12px',
+            }}
+          >
+            {`#${index}`} · {item}
+          </div>
+        )}
+      />
+    </div>
+  )
+}
+```
+
+## VirtualList Props
+
+| プロパティ | 説明 | 型 | 選択肢 | デフォルト |
+| --- | --- | --- | --- | --- |
+| data | データソース | `T[]` | — | — |
+| height | コンテナの高さ（数値は px） | `number \| string` | — | — |
+| itemHeight | 固定高モードの項の高さ（itemSize とどちらか一方） | `number` | — | — |
+| itemSize | 可変高モード：各行の高さを返す関数 | `(index: number) => number` | — | — |
+| renderItem | 項のレンダリング関数（スコープ引数 `{ item, index }`） | `(item: T, index: number) => ReactNode` | — | — |
+| overscan | オーバースキャン行数（ウィンドウ外の上下に追加レンダリング） | `number` | — | `2` |
+| sx | レイアウト簡易指定 | `SxProps` | — | — |
+
+:::tip[Vue 版との対応]
+`data` / `height` / `itemHeight` / `itemSize` / `overscan` は lh-ui-plus の `LhVirtualList`
+と同名同義です。React にスロットはないため、plus の `#default` スコープ付きスロット
+（`{ item, index }`）は `renderItem` 関数に統合されます（Tree の renderNode や Table 列の
+render と同じ規約）。
+:::
+
+:::tip[2 つのモード]
+`itemSize` を渡すと可変高モードになります（core がオフセットを事前計算し、二分探索で
+ウィンドウを特定）。それ以外は固定高 `itemHeight`（省略時は 40px 想定）で区間を直接計算します。
+行内容の高さは計測と一致させてください。height と padding を両方指定する場合は
+`box-sizing: border-box` を使い、実際の行高さとウィンドウ計算のずれを防ぎます。
+:::
+
+:::tip[アクセシビリティ]
+コンテナは `overflow: auto` でキーボードスクロール可能です。ウィンドウ外の項は DOM に存在せず、
+スクリーンリーダーは必要に応じて取得します（長リストの本質的なトレードオフ。検索 / フィルタとの
+併用を推奨）。完全なセマンティックなテーブルが必要な場合は Table を使用してください
+（その仮想スクロールも同じ core 純粋関数で駆動しています）。
+:::
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/virtual-list'
+```

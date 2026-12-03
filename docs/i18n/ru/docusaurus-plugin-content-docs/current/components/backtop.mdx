@@ -1,0 +1,83 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import BacktopBasic from '@site/demos/backtop/basic'
+
+# Backtop Наверх
+
+Появляется после прокрутки за пороговое значение и возвращает наверх по клику, используя нативный
+`scrollTo({ behavior: 'smooth' })` (автоматически деградирует при `prefers-reduced-motion`).
+
+## Базовое использование
+
+<DemoBlock title="Базовое использование (прокрутите вниз)">
+  <BacktopBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhBacktop, useLhLocale } from '@lh-ui/react'
+
+export default function Demo() {
+  const { t } = useLhLocale()
+  const [lastStop, setLastStop] = useState<number | null>(null)
+
+  return (
+    <div className="demo-col">
+      <LhBacktop right={24} bottom={24} />
+      <LhBacktop right={24} bottom={88} visibilityHeight={80} smooth={false} />
+      <LhBacktop
+        right={24}
+        bottom={152}
+        onScrollend={(scrollTop) => setLastStop(scrollTop)}
+      />
+      <p>
+        {t('docs.backtop.lastStop')}
+        {lastStop === null ? t('docs.backtop.notScrolled') : `${lastStop}px`}
+      </p>
+      <LhBacktop right={24} bottom={216}>{t('docs.backtop.topText')}</LhBacktop>
+    </div>
+  )
+}
+```
+
+## Props компонента Backtop
+
+| Prop | Описание | Тип | Значения | По умолчанию |
+| --- | --- | --- | --- | --- |
+| target | Контейнер прокрутки (селектор или элемент; по умолчанию окно) | `string \| HTMLElement` | — | — |
+| visibilityHeight | Дистанция прокрутки (px), после которой появляется кнопка | `number` | — | `200` |
+| right | Отступ от правого края (px) | `number` | — | `40` |
+| bottom | Отступ от нижнего края (px) | `number` | — | `40` |
+| smooth | Плавная ли прокрутка | `boolean` | — | `true` |
+| children | Своё содержимое кнопки (замещает иконку стрелки вверх) | `ReactNode` | — | Иконка стрелки вверх |
+| sx | Быстрые свойства раскладки | `SxProps` | — | — |
+
+## События Backtop
+
+| Событие | Описание | Сигнатура обратного вызова | Аналог во Vue |
+| --- | --- | --- | --- |
+| onClick | Срабатывает при клике по кнопке (затем выполняется прокрутка наверх) | `(event: MouseEvent<HTMLButtonElement>) => void` | `@click` |
+| onScrollend | Срабатывает при остановке прокрутки, передаёт текущую дистанцию | `(scrollTop: number) => void` | `@scrollend` |
+
+:::tip[Соответствие с Vue]
+`target` / `visibilityHeight` / `right` / `bottom` / `smooth` совпадают с props `LhBackTop` из
+lh-ui-plus; в React нет слотов — слот `#default` из plus объединён в `children`, а
+`@click` / `@scrollend` соответствуют `onClick` / `onScrollend`.
+:::
+
+:::tip[Совместимость scrollend]
+`onScrollend` сначала использует нативное событие `scrollend` (Chromium 114+ / Safari 18.2+);
+старые браузеры автоматически откатываются к `scroll` + дебаунс 150 мс. Часто применяется для
+синхронизации якорей и ленивой загрузки данных.
+:::
+
+:::tip[Доступность]
+Настоящий `<button>`; форма «только иконка» получает имя из ключа локали `backtop.label`
+(по умолчанию «返回顶部»). В скрытом состоянии кнопка полностью удаляется из дерева и не занимает
+место в порядке фокуса.
+:::
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/backtop'
+```

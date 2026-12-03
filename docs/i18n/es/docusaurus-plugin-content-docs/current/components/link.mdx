@@ -1,0 +1,57 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import LinkBasic from '@site/demos/link/basic'
+
+# Link Enlace
+
+Hipervínculo de texto para navegar entre páginas o disparar acciones.
+
+## Uso básico
+
+<DemoBlock title="Uso básico">
+  <LinkBasic />
+</DemoBlock>
+
+```tsx
+import { LhLink } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhLink href="/docs">Enlace básico</LhLink>
+      <LhLink href="/docs" type="primary">Enlace principal</LhLink>
+      <LhLink href="/docs" underline="always">Subrayado permanente</LhLink>
+      <LhLink href="/docs" disabled>Enlace deshabilitado</LhLink>
+    </>
+  )
+}
+```
+
+## Link Props
+
+| Propiedad | Descripción | Tipo | Valores | Por defecto |
+| --- | --- | --- | --- | --- |
+| type | Tipo semántico | `'default' \| 'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'` | — | `'default'` |
+| underline | Modo de subrayado | `'always' \| 'hover' \| 'none'` | — | `'hover'` |
+| disabled | Deshabilitado (se renderiza como a sin href, bloquea clic y navegación nativa) | `boolean` | — | `false` |
+| href | URL de destino (se ignora cuando está deshabilitado) | `string` | — | — |
+| prefixIcon | Nodo de icono inicial | `ReactNode` | — | — |
+| suffixIcon | Nodo de icono final | `ReactNode` | — | — |
+| sx | props de diseño sx | `SxProps` | — | — |
+
+El resto de atributos nativos del ancla (`target`, `rel`, `download`, …) se transmiten a la raíz `<a>`.
+
+## Link Eventos
+
+| Evento | Descripción | Callback | Equivalente Vue |
+| --- | --- | --- | --- |
+| onClick | Se dispara al hacer clic (bloqueado cuando está deshabilitado) | `(event: MouseEvent) => void` | `@click` |
+
+:::tip[Accesibilidad]
+El estado deshabilitado mantiene `role="link"` y emite `aria-disabled="true"`: los lectores de pantalla siguen anunciando "enlace" marcándolo como no disponible. El anillo de foco lo impulsa el token `focus-ring`.
+:::
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/link'
+```

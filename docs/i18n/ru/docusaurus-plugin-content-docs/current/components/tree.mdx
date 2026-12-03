@@ -1,0 +1,166 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TreeBasic from '@site/demos/tree/basic'
+
+# Tree
+
+Развёртывание, выделение и отметка с связями для иерархических данных. Логика сплющивания и каскада полностью живёт в чистых функциях core; слой компонента только связывает рендеринг и клавиатуру, API идентичен LhTree из lh-ui-plus.
+
+## Базовое использование
+
+Передайте данные дерева через `data`; `defaultExpandedKeys` разворачивает в неконтролируемом режиме, а клик по стрелке или узлу (`expandOnClickNode` включён по умолчанию) переключает развёртывание. Отключённые узлы нельзя выбрать, и навигация с клавиатуры их пропускает.
+
+<DemoBlock title="Базовое использование">
+  <TreeBasic />
+</DemoBlock>
+
+```tsx
+import { LhTree } from '@lh-ui/react'
+
+export default function Demo() {
+  const treeData = [
+    {
+      key: 'a',
+      label: 'Фронтенд',
+      children: [
+        { key: 'a-1', label: 'Vue' },
+        { key: 'a-2', label: 'React' },
+      ],
+    },
+    { key: 'b', label: 'Бэкенд', children: [{ key: 'b-1', label: 'Node' }] },
+    { key: 'c', label: 'Эксплуатация', disabled: true },
+  ]
+
+  return <LhTree data={treeData} defaultExpandedKeys={['a']} />
+}
+```
+
+## С флажками (каскад)
+
+`showCheckbox` показывает флажки: отметка родителя каскадно распространяется на всех потомков; когда все потомки отмечены, родитель отмечается автоматически, а частичная отметка показывает неопределённое состояние (indeterminate).
+
+```tsx
+<LhTree data={treeData} showCheckbox defaultExpandedKeys={['a', 'b']} />
+```
+
+## Строгая отметка (checkStrictly)
+
+С `checkStrictly` отметка действует только на сам узел: без каскада на потомков, без обратного обхода предков и без неопределённого состояния.
+
+```tsx
+<LhTree data={treeData} showCheckbox checkStrictly defaultExpandedKeys={['a', 'b']} />
+```
+
+## Контролируемые развёртывание / выделение / отметка
+
+Передача массива ключей делает компонент контролируемым: после передачи `expandedKeys` / `selectedKeys` / `checkedKeys` их изменения полностью управляются внешним состоянием в паре с колбэками `onExpandedKeysChange` / `onSelectedKeysChange` / `onCheckedKeysChange`; передача только `defaultExpandedKeys` и т.п. использует внутреннее неконтролируемое состояние. `multiple` разрешает множественный выбор (клик переключает выделение, а не заменяет его).
+
+```tsx
+import { useState } from 'react'
+import { LhTree } from '@lh-ui/react'
+
+export default function Demo() {
+  const [selectedKeys, setSelectedKeys] = useState<string[]>(['x'])
+  const [checkedKeys, setCheckedKeys] = useState<string[]>(['x-1'])
+
+  return (
+    <LhTree
+      data={ctrlData}
+      multiple
+      expandOnClickNode
+      expandedKeys={['x']}
+      selectedKeys={selectedKeys}
+      checkedKeys={checkedKeys}
+      onSelectedKeysChange={setSelectedKeys}
+      onCheckedKeysChange={setCheckedKeys}
+    />
+  )
+}
+```
+
+## Ленивая загрузка
+
+При включённом `lazy` развёртывание незагруженного узла вызывает колбэк `load` (`resolve` передаёт потомков и разворачивает автоматически, `reject` или выброшенная ошибка отменяет); во время загрузки стрелка вращается. **Загружаемые узлы должны явно объявлять `isLeaf: false`** (иначе узел без детей считается листом и не показывает стрелку развёртывания), а настоящие листы объявляют `isLeaf: true`.
+
+```tsx
+<LhTree
+  data={[{ key: 'lazy', label: 'Нажмите для загрузки', isLeaf: false }]}
+  lazy
+  load={(node, resolve, reject) => {
+    setTimeout(() => {
+      if (node.key === 'lazy') {
+        resolve([
+          { key: 'lazy-1', label: 'Потомок 1', isLeaf: true },
+          { key: 'lazy-2', label: 'Потомок 2', isLeaf: true },
+        ])
+      } else {
+        reject(new Error('nothing to load'))
+      }
+    }, 600)
+  }}
+/>
+```
+
+## LhTree Props
+
+| Свойство | Описание | Тип | По умолчанию |
+| --- | --- | --- | --- |
+| data | Данные дерева | `LhTreeNode[]` | — |
+| showCheckbox | Показывать флажки | `boolean` | `false` |
+| multiple | Множественный выбор (клик переключает выделение, а не заменяет) | `boolean` | `false` |
+| expandOnClickNode | Разворачивать/сворачивать при клике по нелистовому узлу | `boolean` | `true` |
+| defaultExpandedKeys | Развёрнутые ключи по умолчанию (неконтролируемо) | `string[]` | `[]` |
+| expandedKeys | Контролируемые развёрнутые ключи | `string[]` | — |
+| defaultSelectedKeys | Выделенные ключи по умолчанию (неконтролируемо) | `string[]` | `[]` |
+| selectedKeys | Контролируемые выделенные ключи | `string[]` | — |
+| defaultCheckedKeys | Отмеченные ключи по умолчанию (неконтролируемо) | `string[]` | `[]` |
+| checkedKeys | Контролируемые отмеченные ключи | `string[]` | — |
+| checkStrictly | Строгая отметка (только по узлу, без каскада и неопределённого состояния) | `boolean` | `false` |
+| lazy | Ленивый режим (вызывает load при развёртывании незагруженного узла) | `boolean` | `false` |
+| load | Колбэк ленивой загрузки (resolve передаёт потомков и разворачивает, reject отменяет) | `(node: LhTreeNode, resolve: (children: LhTreeNode[]) => void, reject: (reason?: unknown) => void) => void` | — |
+| disabled | Отключить всё дерево | `boolean` | `false` |
+| sx | Быстрые свойства раскладки | `SxProps` | — |
+| renderNode | Пользовательский рендер узла (эквивалент слота со скоупом `#node` в plus) | `(scope: { node: LhTreeNode; level: number; expanded: boolean; selected: boolean }) => ReactNode` | — |
+| renderEmpty | Пользовательский рендер пустого состояния (эквивалент слота `#empty` в plus) | `() => ReactNode` | — |
+
+## События
+
+| Событие | Описание | Сигнатура колбэка | Аналог в Vue |
+| --- | --- | --- | --- |
+| onExpandedKeysChange | Срабатывает при изменении развёрнутых ключей | `(keys: string[]) => void` | `update:expandedKeys` |
+| onSelectedKeysChange | Срабатывает при изменении выделенных ключей | `(keys: string[]) => void` | `update:selectedKeys` |
+| onCheckedKeysChange | Срабатывает при изменении отмеченных ключей | `(keys: string[]) => void` | `update:checkedKeys` |
+| onSelect | Срабатывает после выделения / переключения узла кликом | `(key: string, node: LhTreeNode) => void` | `@select` |
+| onCheck | Срабатывает после изменения отметки | `(keys: string[], node: LhTreeNode) => void` | `@check` |
+| onExpand | Срабатывает после развёртывания / сворачивания узла | `(key: string, expanded: boolean) => void` | `@expand` |
+| onNodeLoad | Срабатывает после получения лениво загруженных потомков | `(node: LhTreeNode, children: LhTreeNode[]) => void` | `@node-load` |
+
+:::tip[Контролируемый / неконтролируемый]
+Три состояния ключей (развёрнутые / выделенные / отмеченные) независимы: передача массива ключей делает состояние контролируемым, передача `default*Keys` использует внутреннее неконтролируемое состояние, а колбэки изменений срабатывают в обоих режимах. `v-model:expanded-keys` и подобные из plus отображаются в идиоматичную для React триаду «контролируемое свойство + значение по умолчанию + колбэк onXxxChange» с той же семантикой.
+:::
+
+## LhTreeNode
+
+| Поле | Описание | Тип |
+| --- | --- | --- |
+| key | Уникальный ключ | `string` |
+| label | Отображаемый текст | `string` |
+| children | Дочерние узлы | `LhTreeNode[]` |
+| disabled | Отключён | `boolean` |
+| isLeaf | Лист или нет (выводится из children; ленивые ветки должны явно задавать `false`) | `boolean` |
+
+## Доступность
+
+- `role="tree"` + `role="treeitem"`, полностью открыты `aria-level` / `aria-expanded` / `aria-selected` / `aria-disabled`
+- Флажок: `role="checkbox"` + `aria-checked` (`mixed` при неопределённом состоянии)
+- Клавиатура (шаблон tree из APG): ↑/↓ перемещение между элементами (с пропуском отключённых, по кругу), → разворачивает или переходит к первому потомку, ← сворачивает или возвращается к родителю, Home/End — первый/последний, Enter активирует, Space отмечает (при `showCheckbox`) или активирует; roving tabindex
+
+## ref
+
+`forwardRef<HTMLDivElement>` — корневой элемент.
+
+## Стили
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/tree'
+```

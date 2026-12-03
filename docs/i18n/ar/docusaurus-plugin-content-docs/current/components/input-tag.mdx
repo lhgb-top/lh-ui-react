@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import InputTagBasic from '@site/demos/input-tag/basic'
+
+# InputTag إدخال الوسوم
+
+إدخال عدة عناصر على شكل وسوم: Enter / الفاصلة / المسافة للتأكيد، و Backspace على إدخال فارغ يحذف الوسم الأخير.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي">
+  <InputTagBasic />
+</DemoBlock>
+
+```tsx
+import { LhInputTag } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhInputTag
+      defaultValue={['حبر ماء', 'فراغ']}
+      placeholder="اكتب واضغط Enter لإنشاء وسم"
+    />
+  )
+}
+```
+
+## InputTag Props
+
+| الخاصية | الوصف | النوع | الخيارات | الافتراضي |
+| --- | --- | --- | --- | --- |
+| value / defaultValue | قائمة الوسوم (متحكم بها / غير متحكم بها) | `string[]` | — | — |
+| onChange | تغيّر قائمة الوسوم | `(value: string[]) => void` | — | — |
+| onAdd | تأكيد وسم واحد | `(tag: string) => void` | — | — |
+| onRemove | إزالة وسم واحد | `(tag: string) => void` | — | — |
+| trigger | مفتاح تأكيد الوسم | `LhInputTagTrigger` | `'enter' \| 'space' \| 'comma'` | `'enter'` |
+| placeholder | نص بديل (يظهر فقط دون وسوم) | `string` | — | `''` |
+| max | حد الوسوم (غير موجب = غير محدود) | `number` | — | `0` |
+| allowDuplicate | السماح بالوسوم المكررة | `boolean` | — | `false` |
+| readonly | للقراءة فقط (لا ينشئ وسومًا ولا يستجيب لمفاتيح الحذف) | `boolean` | — | `false` |
+| disabled | معطل | `boolean` | — | `false` |
+| ariaLabel | اسم قابل للوصول (يستخدم حزمة اللغة `inputTag.label` عند الإغفال) | `string` | — | — |
+| sx | خصائص تخطيط سريعة | `SxProps` | — | — |
+
+## Ref (LhInputTagInstance)
+
+| الطريقة | الوصف |
+| --- | --- |
+| focus() | تركيز الإدخال (النقر على الحاوية يفعل الشيء نفسه) |
+| commit() | تأكيد الإدخال الحالي |
+
+:::tip[دلالات التأكيد]
+الإدخال الفارغ يُتجاهل بصمت؛ عند التكرار أو تجاوز الحد يُمسح الإدخال دون إطلاق onChange، ويتبيّن ذلك في طبقة العمل عبر `onAdd` / `onRemove`.
+:::
+
+:::tip[إمكانية الوصول]
+`aria-label` للإدخال يأتي من حزمة اللغة (قابل للتجاوز عبر `ariaLabel`)؛ وزر الحذف يستخدم `ariaLabels.removeTag` من حزمة اللغة.
+:::
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/input-tag'
+```

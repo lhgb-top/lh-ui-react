@@ -1,0 +1,112 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CascaderBasic from '@site/demos/cascader/basic'
+
+# Cascader Каскадный селектор
+
+Многоуровневый селектор с режимами управляемый / неуправляемый, множественным выбором, выбором на любом уровне, отображением пути, поиском с фильтром и навигацией с клавиатуры.
+
+## Базовое использование
+
+<DemoBlock title="Управляемый каскадный выбор">
+  <CascaderBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhCascader } from '@lh-ui/react'
+import type { LhCascaderNode } from '@lh-ui/react'
+
+const options: LhCascaderNode[] = [
+  {
+    label: '浙江',
+    value: 'zhejiang',
+    children: [
+      {
+        label: '杭州',
+        value: 'hangzhou',
+        children: [{ label: '西湖', value: 'xihu' }],
+      },
+    ],
+  },
+  {
+    label: '江蘇',
+    value: 'jiangsu',
+    children: [
+      {
+        label: '南京',
+        value: 'nanjing',
+        children: [{ label: '夫子廟', value: 'fuzimiao' }],
+      },
+    ],
+  },
+]
+
+export default function Demo() {
+  const [value, setValue] = useState<(string | number)[]>([])
+
+  return (
+    <LhCascader
+      value={value}
+      options={options}
+      placeholder="Выберите регион"
+      onChange={(next) => setValue(next)}
+    />
+  )
+}
+```
+
+## Cascader Props
+
+| Свойство | Описание | Тип | Возможные значения | По умолчанию |
+| --- | --- | --- | --- | --- |
+| value | Управляемое значение (массив значений пути) | `(string \| number)[]` | — | — |
+| defaultValue | Неуправляемое значение по умолчанию | `(string \| number)[]` | — | — |
+| options | Дерево каскадных опций | `LhCascaderNode[]` | — | `[]` |
+| placeholder | Подсказка | `string` | — | Фолбэк языкового пакета |
+| disabled | Отключено | `boolean` | — | `false` |
+| readonly | Только чтение | `boolean` | — | `false` |
+| clearable | Можно очистить | `boolean` | — | `true` |
+| size | Размер | `'small' \| 'medium' \| 'large'` | — | Следует за ConfigProvider |
+| showAllLevels | Включать ли полный путь в отображение | `boolean` | — | `true` |
+| checkStrictly | Разрешить выбор любого узла | `boolean` | — | `false` |
+| emitPath | Несёт ли значение полный путь | `boolean` | — | `true` |
+| multiple | Множественный выбор | `boolean` | — | `false` |
+| cascading | Раскрывать вложенные уровни при наведении | `boolean` | — | `true` |
+| separator | Разделитель пути | `string` | — | `'/'` |
+| collapseTags | Сворачивать метки множественного выбора | `boolean` | — | `false` |
+| filterable | С возможностью поиска | `boolean` | — | `false` |
+| itemConfig | Псевдонимы пользовательских полей | `LhCascaderItemConfig` | — | `{}` |
+| ariaLabel | Метка доступности | `string` | — | — |
+| placement | Расположение панели | `LhPlacement` | — | `'bottom-start'` |
+| sx | Быстрые свойства компоновки | `SxProps` | — | — |
+
+### LhCascaderNode
+
+| Свойство | Описание | Тип |
+| --- | --- | --- |
+| label | Отображаемый текст узла | `string` |
+| value | Значение узла | `string \| number` |
+| disabled | Отключить этот узел | `boolean` |
+| leaf | Признак листа (явно объявляет, является ли узел листом) | `boolean` |
+| children | Дочерние узлы | `LhCascaderNode[]` |
+
+## События Cascader
+
+| Событие | Описание | Сигнатура колбэка | Аналог в Vue |
+| --- | --- | --- | --- |
+| onChange | Изменение выбора (значение + полный путь узлов; путь null при множественном выборе / очистке) | `(value: (string \| number)[], path: LhCascaderNode[] \| null) => void` | `@change` |
+| onClear | Срабатывает при очистке | `() => void` | — |
+
+## Взаимодействие с клавиатурой
+
+Триггер — `role="combobox"`: `ArrowDown` / `ArrowUp` открывают панель и переносят фокус в первый / последний столбец, `Escape` закрывает её, возвращая фокус в поле ввода. Панель — `role="dialog"`, каждый столбец — `role="listbox"`: стрелки вверх / вниз перемещаются внутри столбца (пропуская отключённые элементы), вправо — раскрывает / переходит в следующий столбец, влево — возвращается в предыдущий, `Enter` / `Space` эквивалентны клику. В режиме множественного выбора нажатие `Backspace` при пустом поле ввода удаляет последний выбранный элемент.
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— корневой элемент триггера. `LhCascaderInstance` предоставляет `open()` / `close()` / `toggle()` / `clear()` / `isOpen`.
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/cascader'
+```

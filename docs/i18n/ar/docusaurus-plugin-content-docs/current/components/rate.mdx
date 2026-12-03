@@ -1,0 +1,56 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import RateBasic from '@site/demos/rate/basic'
+
+# Rate التقييم
+
+تقييم بالنجوم: عرض للقراءة فقط / تقييم تفاعلي / نصف نجمة / رمز وعدد مخصّصان.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي">
+  <RateBasic />
+</DemoBlock>
+
+الصف الأول تقييم تفاعلي؛ في الصف الثاني يفعّل `allowHalf` أنصاف النجوم (النقر على النصف الأيسر يحسب 0.5)، ويعرض `readonly` تقييمًا للقراءة فقط مع إخراج نص النقاط عبر `showScore`؛ الصف الثالث يبيّن `max` لتحديد عدد النجوم، و`disabled` لتعطيل التفاعل، و`character` لاستبدال النجمة بأي رمز.
+
+```tsx
+import { useState } from 'react'
+import { LhRate } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState(3)
+
+  return <LhRate value={value} onChange={setValue} />
+}
+```
+
+## LhRate Props
+
+| الخاصية | الوصف | النوع | القيم الممكنة | الافتراضي |
+| --- | --- | --- | --- | --- |
+| value | قيمة التقييم المُتحكَّم بها | `number` | — | — |
+| defaultValue | قيمة التقييم الافتراضية غير المُتحكَّم بها | `number` | — | `0` |
+| max | الحد الأقصى لعدد النجوم | `number` | — | `5` |
+| allowHalf | السماح بأنصاف النجوم | `boolean` | — | `false` |
+| readonly | للقراءة فقط (يُخرج نص النجوم لقارئات الشاشة) | `boolean` | — | `false` |
+| disabled | معطّل | `boolean` | — | `false` |
+| character | رمز مخصّص | `string` | — | `★` |
+| showScore | إظهار نص النقاط | `boolean` | — | `false` |
+| scoreTemplate | قالب النقاط (العنصر النائب `{n}`) | `string` | — | `rate.stars` من حزمة اللغة |
+| sx | خصائص التخطيط السريع | `SxProps` | — | — |
+
+## أحداث LhRate
+
+| الحدث | الوصف | توقيع الدالة | المقابل في Vue |
+| --- | --- | --- | --- |
+| onChange | تغيّر قيمة التقييم (يُطلق بالنقر وبلوحة المفاتيح معًا) | `(value: number) => void` | `@update:modelValue` / `@change` |
+
+:::tip[إمكانية الوصول]
+الوضع التفاعلي هو `role="radiogroup"` من أزرار حقيقية قابلة للتركيز (roving tabindex): مفاتيح الأسهم تعدّل التقييم (بخطوة 0.5 في وضع نصف النجمة)، وHome يصفّره، وEnd يملؤه للحد الأقصى. وضع القراءة فقط يُخرج `role="img"` + `aria-label` (مثل «4.5 نجوم») لقارئات الشاشة.
+:::
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/rate'
+```

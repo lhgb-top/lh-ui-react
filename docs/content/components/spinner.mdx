@@ -1,0 +1,51 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SpinnerBasic from '@site/demos/spinner/basic'
+
+# Spinner 旋转图形
+
+基础旋转图形，表示进行中的状态。加载遮罩（Loading 服务）内部同样由它呈现。
+
+## 基础用法
+
+<DemoBlock title="基础用法">
+  <SpinnerBasic />
+</DemoBlock>
+
+```tsx
+import { LhSpinner } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhSpinner size="small" />
+      <LhSpinner size="medium" />
+      <LhSpinner size="large" />
+      <LhSpinner color="#8f9779" />
+    </>
+  )
+}
+```
+
+## Spinner Props
+
+| 属性 | 说明 | 类型 | 可选值 | 默认值 |
+| --- | --- | --- | --- | --- |
+| size | 尺寸 | `'mini' \| 'small' \| 'medium' \| 'large' \| 'x-large'` | — | `'medium'` |
+| color | 旋转颜色（CSS color 值，未传时继承 currentColor） | `string` | — | — |
+| sx | 快速布局属性 | `SxProps` | — | — |
+
+:::tip[与 Vue 版的对应]
+`size` / `color` / `sx` 与 lh-ui-plus 的 `LhSpinner` 同名同义；图形结构与 plus 模板
+一致（svg 圆环 + 描边动画）。
+:::
+
+:::tip[无障碍]
+图形为纯装饰，根元素输出 `aria-hidden="true"` 移出无障碍树；进行中状态应由外层容器
+（如 `role="status"`）承担语义。旋转动效尊重 `prefers-reduced-motion`，降级为静态半环。
+:::
+
+## 样式
+
+```ts
+import '@lh-ui/react/style/spinner'
+```

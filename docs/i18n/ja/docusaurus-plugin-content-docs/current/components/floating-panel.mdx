@@ -1,0 +1,71 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import FloatingPanelBasic from '@site/demos/floating-panel/basic'
+
+# FloatingPanel
+
+スナップアンカーを備える固定式の下部パネルです。アンカーは数値（px）またはパーセント文字列（`'40%'`）で、`normalizeAnchors` によってビューポート高さに対して解決されます（昇順ソート＋重複排除）。ヘッダー（`contentDraggable` 時はコンテンツ領域全体）は `computeDragHeight` でドラッグ中ポインターに追従し（`--dragging` 修飾子が高さトランジションを無効化）、離すと `resolveSnapIndex` で最寄りのアンカーに吸着します。アンカー幾何・クランプ・吸着はすべて `@lh-ui/share/core/floating-panel` の純関数を消費するため、全端でセマンティクスが完全に一致します。
+
+- デフォルトのアンカーは `[60, '40%']`、デフォルトの吸着インデックスは `0`（最も低いアンカー）です。
+- `modelValue` が吸着インデックスを制御します。未指定時はコンポーネントが内部状態を保持し、`onIndexChange` はインデックスが実際に変化した時のみ発火します。一方 `onHeightChange` はすべての高さ（ドラッグ追従値と最終的な吸着値）を通知します。
+- パーセントアンカーはビューポートのリサイズ時に再計算されるため、回転 / リサイズに追従します。
+- `safeAreaInsetBottom` が下部のセーフエリアの余白を確保します（デフォルト ON）。
+
+## 基本的な使い方
+
+<DemoBlock title="FloatingPanel（デフォルトアンカー / 制御インデックス / ドラッグで吸着）">
+  <FloatingPanelBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhFloatingPanel } from '@lh-ui/react'
+
+export default function Demo() {
+  const [index, setIndex] = useState(0)
+  return (
+    <LhFloatingPanel
+      anchors={[60, '40%']}
+      modelValue={index}
+      onIndexChange={setIndex}
+    >
+      <div style={{ padding: '4px 16px 12px' }}>面板内容</div>
+    </LhFloatingPanel>
+  )
+}
+```
+
+## アンカーと制御
+
+アンカーには px 数値とパーセント文字列を混在できます。あるインデックスの最終的な高さは解決済みの昇順 px リストから決まるため、`anchors={[300, 100]}` はインデックス `0` が `100px` を意味します：
+
+```tsx
+<LhFloatingPanel anchors={[100, 200, 400]} contentDraggable={false} />
+```
+
+`renderHeader` を使うとデフォルトの持ち手バーを差し替えられます（他端の header スロットに対応）：
+
+```tsx
+<LhFloatingPanel renderHeader={() => <strong>拖我</strong>} />
+```
+
+## FloatingPanel API
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| anchors | 吸着高さ（px 数値またはパーセント文字列） | `(number \| string)[]` | `[60, '40%']` |
+| modelValue | 現在の吸着インデックス（制御；内部状態は 0 から開始） | `number` | `0` |
+| contentDraggable | コンテンツ領域もドラッグ可能にする | `boolean` | `true` |
+| safeAreaInsetBottom | 下部セーフエリアの余白（`--safe-area` を追加） | `boolean` | `true` |
+| disabled | ドラッグを無効化（`--disabled` を追加しポインターをブロック） | `boolean` | `false` |
+| onIndexChange | 吸着インデックスが実際に変化した時に発火 | `(index: number) => void` | — |
+| onHeightChange | すべての高さ変化で発火（ドラッグ追従 + 吸着確定値） | `(height: number) => void` | — |
+| renderHeader | カスタムヘッダー内容（header スロット） | `() => ReactNode` | 持ち手バー |
+| label | アクセシビリティ名（aria-label） | `string` | `悬浮面板 第 i / N 档` |
+| children | パネルの内容（default スロット） | `ReactNode` | — |
+| sx | レイアウト用ショートハンド props | `LhSxProps` | — |
+
+## アクセシビリティ
+
+- ルート要素は `role="region"` と `aria-label`（`label` prop または `悬浮面板 第 i / N 档` のフォールバック）を持ち、スクリーンリーダーが現在の吸着段を読み上げます。
+- 無効状態は `lh-floating-panel--disabled` 修飾子（ポインターブロックと不透明度の低下）で、ドラッグ中は `lh-floating-panel--dragging` で伝達されます。
+- パネルはポインター操作です。ヘッダーは単なるドラッグハンドル（ボタンではない）のため、キーボードで段を切り替えたい場合は外部のコントロールを併用してください。

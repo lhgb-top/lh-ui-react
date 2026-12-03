@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import InputNumberBasic from '@site/demos/input-number/basic'
+
+# InputNumber حقل الأرقام
+
+حقل إدخال للأرقام فقط: يدعم تحديد النطاق والتحكم في الخطوة والدقة، مع زيادة ونقصان عبر الأزرار أو مفاتيح الأسهم.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="النطاق / الدقة / الخطوة / المقاسات">
+  <InputNumberBasic />
+</DemoBlock>
+
+الصف الأول يوضح الاستخدام المُتحكَّم به (الزيادة عبر الأزرار أو مفاتيح الأسهم؛ الإدخال اليدوي يُثبَّت عند فقدان التركيز أو بمفتاح Enter)؛ الصف الثاني يقيّد القيمة بالنطاق `min` / `max` ويقصّ القيم الخارجة عنه تلقائيًا؛ الصف الثالث يثبت المنازل العشرية بـ `precision`، ويُلزم الإدخال بشبكة الخطوة بـ `stepStrictly` (مضاعفات الخطوة)، ويعطّل بـ `disabled`؛ الصف الرابع يعرض المقاسات الثلاثة و`controls={false}` لإخفاء أزرار التحكم.
+
+```tsx
+import { useState } from 'react'
+import { LhInputNumber } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState<number | null>(1)
+
+  return <LhInputNumber value={value} onChange={setValue} min={1} max={10} />
+}
+```
+
+## InputNumber Props
+
+| الخاصية | الوصف | النوع | الخيارات | الافتراضي |
+| --- | --- | --- | --- | --- |
+| value | القيمة المتحكَّم بها (null تعني فارغة) | `number \| null` | — | — |
+| defaultValue | القيمة الافتراضية غير المتحكَّم بها | `number \| null` | — | `null` |
+| min | الحد الأدنى | `number` | — | `-Infinity` |
+| max | الحد الأقصى | `number` | — | `Infinity` |
+| step | الخطوة (تُستخدم قيمتها المطلقة) | `number` | — | `1` |
+| stepStrictly | إلزام الإدخال بشبكة الخطوة المعتمدة على min | `boolean` | — | `false` |
+| precision | دقة الرقم (المنازل العشرية) | `number` | — | — |
+| disabled | تعطيل | `boolean` | — | `false` |
+| size | المقاس | `'large' \| 'medium' \| 'small'` | — | `'medium'` |
+| controls | إظهار أزرار الزيادة / النقصان | `boolean` | — | `true` |
+| placeholder | النص المؤقت | `string` | — | `''` |
+| name | الخاصية الأصلية name | `string` | — | — |
+| sx | خصائص التخطيط السريع | `SxProps` | — | — |
+
+## أحداث InputNumber
+
+| الحدث | الوصف | توقيع الدالة | المقابل في Vue |
+| --- | --- | --- | --- |
+| onChange | تغيّر القيمة (يُطلق عند الخطوة والتثبيت معًا؛ null عند التثبيت فارغًا) | `(value: number \| null) => void` | `@update:modelValue` / `@change` |
+
+:::tip[لوحة المفاتيح وإمكانية الوصول]
+يحمل حقل الإدخال `role="spinbutton"` مع دلالات النطاق aria-valuemin / aria-valuemax / aria-valuenow. عند التركيز اضغط ↑ / ↓ للخطوة بمقدار `step`؛ الإدخال اليدوي يُثبَّت عند فقدان التركيز أو بمفتاح Enter — السلسلة الفارغة تُفرَّغ إلى null، والأرقام غير الصالحة تعود إلى القيمة السابقة، والقيم الصالحة تمرّ على تقريب `precision` وقصّ min / max، ثم تُحاذى إلى شبكة الخطوة (تقريبًا) عند تفعيل `stepStrictly`.
+:::
+
+## ref
+
+`forwardRef<HTMLInputElement>` — عنصر الإدخال الأصلي القابل للتركيز.
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/input-number'
+```

@@ -1,0 +1,301 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TableBasic from '@site/demos/table/basic'
+
+# Table (Таблица)
+
+Таблица на основе конфигурации колонок. Поддерживает сортировку, фиксированные колонки, полосатые строки, пользовательские ячейки, многоуровневые заголовки, фильтрацию, изменение ширины колонок и **виртуальный скроллинг** для больших объёмов данных (видимое окно вычисляется чистыми функциями core, без внешних библиотек). Структурно идентична `LhTable` из lh-ui-plus: нормализация колонок, сортировка, фильтрация и виртуальный диапазон берутся из тех же чистых функций share core; эта библиотека добавляет только связующий код React и JSX. Семантика DOM обновлена до нативных `table / thead / tbody / th / td`, BEM-имена классов совпадают с plus.
+
+## Базовое использование
+
+Сверху вниз демо-обзор показывает: базовую таблицу, сортировку + фиксированные колонки + полосы, пользовательские ячейки (render) и пагинацию, связанную с `LhPagination`.
+
+<DemoBlock title="Обзорное демо">
+  <TableBasic />
+</DemoBlock>
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const rows = [
+    { id: 1, name: '沈砚', role: 'Архитектура', city: 'Ханчжоу' },
+    { id: 2, name: '苏晚', role: 'Фронтенд', city: 'Сучжоу' },
+    { id: 3, name: '陆离', role: 'Дизайн', city: 'Пекин' },
+  ]
+  const columns = [
+    { prop: 'name', label: 'Название', width: 140 },
+    { prop: 'role', label: 'Роль' },
+    { prop: 'city', label: 'Город', width: 120 },
+  ]
+  return <LhTable data={rows} columns={columns} />
+}
+```
+
+## Сортировка и фиксированные колонки
+
+Задайте `sortable` у колонки, чтобы включить сортировку: первый клик начинает с asc, та же колонка циклически проходит asc → desc → выкл, смена колонки заново начинает с asc; `fixed` фиксирует колонку (требуется width). Фиксированные колонки прилипают через CSS `position: sticky` и показывают тень при прокрутке за границу.
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const columns = [
+    { prop: 'name', label: 'Название', width: 140, fixed: 'left' },
+    { prop: 'age', label: 'Возраст', width: 100, sortable: true, align: 'center' },
+    { prop: 'role', label: 'Роль' },
+    { prop: 'city', label: 'Город', width: 120 },
+  ]
+  return <LhTable data={rows} columns={columns} stripe border size="small" />
+}
+```
+
+## Виртуальный скроллинг (большие объёмы данных)
+
+Включается заданием `height`: рендерятся только строки видимого окна (сверху и снизу по 3 буферные строки), а `rowHeight` должен совпадать с фактической высотой строки.
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const bigRows = Array.from({ length: 1000 }, (_, i) => ({
+    id: i + 1,
+    name: `Строка ${i + 1}`,
+    role: i % 2 === 0 ? 'Архитектура' : 'Фронтенд',
+    city: 'Ханчжоу',
+  }))
+  return <LhTable data={bigRows} columns={columns} height={240} rowHeight={48} />
+}
+```
+
+## Пользовательские ячейки
+
+Скоуп-слот `<column.slot>` из plus в React отображается в функцию `render` колонки, вызываемую как `(row, value, index)`; колонки без render показывают текст, отформатированный `formatter`.
+
+```tsx
+import { LhTable, LhTag } from '@lh-ui/react'
+
+export default function Demo() {
+  const columns = [
+    { prop: 'name', label: 'Название', width: 140 },
+    {
+      prop: 'role',
+      label: 'Роль',
+      render: (row, value) => (
+        <LhTag type={row.role === 'Архитектура' ? 'primary' : 'info'}>{String(value)}</LhTag>
+      ),
+    },
+  ]
+  return <LhTable data={rows} columns={columns} />
+}
+```
+
+## Многоуровневые заголовки
+
+Вложение `children` в конфигурацию колонок даёт многоуровневые заголовки с неограниченной вложенностью; тело выравнивается по листовым колонкам.
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const columns = [
+    { prop: 'name', label: 'Название', width: 140, fixed: 'left' },
+    {
+      label: 'Данные проекта',
+      children: [
+        { prop: 'role', label: 'Роль' },
+        { prop: 'city', label: 'Город', width: 120 },
+      ],
+    },
+    { prop: 'age', label: 'Возраст', sortable: true, align: 'center' },
+  ]
+  return <LhTable data={rows} columns={columns} border />
+}
+```
+
+## Фильтрация
+
+Когда колонка задаёт `filters`, в заголовке появляется триггер фильтра; отметьте варианты и нажмите «ОК» для применения или «Сброс» для очистки. `filterMultiple: false` делает выбор одиночным, `filterMethod` задаёт собственный критерий; для управляемого режима передайте `filteredValues` + `onFilteredValuesChange`.
+
+```tsx
+import { useState } from 'react'
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const [filteredValues, setFilteredValues] = useState({})
+  const columns = [
+    { prop: 'name', label: 'Название', width: 140 },
+    {
+      prop: 'role',
+      label: 'Роль',
+      filters: [
+        { text: 'Архитектура', value: 'Архитектура' },
+        { text: 'Фронтенд', value: 'Фронтенд' },
+        { text: 'Дизайн', value: 'Дизайн' },
+      ],
+    },
+  ]
+  return (
+    <LhTable
+      data={rows}
+      columns={columns}
+      filteredValues={filteredValues}
+      onFilteredValuesChange={setFilteredValues}
+      onFilterChange={({ prop, values }) => console.log('filterChange', prop, values)}
+    />
+  )
+}
+```
+
+## Изменение ширины колонок
+
+Включите `resizable` (общий переключатель) и отметьте колонки `resizable: true` (листовые колонки с числовой width). У правого края заголовка появится ручка перетаскивания; после фокуса ←/→ меняют ширину на ±10px за шаг, минимум перетаскивания — 40px.
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const columns = [
+    { prop: 'name', label: 'Название', width: 140, resizable: true, fixed: 'left' },
+    { prop: 'role', label: 'Роль' },
+    { prop: 'city', label: 'Город', width: 120, resizable: true },
+  ]
+  return (
+    <LhTable
+      data={rows}
+      columns={columns}
+      resizable
+      border
+      onColumnResize={({ prop, width }) => console.log(`${prop} → ${width}px`)}
+    />
+  )
+}
+```
+
+## Ключ строки, максимальная высота и сортировка по умолчанию
+
+`rowKey` задаёт уникальный ключ строки (рекомендуется); `maxHeight` ограничивает высоту: заголовок прилипает сверху, тело прокручивается; `sorter` — пользовательская функция сравнения; `defaultSortProp` / `defaultSortOrder` задают начальную сортировку; `defaultFilteredValues` — начальную фильтрацию.
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const columns = [
+    { prop: 'name', label: 'Название', width: 140 },
+    { prop: 'age', label: 'Возраст', sortable: true, sorter: (a, b) => a.age - b.age },
+    { prop: 'role', label: 'Роль' },
+  ]
+  return (
+    <LhTable
+      data={rows}
+      columns={columns}
+      rowKey="name"
+      maxHeight={200}
+      defaultSortProp="age"
+      defaultSortOrder="desc"
+    />
+  )
+}
+```
+
+## Связка с пагинацией
+
+`LhTable` сам не встраивает пагинацию: пагинацией управляет `LhPagination`, которая при смене страницы локально нарезает полный набор данных; у каждого из двух компонентов своя ответственность (как в обзорном демо выше).
+
+```tsx
+import { useState } from 'react'
+import { LhPagination, LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const [current, setCurrent] = useState(1)
+  const pageSize = 2
+  const pagedRows = rows.slice((current - 1) * pageSize, current * pageSize)
+  return (
+    <>
+      <LhTable data={pagedRows} columns={columns} />
+      <LhPagination total={rows.length} pageSize={pageSize} current={current} onChange={setCurrent} />
+    </>
+  )
+}
+```
+
+## Соответствие API с plus
+
+Именованные слоты и v-model из plus в React объединяются в пропсы / колбэки:
+
+| plus | React |
+| --- | --- |
+| Скоуп-слот `<column.slot>` (`{ row, column, index, value }`) | Функция `render(row, value, index)` конфигурации колонки |
+| Именованный слот `#empty` | Проп `empty` (`ReactNode`) |
+| `update:filteredValues` (v-model) | Колбэк `onFilteredValuesChange` (управление через `filteredValues`) |
+| `@sort-change` / `@row-click` / `@filter-change` / `@column-resize` | `onSortChange` / `onRowClick` / `onFilterChange` / `onColumnResize` |
+
+## LhTable Props
+
+| Проп | Описание | Тип | По умолчанию |
+| --- | --- | --- | --- |
+| data | Данные строк | `LhTableRow[]` | — |
+| columns | Конфигурация колонок | `LhTableColumn[]` | — |
+| height | Высота тела (включает виртуальный скроллинг; число = px) | `string \| number` | — |
+| maxHeight | Максимальная высота в невиртуальном режиме | `string \| number` | — |
+| rowHeight | Высота строки виртуального скроллинга (должна совпадать с фактической) | `number` | `48` |
+| stripe | Полосатые строки | `boolean` | `false` |
+| border | Границы ячеек | `boolean` | `false` |
+| size | Размер | `'small' \| 'default' \| 'large'` | `'default'` |
+| rowKey | Имя поля ключа строки | `string` | `'id'` |
+| defaultSortProp | Колонка сортировки по умолчанию | `string` | — |
+| defaultSortOrder | Направление сортировки по умолчанию | `'asc' \| 'desc'` | — |
+| sorter | Пользовательская функция сравнения | `(a, b) => number` | — |
+| resizable | Включить изменение ширины (нужен ещё resizable на уровне колонки) | `boolean` | `false` |
+| defaultFilteredValues | Состояние фильтрации по умолчанию (неуправляемое, ключ — prop колонки) | `Record<string, (string \| number)[]>` | `{}` |
+| filteredValues | Управляемое состояние фильтрации (ключ — prop колонки) | `Record<string, (string \| number)[]>` | — |
+| empty | Пользовательское пустое состояние (соответствует слоту `#empty` в plus) | `ReactNode` | — |
+| sx | Краткие свойства раскладки | `SxProps` | — |
+
+### LhTableColumn
+
+| Поле | Описание | Тип |
+| --- | --- | --- |
+| prop | Имя поля данных | `string` |
+| label | Заголовок колонки | `string` |
+| width | Ширина колонки (число = px; без значения — поровну) | `number \| string` |
+| align | Выравнивание | `'left' \| 'center' \| 'right'` |
+| fixed | Фиксированная колонка (требуется width) | `'left' \| 'right'` |
+| sortable | Сортируемая | `boolean` |
+| render | Пользовательский рендер ячейки (соответствует скоуп-слоту plus) | `(row, value, index) => ReactNode` |
+| formatter | Форматирование значения (действует при отсутствии render) | `(row, value) => string` |
+| children | Дочерние колонки (задание даёт многоуровневые заголовки) | `LhTableColumn[]` |
+| filters | Варианты фильтра колонки (только листовые колонки) | `LhTableFilterOption[]` |
+| filterMethod | Пользовательский критерий фильтра (по умолчанию строгое сравнение prop) | `(value, row) => boolean` |
+| filterMultiple | Множественный выбор в панели фильтра | `boolean` |
+| resizable | Колонку можно перетаскивать (листовые колонки с числовой width) | `boolean` |
+
+## События
+
+| Событие | Описание | Сигнатура колбэка |
+| --- | --- | --- |
+| onSortChange | Срабатывает при смене сортировки (смена колонки начинает с asc; та же колонка циклит asc → desc → выкл) | `({ prop, order }) => void` |
+| onRowClick | Срабатывает при клике по строке (включая активацию клавишами Enter / Space) | `(row, index) => void` |
+| onFilterChange | Срабатывает после подтверждения фильтра кнопками «ОК» или «Сброс» | `({ prop, values }) => void` |
+| onFilteredValuesChange | Срабатывает при изменении состояния фильтрации | `(values) => void` |
+| onColumnResize | Срабатывает по завершении изменения ширины (конец перетаскивания или ←/→) | `({ prop, width }) => void` |
+
+## Доступность
+
+- Корневой элемент — нативная `<table>` со встроенной семантикой строк / заголовков / ячеек, дополненная `aria-rowcount` / `aria-colcount` (виртуальный скроллинг рендерит только строки окна; скринридер узнаёт общий объём по этим атрибутам)
+- Сортируемые заголовки — `<th>` + `aria-sort` (`none` / `ascending` / `descending`) с настоящими триггерами `<button>`; заголовки групп в многоуровневых заголовках выражаются через `colspan` / `rowspan` и `scope="colgroup"`
+- Фиксированные колонки прилипают через CSS `position: sticky` (без самодельных расчётов)
+- Триггер фильтра имеет `aria-haspopup` + `aria-expanded`, панель — `role="group"`
+- Ручка изменения ширины — `role="separator"`, фокусируемая, корректирует ±10px клавишами ←/→
+- Строки фокусируемы (`tabindex="0"`); Enter / Space активируют их и вызывают `onRowClick`
+- Строки-распорки виртуального скроллинга несут `aria-hidden="true"` и исключаются из дерева скринридера
+
+## ref
+
+`forwardRef<HTMLTableElement>` — корневой элемент `<table>`.
+
+## Стили
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/table'
+```

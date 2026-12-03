@@ -1,0 +1,52 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SegmentedBasic from '@site/demos/segmented/basic'
+
+# Segmented 분할 선택기
+
+상호 배타적인 옵션 전환, 뷰 전환기 시나리오에 적합합니다.
+
+## 기본 사용법
+
+<DemoBlock title="기본 사용법">
+  <SegmentedBasic />
+</DemoBlock>
+
+첫 번째 줄은 제어된 사용법으로 현재 값을 실시간으로 표시합니다. 두 번째 줄은 `block`으로 컨테이너를 가득 채우고, 옵션 객체의 `disabled: true`로 개별 옵션을 비활성화합니다. 세 번째 줄은 `disabled`로 그룹 전체를 비활성화합니다. 옵션은 문자열 단축 표기도 지원합니다:
+
+```tsx
+import { useState } from 'react'
+import { LhSegmented } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState('list')
+
+  return <LhSegmented value={value} onChange={setValue} options={['목록', '카드', '테이블']} />
+}
+```
+
+## LhSegmented Props
+
+| 속성 | 설명 | 타입 | 선택 값 | 기본값 |
+| --- | --- | --- | --- | --- |
+| value | 제어되는 현재 값(plus의 modelValue에 해당) | `string \| number` | — | — |
+| defaultValue | 비제어 기본값 | `string \| number` | — | — |
+| options | 옵션(문자열 단축 표기 또는 객체) | `LhSegmentedInput[]` | — | — |
+| disabled | 그룹 전체 비활성화 | `boolean` | — | `false` |
+| block | 컨테이너를 가득 채움 | `boolean` | — | `false` |
+| sx | 간편 레이아웃 속성 | `SxProps` | — | — |
+
+## LhSegmented 이벤트
+
+| 이벤트 | 설명 | 콜백 시그니처 | Vue 대응 |
+| --- | --- | --- | --- |
+| onChange | 선택 항목 변화(클릭과 방향키 모두에서 발생) | `(value: string \| number) => void` | `@update:modelValue` / `@change` |
+
+:::tip[접근성]
+루트 요소는 `role="radiogroup"`이며 각 옵션은 실제로 포커스 가능한 버튼입니다(`role="radio"` + `aria-checked`). roving tabindex로 포커스 위치만 Tab으로 도달할 수 있고, 방향키로 4방향 이동합니다(비활성화된 항목을 건너뛰고 처음과 끝에서 순환).
+:::
+
+## 스타일
+
+```ts
+import '@lh-ui/react/style/segmented'
+```

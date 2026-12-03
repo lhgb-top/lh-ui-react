@@ -1,0 +1,93 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import PullRefreshBasic from '@site/demos/pull-refresh/basic'
+
+# PullRefresh
+
+당겨서 새로고침: 제스처 상태 머신 pulling → loosing → loading → success,
+변위 댐핑(`dampenPull`)과 최상단 판정(`canPull`)은 모두
+`@lh-ui/share/core/pull-refresh`의 순수 함수를 소비합니다; 성공 힌트는
+500ms 후 자동으로 복귀합니다.
+
+## 기본 사용법
+
+<DemoBlock title="당겨서 새로고침(놓으면触发 + 성공 힌트)">
+  <PullRefreshBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhPullRefresh } from '@lh-ui/react'
+
+export default function Demo() {
+  const [refreshing, setRefreshing] = useState(false)
+  const [items, setItems] = useState([1, 2, 3])
+
+  const onRefresh = () => {
+    setTimeout(() => {
+      setItems([1, 2, 3].map((i) => i + 3))
+      setRefreshing(false)
+    }, 800)
+  }
+
+  return (
+    <LhPullRefresh modelValue={refreshing} onChange={setRefreshing} onRefresh={onRefresh}>
+      {items.map((item) => (
+        <div key={item}>항목 {item}</div>
+      ))}
+    </LhPullRefresh>
+  )
+}
+```
+
+## 커스텀 헤더
+
+`headSlot` 이 기본 텍스트 힌트를 대체합니다:
+
+```tsx
+<LhPullRefresh modelValue={refreshing} onChange={setRefreshing}
+  headSlot={<span>{refreshing ? '로딩 중…' : '아래로 당겨 새로고침'}</span>}
+>
+  <div>콘텐츠</div>
+</LhPullRefresh>
+```
+
+## 비활성화
+
+```tsx
+<LhPullRefresh modelValue={false} disabled />
+```
+
+## PullRefresh API
+
+### Props
+
+| 이름 | 설명 | 타입 | 기본값 |
+| --- | --- | --- | --- |
+| modelValue | 새로고침 중(제어) | `boolean` | `false` |
+| headHeight | 헤더 높이 / 트리거 임계값 px | `number` | `50` |
+| pullingText | 당기는 중 힌트(미지정 시 언어 패 pullRefresh.pulling) | `string` | — |
+| loosingText | 놓기 힌트(미지정 시 언어 패 pullRefresh.loosing) | `string` | — |
+| loadingText | 새로고침 중 힌트(미지정 시 언어 패 pullRefresh.loading) | `string` | — |
+| successText | 성공 힌트(미지정 시 언어 패 pullRefresh.success) | `string` | — |
+| disabled | 비활성화 | `boolean` | `false` |
+| sx | 빠른 레이아웃 props | `LhSxProps` | — |
+| children | 페이지 콘텐츠(plus default 슬롯) | `ReactNode` | — |
+| headSlot | 커스텀 헤더(plus #head 슬롯) | `ReactNode` | — |
+
+### Events
+
+| 이름 | 설명 | 타입 |
+| --- | --- | --- |
+| onChange | 새로고침 상태 변화(쓰기 경로) | `(value: boolean) => void` |
+| onRefresh | 임계값 초과 후 놓으면: 데이터 로드 후 modelValue=false 설정 | `() => void` |
+
+### 접근성
+
+- 루트 요소의 `aria-busy` 가 새로고침 중을 반영합니다
+
+### 플랫폼 간 차이
+
+- plus / vue2: v-model 쓰기 + touch 제스처, head 는 명명된 슬롯
+- React: v-model 은 `modelValue` + `onChange` 로 분할, head 는 `headSlot` ReactNode prop
+- uniapp / wxapp: scroll-view refresher 이벤트 매핑; alipay 는
+  페이지 수준 onPullDownRefresh(각 플랫폼 문서 참조)

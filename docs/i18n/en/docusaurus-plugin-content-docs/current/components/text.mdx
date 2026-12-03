@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TextBasic from '@site/demos/text/basic'
+import TextFeatures from '@site/demos/text/features'
+
+# Text
+
+Wrapped headings, paragraphs and rich-text decorations, all typography specs driven by tokens.
+
+## Basic usage
+
+<DemoBlock title="Basic usage">
+  <TextBasic />
+</DemoBlock>
+
+```tsx
+import { LhText } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhText level="h2">Title</LhText>
+      <LhText>Body paragraph</LhText>
+      <LhText type="secondary">Secondary description</LhText>
+    </>
+  )
+}
+```
+
+## Rich text, ellipsis & copy
+
+<DemoBlock title="Rich text, ellipsis & copy">
+  <TextFeatures />
+</DemoBlock>
+
+## Text Props
+
+| Prop | Description | Type | Values | Default |
+| --- | --- | --- | --- | --- |
+| level | Typographic level | `'h1' \| 'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6' \| 'p' \| 'caption'` | — | `'p'` |
+| type | Semantic color | `'default' \| 'secondary' \| 'success' \| 'warning' \| 'danger'` | — | `'default'` |
+| strong | Bold | `boolean` | — | `false` |
+| italic | Italic | `boolean` | — | `false` |
+| underline | Underline | `boolean` | — | `false` |
+| mark | Highlighted mark (light background) | `boolean` | — | `false` |
+| code | Inline code style | `boolean` | — | `false` |
+| ellipsis | Ellipsis: `true` for single line, number for row count (max 10) | `boolean \| number` | — | `false` |
+| copyable | Copyable (renders a copy button) | `boolean` | — | `false` |
+| disabled | Disabled (muted color, copy blocked) | `boolean` | — | `false` |
+| sx | sx layout props | `SxProps` | — | — |
+
+:::tip[Ellipsis rules]
+`ellipsis={1}` equals `ellipsis` (single-line class `lh-text--ellipsis`); multi-line ellipsis emits inline `line-clamp` styles (`-webkit-box`), with the row count clamped to `[1, 10]`.
+:::
+
+:::tip[Copy fallback]
+Copy prefers `navigator.clipboard` and falls back to `execCommand('copy')` for non-HTTPS / legacy webviews; the button label switches to "Copied" for 2 seconds after success.
+:::
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/text'
+```

@@ -1,0 +1,81 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import DatePickerBasic from '@site/demos/date-picker/basic'
+
+# DatePicker 날짜 선택기
+
+날짜 / 월 / 연도 세 가지 패널 모드, 제어 / 비제어, 키보드 그리드 탐색과 지우기를 지원하는 날짜 선택기입니다.
+
+## 기본 사용법
+
+<DemoBlock title="제어 선택">
+  <DatePickerBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhDatePicker } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState<Date | null>(null)
+
+  return (
+    <LhDatePicker
+      value={value}
+      onChange={(val) => setValue(val as Date | null)}
+    />
+  )
+}
+```
+
+## DatePicker Props
+
+| 속성 | 설명 | 타입 | 선택 값 | 기본값 |
+| --- | --- | --- | --- | --- |
+| value | 제어 값 | `Date \| [Date, Date] \| null` | — | — |
+| defaultValue | 비제어 기본값 | `Date \| [Date, Date] \| null` | — | `null` |
+| mode | 패널 모드 | `'date' \| 'month' \| 'year' \| 'datetime' \| 'range'` | — | `'date'` |
+| size | 크기 | `'large' \| 'medium' \| 'small'` | — | ConfigProvider 따름 |
+| disabled | 비활성화 | `boolean` | — | `false` |
+| clearable | 지우기 가능 | `boolean` | — | `true` |
+| placeholder | 플레이스홀더 | `string` | — | format과 언어팩에서 도출 |
+| format | 표시 형식 | `string` | — | `'yyyy-MM-dd'` |
+| readonly | 내부 입력 읽기 전용 | `boolean` | — | `true` |
+| rangeSeparator | 구간 값 구분자 | `string` | — | `'~'` |
+| cellClassName | 날짜 셀 사용자 지정 클래스 | `(date: Date) => string` | — | — |
+| popperClass | 패널 추가 클래스 | `string` | — | — |
+| sx | 빠른 레이아웃 속성 | `SxProps` | — | — |
+
+:::note lh-ui-plus와의 차이
+
+- `modelValue` / `update:modelValue`는 `value` / `defaultValue` / `onChange` 3종 세트로 매핑됩니다(React 관용 명명);
+- 패널 위치는 `useLhPopper`(기하 계산 + 뷰포트 플립)를 사용하며, Vue 버전의 수동 fixed 위치 지정(플립 없음)과 다릅니다;
+- `mode`의 `datetime` / `range` 전용 UI는 plus 측에서도 미구현(대장 P-08)이며, 현재는 `date`와 동일하게 동작합니다.
+  배열 구간 값이 전달되면 확인 시 패널만 닫고 덮어쓰지 않아 구간 데이터가 조용히 유실되지 않습니다.
+
+:::
+
+## DatePicker 이벤트
+
+| 이벤트 | 설명 | 콜백 시그니처 | Vue 대응 |
+| --- | --- | --- | --- |
+| onChange | 선택 확정 또는 지울 때 발생 | `(value: Date \| [Date, Date] \| null) => void` | `@change` |
+
+## 패널 인터랙션
+
+- 제목을 클릭해 단계적으로 드릴다운: 날짜 → 월 → 연도. 연도 보기에서 제목을 클릭하면 월 보기로 돌아갑니다;
+- 하단의 ‘오늘’은 이번 달로 이동해 오늘을 임시 선택하고, ‘확인’은 임시 선택값을 제출합니다;
+- 인접한 달의 채움 셀을 클릭하면 패널이 해당 월로 따라 이동합니다.
+
+## 키보드 인터랙션
+
+트리거: `Enter` / `Space` / 방향키 / `Home` / `End`로 패널을 열고, `Escape`로 닫습니다. 날짜 그리드: 방향키로 포커스 이동(가로 오버플로 시 자동으로 월 이동), `PageUp` / `PageDown`은 열 위치를 유지한 채 월 이동, `Enter` / `Space`로 선택, `Escape`로 닫기. 월 / 연도 그리드는 그리드 안을 순환 이동합니다. 트리거는 `role="combobox"`, 패널은 `role="dialog"`, 달력은 roving tabindex가 적용된 `role="grid"`입니다.
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— 트리거 루트 요소.
+
+## 스타일
+
+```ts
+import '@lh-ui/react/style/date-picker'
+```

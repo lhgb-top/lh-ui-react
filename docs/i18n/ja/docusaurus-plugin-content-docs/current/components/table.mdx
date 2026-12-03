@@ -1,0 +1,332 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TableBasic from '@site/demos/table/basic'
+
+# Table テーブル
+
+列設定駆動のテーブルです。ソート、固定列、ストライプ、カスタムセル、多段ヘッダー、
+フィルタリング、列幅ドラッグ、そして大量データ向けの**仮想スクロール**（可視ウィンドウは
+core の純関数で計算、外部ライブラリ不使用）に対応しています。
+lh-ui-plus の `LhTable` と同構造です：列の正規化・ソート・フィルタリング・仮想区間は
+すべて share core の同一の純関数から供給され、本ライブラリは React のグルーと JSX のみを
+担当します。DOM セマンティクスはネイティブの `table / thead / tbody / th / td` に
+アップグレードされ、クラス名の BEM は plus と同一です。
+
+## 基本的な使い方
+
+下の総合デモは上から順に、基本テーブル、ソート + 固定列 + ストライプ、
+カスタムセル（render）、`LhPagination` とのページネーション連動です。
+
+<DemoBlock title="総合デモ">
+  <TableBasic />
+</DemoBlock>
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const rows = [
+    { id: 1, name: '沈硯', role: 'アーキテクチャ', city: '杭州' },
+    { id: 2, name: '蘇晩', role: 'フロントエンド', city: '蘇州' },
+    { id: 3, name: '陸離', role: 'デザイン', city: '北京' },
+  ]
+  const columns = [
+    { prop: 'name', label: '名前', width: 140 },
+    { prop: 'role', label: '役割' },
+    { prop: 'city', label: '都市', width: 120 },
+  ]
+  return <LhTable data={rows} columns={columns} />
+}
+```
+
+## ソートと固定列
+
+列設定の `sortable` でソートを有効化します：ヘッダーをクリックすると asc から始まり、
+同じ列では asc → desc → 解除の順に循環し、列を切り替えると asc から再開します。
+`fixed` は固定列（width の指定が必要）で、CSS `position: sticky` で吸着し、
+境界外へスクロールすると影が表示されます。
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const columns = [
+    { prop: 'name', label: '名前', width: 140, fixed: 'left' },
+    { prop: 'age', label: '年齢', width: 100, sortable: true, align: 'center' },
+    { prop: 'role', label: '役割' },
+    { prop: 'city', label: '都市', width: 120 },
+  ]
+  return <LhTable data={rows} columns={columns} stripe border size="small" />
+}
+```
+
+## 仮想スクロール（大量データ）
+
+`height` を設定すると有効になります：可視ウィンドウ内の行のみをレンダリングし
+（上下にそれぞれ 3 行のバッファを追加レンダリング）、`rowHeight` は実際の行高と
+一致させてください。
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const bigRows = Array.from({ length: 1000 }, (_, i) => ({
+    id: i + 1,
+    name: `行 ${i + 1}`,
+    role: i % 2 === 0 ? 'アーキテクチャ' : 'フロントエンド',
+    city: '杭州',
+  }))
+  return <LhTable data={bigRows} columns={columns} height={240} rowHeight={48} />
+}
+```
+
+## カスタムセル
+
+plus の `<column.slot>` スコープ付きスロットは、React では列の `render` 関数に
+対応し、引数は `(row, value, index)` です。render を提供しない列は
+`formatter` で整形したテキストでレンダリングされます。
+
+```tsx
+import { LhTable, LhTag } from '@lh-ui/react'
+
+export default function Demo() {
+  const columns = [
+    { prop: 'name', label: '名前', width: 140 },
+    {
+      prop: 'role',
+      label: '役割',
+      render: (row, value) => (
+        <LhTag type={row.role === 'アーキテクチャ' ? 'primary' : 'info'}>{String(value)}</LhTag>
+      ),
+    },
+  ]
+  return <LhTable data={rows} columns={columns} />
+}
+```
+
+## 多段ヘッダー
+
+列設定で `children` をネストすると多段ヘッダーになり、無制限にネストできます。
+ボディは葉列に合わせて整列します。
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const columns = [
+    { prop: 'name', label: '名前', width: 140, fixed: 'left' },
+    {
+      label: 'プロジェクト情報',
+      children: [
+        { prop: 'role', label: '役割' },
+        { prop: 'city', label: '都市', width: 120 },
+      ],
+    },
+    { prop: 'age', label: '年齢', sortable: true, align: 'center' },
+  ]
+  return <LhTable data={rows} columns={columns} border />
+}
+```
+
+## フィルタリング
+
+列設定に `filters` を指定するとヘッダーにフィルタートリガーが表示されます。
+オプションにチェックを入れて「確定」で適用、「リセット」でクリアします。
+`filterMultiple: false` で単一選択、`filterMethod` で判定をカスタマイズできます。
+制御された使い方は `filteredValues` + `onFilteredValuesChange` を渡します。
+
+```tsx
+import { useState } from 'react'
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const [filteredValues, setFilteredValues] = useState({})
+  const columns = [
+    { prop: 'name', label: '名前', width: 140 },
+    {
+      prop: 'role',
+      label: '役割',
+      filters: [
+        { text: 'アーキテクチャ', value: 'アーキテクチャ' },
+        { text: 'フロントエンド', value: 'フロントエンド' },
+        { text: 'デザイン', value: 'デザイン' },
+      ],
+    },
+  ]
+  return (
+    <LhTable
+      data={rows}
+      columns={columns}
+      filteredValues={filteredValues}
+      onFilteredValuesChange={setFilteredValues}
+      onFilterChange={({ prop, values }) => console.log('filterChange', prop, values)}
+    />
+  )
+}
+```
+
+## 列幅ドラッグ
+
+`resizable`（親スイッチ）を有効にし、列に `resizable: true` を指定します
+（数値 width の葉列のみ）。ヘッダー右端にドラッグハンドルが現れ、フォーカス後に
+←/→ で毎回 ±10px、ドラッグの下限は 40px です。
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const columns = [
+    { prop: 'name', label: '名前', width: 140, resizable: true, fixed: 'left' },
+    { prop: 'role', label: '役割' },
+    { prop: 'city', label: '都市', width: 120, resizable: true },
+  ]
+  return (
+    <LhTable
+      data={rows}
+      columns={columns}
+      resizable
+      border
+      onColumnResize={({ prop, width }) => console.log(`${prop} → ${width}px`)}
+    />
+  )
+}
+```
+
+## 行キー・最大高さ・既定ソート
+
+`rowKey` で行の一意キーを指定します（推奨）；`maxHeight` で高さを制限すると
+ヘッダーが上部に吸着し、ボディがスクロールします；`sorter` でソート関数を
+カスタマイズ；`defaultSortProp` / `defaultSortOrder` で初期ソートを、
+`defaultFilteredValues` で初期フィルターを設定します。
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const columns = [
+    { prop: 'name', label: '名前', width: 140 },
+    { prop: 'age', label: '年齢', sortable: true, sorter: (a, b) => a.age - b.age },
+    { prop: 'role', label: '役割' },
+  ]
+  return (
+    <LhTable
+      data={rows}
+      columns={columns}
+      rowKey="name"
+      maxHeight={200}
+      defaultSortProp="age"
+      defaultSortOrder="desc"
+    />
+  )
+}
+```
+
+## ページネーション連動
+
+`LhTable` 自体はページネーションを内蔵しません：データのページングは
+`LhPagination` が駆動し、ページ切り替え後に全量データをローカルでスライスします。
+両者はそれぞれの責務を担います（上の総合デモと同じ仕組みです）。
+
+```tsx
+import { useState } from 'react'
+import { LhPagination, LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const [current, setCurrent] = useState(1)
+  const pageSize = 2
+  const pagedRows = rows.slice((current - 1) * pageSize, current * pageSize)
+  return (
+    <>
+      <LhTable data={pagedRows} columns={columns} />
+      <LhPagination total={rows.length} pageSize={pageSize} current={current} onChange={setCurrent} />
+    </>
+  )
+}
+```
+
+## plus との API 対応
+
+plus の名前付きスロットと v-model は、React では prop / コールバックの形に統合されます：
+
+| plus | React |
+| --- | --- |
+| `<column.slot>` スコープ付きスロット（`{ row, column, index, value }`） | 列設定の `render(row, value, index)` 関数 |
+| `#empty` 名前付きスロット | `empty` prop（`ReactNode`） |
+| `update:filteredValues`（v-model） | `onFilteredValuesChange` コールバック（制御は `filteredValues`） |
+| `@sort-change` / `@row-click` / `@filter-change` / `@column-resize` | `onSortChange` / `onRowClick` / `onFilterChange` / `onColumnResize` |
+
+## LhTable Props
+
+| プロパティ | 説明 | 型 | デフォルト |
+| --- | --- | --- | --- |
+| data | 行データ | `LhTableRow[]` | — |
+| columns | 列設定 | `LhTableColumn[]` | — |
+| height | ボディの高さ（設定すると仮想スクロール有効；数値は px） | `string \| number` | — |
+| maxHeight | 非仮想モードの最大高さ | `string \| number` | — |
+| rowHeight | 仮想スクロールの行高（実際の行高と一致させる） | `number` | `48` |
+| stripe | ストライプ | `boolean` | `false` |
+| border | セルのボーダー | `boolean` | `false` |
+| size | サイズ | `'small' \| 'default' \| 'large'` | `'default'` |
+| rowKey | 行キーのフィールド名 | `string` | `'id'` |
+| defaultSortProp | 既定ソート列 | `string` | — |
+| defaultSortOrder | 既定ソート方向 | `'asc' \| 'desc'` | — |
+| sorter | カスタムソート関数 | `(a, b) => number` | — |
+| resizable | 列幅ドラッグを有効化（列レベルの resizable も必要） | `boolean` | `false` |
+| defaultFilteredValues | 既定フィルター状態（非制御、キーは列 prop） | `Record<string, (string \| number)[]>` | `{}` |
+| filteredValues | 制御フィルター状態（キーは列 prop） | `Record<string, (string \| number)[]>` | — |
+| empty | カスタム空状態（plus の `#empty` スロットに対応） | `ReactNode` | — |
+| sx | 簡易レイアウトプロパティ | `SxProps` | — |
+
+### LhTableColumn
+
+| フィールド | 説明 | 型 |
+| --- | --- | --- |
+| prop | データフィールド名 | `string` |
+| label | 列タイトル | `string` |
+| width | 列幅（数値は px、未指定は均等分割） | `number \| string` |
+| align | 整列 | `'left' \| 'center' \| 'right'` |
+| fixed | 固定列（width の指定が必要） | `'left' \| 'right'` |
+| sortable | ソート可能 | `boolean` |
+| render | カスタムセルレンダリング（plus のスコープ付きスロットに対応） | `(row, value, index) => ReactNode` |
+| formatter | 値の整形（render がない場合に有効） | `(row, value) => string` |
+| children | 子列（指定すると多段ヘッダー） | `LhTableColumn[]` |
+| filters | 列フィルターの選択肢（葉列のみ有効） | `LhTableFilterOption[]` |
+| filterMethod | カスタムフィルター判定（既定は prop の全等比較） | `(value, row) => boolean` |
+| filterMultiple | フィルターパネルを複数選択にするか | `boolean` |
+| resizable | この列をドラッグで幅変更可能にする（数値 width の葉列） | `boolean` |
+
+## イベント
+
+| イベント | 説明 | コールバック署名 |
+| --- | --- | --- |
+| onSortChange | ソート変更時に発火（列切り替えで asc から再開、同列は asc → desc → 解除を循環） | `({ prop, order }) => void` |
+| onRowClick | 行をクリックしたときに発火（Enter / Space のキーボード起動でも発火） | `(row, index) => void` |
+| onFilterChange | フィルターの「確定」または「リセット」確定後に発火 | `({ prop, values }) => void` |
+| onFilteredValuesChange | フィルター状態が変化したときに発火 | `(values) => void` |
+| onColumnResize | 列幅調整の完了後に発火（ドラッグ終了または ←/→ キー） | `({ prop, width }) => void` |
+
+## アクセシビリティ
+
+- ルート要素はネイティブの `<table>` で、行 / 列ヘッダー / セルのセマンティクスを
+  標準で持ち、加えて `aria-rowcount` / `aria-colcount` を補完します
+  （仮想スクロールはウィンドウ内の行のみレンダリングするため、スクリーンリーダーは
+  これらで全量規模を把握します）
+- ソート可能なヘッダーは `<th>` + `aria-sort`（`none` / `ascending` / `descending`）で、
+  ソートのトリガーは実際の `<button>` です。多段ヘッダーのグループヘッダーは
+  `colspan` / `rowspan` と `scope="colgroup"` で表現します
+- 固定列は CSS `position: sticky` を使用（吸着計算は自作しません）
+- フィルタートリガーは `aria-haspopup` + `aria-expanded`、パネルは `role="group"` です
+- 列幅ハンドルは `role="separator"` で、フォーカスして ←/→ キーで ±10px 調整できます
+- 行はフォーカス可能（`tabindex="0"`）で、Enter / Space で起動して `onRowClick` を発火します
+- 仮想スクロールのスペーサー行は `aria-hidden="true"` 付きでスクリーンリーダーの
+  ツリーから外れます
+
+## ref
+
+`forwardRef<HTMLTableElement>` —— ルートの `<table>` 要素。
+
+## スタイル
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/table'
+```

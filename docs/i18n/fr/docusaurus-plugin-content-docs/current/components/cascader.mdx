@@ -1,0 +1,112 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CascaderBasic from '@site/demos/cascader/basic'
+
+# Cascader Sélecteur en cascade
+
+Sélecteur multiniveau avec modes contrôlé / non contrôlé, sélection multiple, sélection à n'importe quel niveau, réaffichage du chemin, filtrage de recherche et navigation clavier.
+
+## Utilisation de base
+
+<DemoBlock title="Sélection en cascade contrôlée">
+  <CascaderBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhCascader } from '@lh-ui/react'
+import type { LhCascaderNode } from '@lh-ui/react'
+
+const options: LhCascaderNode[] = [
+  {
+    label: '浙江',
+    value: 'zhejiang',
+    children: [
+      {
+        label: '杭州',
+        value: 'hangzhou',
+        children: [{ label: '西湖', value: 'xihu' }],
+      },
+    ],
+  },
+  {
+    label: '江蘇',
+    value: 'jiangsu',
+    children: [
+      {
+        label: '南京',
+        value: 'nanjing',
+        children: [{ label: '夫子廟', value: 'fuzimiao' }],
+      },
+    ],
+  },
+]
+
+export default function Demo() {
+  const [value, setValue] = useState<(string | number)[]>([])
+
+  return (
+    <LhCascader
+      value={value}
+      options={options}
+      placeholder="Sélectionnez une région"
+      onChange={(next) => setValue(next)}
+    />
+  )
+}
+```
+
+## Cascader Props
+
+| Prop | Description | Type | Valeurs | Défaut |
+| --- | --- | --- | --- | --- |
+| value | Valeur contrôlée (tableau de valeurs de chemin) | `(string \| number)[]` | — | — |
+| defaultValue | Valeur par défaut non contrôlée | `(string \| number)[]` | — | — |
+| options | Arbre d'options en cascade | `LhCascaderNode[]` | — | `[]` |
+| placeholder | Texte indicatif | `string` | — | Repli du pack de langue |
+| disabled | Désactivé | `boolean` | — | `false` |
+| readonly | Lecture seule | `boolean` | — | `false` |
+| clearable | Effaçable | `boolean` | — | `true` |
+| size | Taille | `'small' \| 'medium' \| 'large'` | — | Suit ConfigProvider |
+| showAllLevels | Le réaffichage inclut le chemin complet | `boolean` | — | `true` |
+| checkStrictly | Autoriser la sélection de n'importe quel nœud | `boolean` | — | `false` |
+| emitPath | La valeur inclut le chemin complet | `boolean` | — | `true` |
+| multiple | Sélection multiple | `boolean` | — | `false` |
+| cascading | Déplier les sous-niveaux au survol | `boolean` | — | `true` |
+| separator | Séparateur de chemin | `string` | — | `'/'` |
+| collapseTags | Replier les étiquettes de sélection multiple | `boolean` | — | `false` |
+| filterable | Recherche possible | `boolean` | — | `false` |
+| itemConfig | Alias de champs personnalisés | `LhCascaderItemConfig` | — | `{}` |
+| ariaLabel | Libellé d'accessibilité | `string` | — | — |
+| placement | Position du panneau | `LhPlacement` | — | `'bottom-start'` |
+| sx | Propriétés de mise en page rapide | `SxProps` | — | — |
+
+### LhCascaderNode
+
+| Prop | Description | Type |
+| --- | --- | --- |
+| label | Texte affiché du nœud | `string` |
+| value | Valeur du nœud | `string \| number` |
+| disabled | Désactiver ce nœud | `boolean` |
+| leaf | Marqueur de feuille (déclare explicitement si le nœud est une feuille) | `boolean` |
+| children | Nœuds enfants | `LhCascaderNode[]` |
+
+## Événements de Cascader
+
+| Événement | Description | Signature du callback | Équivalent Vue |
+| --- | --- | --- | --- |
+| onChange | Changement de sélection (valeur + chemin complet de nœuds ; chemin null en sélection multiple / effacement) | `(value: (string \| number)[], path: LhCascaderNode[] \| null) => void` | `@change` |
+| onClear | Déclenché à l'effacement | `() => void` | — |
+
+## Interaction clavier
+
+Le déclencheur est `role="combobox"` : `ArrowDown` / `ArrowUp` ouvrent le panneau et déplacent le focus vers la première / dernière colonne, et `Escape` le referme en rendant le focus au champ de saisie. Le panneau est `role="dialog"` et chaque colonne est un `role="listbox"` : les flèches haut / bas se déplacent dans la colonne (en sautant les éléments désactivés), la flèche droite déplie / entre dans la colonne suivante, la flèche gauche revient à la colonne précédente, et `Enter` / `Space` équivalent à un clic. En mode multiple, appuyer sur `Backspace` alors que la saisie est vide retire le dernier élément sélectionné.
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— élément racine du déclencheur. `LhCascaderInstance` expose `open()` / `close()` / `toggle()` / `clear()` / `isOpen`.
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/cascader'
+```

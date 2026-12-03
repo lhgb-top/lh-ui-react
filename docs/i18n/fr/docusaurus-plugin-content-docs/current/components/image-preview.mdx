@@ -1,0 +1,82 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ImagePreviewBasic from '@site/demos/image-preview/basic'
+
+# ImagePreview
+
+Visionneuse d'images plein écran (`createPortal` vers `document.body`) : un calque (`lh-image-preview__overlay`), une zone de geste (`lh-image-preview__wrapper`) portant l'image (`lh-image-preview__image`, `transform: translate() scale()`), un badge d'index (`lh-image-preview__index`), un bouton de fermeture (`lh-image-preview__close`) et les boutons de navigation précédent/suivant du bureau (`lh-image-preview__nav--prev` / `--next`). Toute l'arithmétique d'index, le bornage et les masques sont consommés depuis les fonctions pures de `@lh-ui/share/core/image-preview`, donc la sémantique est identique sur toutes les plateformes.
+
+- La visibilité est pilotée par `modelValue` : `>= 0` est l'index de l'image ouverte, `-1` (ou omis) signifie fermé. `onIndexChange` se déclenche à tout changement d'index (pagination, ouverture depuis l'état fermé) ; tout chemin de fermeture (clic sur le calque, `Esc`, bouton de fermeture, `close()` impératif) déclenche `onClose`.
+- Le handle impératif (`LhImagePreviewRef`) expose `open(index?)` (`0` par défaut, normalisé via `resolveImagePreviewIndex`) et `close()`, utilisable en mode non contrôlé sans `modelValue`.
+- Gestes (forme auto-dessinée du web) : glisser pour déplacer quand `scale > 1` (borné par `clampPan` au relâchement), balayage horizontal pour paginer quand `scale === 1` (seuil de 50px), zoom à la molette (`clampScale`, borné par `minZoom` / `maxZoom`), zoom à deux doigts (rapport des distances des pointeurs) et navigation clavier (`←` / `→` pagine, `Esc` ferme) une fois la visionneuse focalisée.
+
+## Utilisation de base
+
+<DemoBlock title="ImagePreview (ref impératif / modelValue contrôlé / sans boucle)">
+  <ImagePreviewBasic />
+</DemoBlock>
+
+```tsx
+import { useRef } from 'react'
+import { LhImagePreview, type LhImagePreviewRef } from '@lh-ui/react'
+
+const IMAGES = ['ink-1.jpg', 'ink-2.jpg', 'ink-3.jpg']
+
+export default function Demo() {
+  const ref = useRef<LhImagePreviewRef>(null)
+  return (
+    <>
+      <button type="button" onClick={() => ref.current?.open(0)}>
+        打开预览
+      </button>
+      <LhImagePreview ref={ref} images={IMAGES} />
+    </>
+  )
+}
+```
+
+## modelValue contrôlé
+
+```tsx
+const [index, setIndex] = useState(-1)
+
+<LhImagePreview
+  images={IMAGES}
+  modelValue={index}
+  onIndexChange={setIndex}
+  onClose={() => setIndex(-1)}
+/>
+```
+
+## API ImagePreview
+
+| Prop | Description | Type | Par défaut |
+| --- | --- | --- | --- |
+| images | Liste des urls d'images (une liste vide ne s'ouvre jamais) | `string[]` | `[]` |
+| modelValue | Index courant (-1 / omis = fermé) | `number` | `-1` |
+| loop | Pagination en boucle | `boolean` | `true` |
+| showIndex | Afficher le badge d’index | `boolean` | `true` |
+| swipeDuration | Durée de la transition de balayage / déplacement en ms | `number` | `300` |
+| closeOnPressOverlay | Fermer au clic sur le calque | `boolean` | `true` |
+| showClose | Afficher le bouton de fermeture (bureau) | `boolean` | `true` |
+| minZoom | Zoom minimal | `number` | `1` |
+| maxZoom | Zoom maximal | `number` | `3` |
+| label | Nom accessible (aria-label ; par défaut `图片预览 第 i / N 张`) | `string` | — |
+| sx | Props de mise en page rapide | `LhSxProps` | — |
+| onIndexChange | Déclenché à tout changement d’index (pagination, ouverture) | `(index: number) => void` | — |
+| onClose | Déclenché sur tout chemin de fermeture (calque / Esc / bouton / `close()`) | `() => void` | — |
+
+## Handle impératif
+
+```ts
+export interface LhImagePreviewRef {
+  /** Open at index (defaults to 0, normalized by resolveImagePreviewIndex) */
+  open: (index?: number) => void
+  /** Close (sets index to -1 and fires onClose) */
+  close: () => void
+}
+```
+
+## Accessibilité
+
+- La racine du portal porte `role="dialog"` et `aria-modal="true"`, avec un `aria-label` issu de `getImagePreviewAria` (le `label` personnalisé est prioritaire, sinon `图片预览 第 i / N 张`) ; elle reçoit le focus à l'ouverture afin que les flèches et `Esc` s'appliquent à la visionneuse.
+- Les boutons de navigation et de fermeture portent des `aria-label` (clés de locale `image.prev` / `image.next` / `image.close`) et sont masqués lorsque l’index cible est `-1` (bordure d’une liste sans boucle ou image unique).

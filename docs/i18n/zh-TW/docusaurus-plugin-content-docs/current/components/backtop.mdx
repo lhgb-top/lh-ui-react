@@ -1,0 +1,77 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import BacktopBasic from '@site/demos/backtop/basic'
+
+# Backtop 返回頂部
+
+滾動超過閾值出現、點擊回頂。平滑滾動走原生 `scrollTo({ behavior: 'smooth' })`，`prefers-reduced-motion` 自動降級。
+
+## 基礎用法
+
+<DemoBlock title="基礎用法（向下滾動查看）">
+  <BacktopBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhBacktop, useLhLocale } from '@lh-ui/react'
+
+export default function Demo() {
+  const { t } = useLhLocale()
+  const [lastStop, setLastStop] = useState<number | null>(null)
+
+  return (
+    <div className="demo-col">
+      <LhBacktop right={24} bottom={24} />
+      <LhBacktop right={24} bottom={88} visibilityHeight={80} smooth={false} />
+      <LhBacktop
+        right={24}
+        bottom={152}
+        onScrollend={(scrollTop) => setLastStop(scrollTop)}
+      />
+      <p>
+        {t('docs.backtop.lastStop')}
+        {lastStop === null ? t('docs.backtop.notScrolled') : `${lastStop}px`}
+      </p>
+      <LhBacktop right={24} bottom={216}>{t('docs.backtop.topText')}</LhBacktop>
+    </div>
+  )
+}
+```
+
+## Backtop Props
+
+| 屬性 | 說明 | 類型 | 可選值 | 預設值 |
+| --- | --- | --- | --- | --- |
+| target | 滾動容器（選擇器或元素，預設視口） | `string \| HTMLElement` | — | — |
+| visibilityHeight | 滾動多少像素後出現 | `number` | — | `200` |
+| right | 距右側偏移 px | `number` | — | `40` |
+| bottom | 距底部偏移 px | `number` | — | `40` |
+| smooth | 是否平滑滾動 | `boolean` | — | `true` |
+| children | 自訂按鈕內容（替代預設上箭頭圖示） | `ReactNode` | — | 上箭頭圖示 |
+| sx | 快速布局屬性 | `SxProps` | — | — |
+
+## Backtop 事件
+
+| 事件 | 說明 | 回呼簽名 | Vue 對照 |
+| --- | --- | --- | --- |
+| onClick | 點擊按鈕時觸發（隨後執行回頂滾動） | `(event: MouseEvent<HTMLButtonElement>) => void` | `@click` |
+| onScrollend | 滾動停止時觸發，攜帶當前滾動距離 | `(scrollTop: number) => void` | `@scrollend` |
+
+:::tip[與 Vue 版的對應]
+`target` / `visibilityHeight` / `right` / `bottom` / `smooth` 與 lh-ui-plus 的 `LhBackTop` 同名同義；
+React 無插槽，plus 的 `#default` 插槽合併為 `children`，`@click` / `@scrollend` 對應 `onClick` / `onScrollend`。
+:::
+
+:::tip[scrollend 相容性]
+`onScrollend` 原生 `scrollend` 事件優先（Chromium 114+ / Safari 18.2+），舊瀏覽器自動退回 `scroll` + 150ms 防抖。常用於錨點聯動、資料懶載入。
+:::
+
+:::tip[無障礙]
+真實 `<button>`，純圖示形態以語言包 `backtop.label` 命名（預設「返回頂部」）；隱藏時按鈕整體移出渲染樹，不佔用焦點序。
+:::
+
+## 樣式
+
+```ts
+import '@lh-ui/react/style/backtop'
+```

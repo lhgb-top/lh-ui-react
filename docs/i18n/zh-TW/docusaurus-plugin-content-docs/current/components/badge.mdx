@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import BadgeBasic from '@site/demos/badge/basic'
+
+# Badge 徽標
+
+懸浮於子元素右上角的數量或狀態徽標。
+
+## 基礎用法
+
+<DemoBlock title="基礎用法">
+  <BadgeBasic />
+</DemoBlock>
+
+```tsx
+import { LhBadge, LhButton } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhBadge value={5}>
+        <LhButton>訊息</LhButton>
+      </LhBadge>
+      <LhBadge value={120} max={99}>
+        <LhButton>回覆</LhButton>
+      </LhBadge>
+      <LhBadge isDot>
+        <LhButton>通知</LhButton>
+      </LhBadge>
+    </>
+  )
+}
+```
+
+## Badge Props
+
+| 屬性 | 說明 | 類型 | 可選值 | 預設值 |
+| --- | --- | --- | --- | --- |
+| type | 徽標類型（顏色） | `'primary' \| 'success' \| 'warning' \| 'danger' \| 'info' \| 'default'` | — | `'danger'` |
+| value | 顯示值；數字超過 `max` 顯示 `max+`，非數字字串原樣顯示 | `string \| number` | — | — |
+| size | 尺寸 | `'mini' \| 'small' \| 'medium' \| 'large' \| 'x-large'` | — | `'medium'` |
+| max | `value` 為數字時的最大封頂值 | `number` | — | `99` |
+| isDot | 只渲染圓點（不顯示內容，圓點對讀屏器隱藏） | `boolean` | — | `false` |
+| hidden | 是否隱藏徽標 | `boolean` | — | `false` |
+| offset | 徽標偏移量 `[x, y]`（相對預設位置的像素位移） | `[number, number]` | — | — |
+| showZero | `value` 為 0 時是否仍顯示 | `boolean` | — | `false` |
+| content | 自訂徽標內容（優先級高於 `value`） | `string` | — | — |
+| sx | 快速佈局屬性 | `SxProps` | — | — |
+
+:::tip[與 Vue 版的對應]
+`value` / `max` / `isDot` / `hidden` / `showZero` / `content` / `offset` 與 lh-ui-plus 的
+`LhBadge` 同名同義；React 無插槽，子元素直接以 `children` 傳入。
+:::
+
+:::tip[無障礙]
+`isDot` 模式下的圓點是純裝飾，輸出 `aria-hidden`，讀屏器不會播報；帶文字的徽標內容
+會被讀屏器讀取，請確保 `value` / `content` 有語義。
+:::
+
+## 樣式
+
+```ts
+import '@lh-ui/react/style/badge'
+```

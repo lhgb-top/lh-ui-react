@@ -1,0 +1,85 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TimePickerBasic from '@site/demos/time-picker/basic'
+
+# TimePicker Sélecteur d'heure
+
+Sélecteur d'heure avec trois colonnes défilantes heure / minute / seconde, usage contrôlé / non contrôlé, contraintes de pas et de plage horaire, effacement et navigation clavier entre colonnes.
+
+## Utilisation de base
+
+<DemoBlock title="Sélection contrôlée">
+  <TimePickerBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhTimePicker } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState<Date | null>(null)
+
+  return (
+    <LhTimePicker
+      value={value}
+      onChange={(val) => setValue(val)}
+    />
+  )
+}
+```
+
+## TimePicker Props
+
+| Prop | Description | Type | Options | Défaut |
+| --- | --- | --- | --- | --- |
+| value | Valeur contrôlée | `Date \| null` | — | — |
+| defaultValue | Valeur par défaut non contrôlée | `Date \| null` | — | `null` |
+| size | Taille | `'large' \| 'medium' \| 'small'` | — | Suit ConfigProvider |
+| disabled | Désactivé | `boolean` | — | `false` |
+| clearable | Effaçable | `boolean` | — | `true` |
+| placeholder | Placeholder | `string` | — | Dérivé du format et du pack de langue |
+| format | Format d'affichage (jetons à largeur fixe HH / mm / ss) | `string` | — | `'HH:mm:ss'` |
+| readonly | Champ interne en lecture seule | `boolean` | — | `true` |
+| arrowControl | Afficher les boutons flèche haut / bas dans les en-têtes de colonne | `boolean` | — | `false` |
+| start | Début de la colonne des heures | `number` | — | `0` |
+| end | Fin de la colonne des heures | `number` | — | `24` |
+| stepHour | Pas des heures | `number` | — | `1` |
+| stepMinute | Pas des minutes | `number` | — | `1` |
+| stepSecond | Pas des secondes | `number` | — | `1` |
+| popperClass | Classe supplémentaire du panneau | `string` | — | — |
+| sx | Props de mise en page rapide | `SxProps` | — | — |
+
+:::note Différences avec lh-ui-plus
+
+- `modelValue` / `update:modelValue` sont mappés sur le trio `value` / `defaultValue` / `onChange` (nommage React) ;
+- Le positionnement du panneau utilise `useLhPopper` (calcul géométrique + retournement en débordement), là où la version Vue écrit un positionnement fixed manuel sans retournement ;
+- Le `aria-controls` du panneau pointe vers le véritable id du panneau (plus écrit panelId comme classe, la référence est donc pendante) ;
+- À l'ouverture du panneau, chaque colonne fait défiler son élément actif au centre de la zone visible (plus ne fait défiler qu'après un pas molette / flèches clavier).
+
+:::
+
+## Événements de TimePicker
+
+| Événement | Description | Signature du callback | Équivalent Vue |
+| --- | --- | --- | --- |
+| onChange | Émis à la confirmation de la sélection ou à l'effacement | `(value: Date \| null) => void` | `@change` |
+
+## Interaction du panneau
+
+- Trois colonnes de liste : cliquez une heure pour la sélectionner (surlignée avec `--active`) ; le bouton « Maintenant » du pied insère l'heure courante et « OK » valide puis ferme ;
+- Sans `ss` dans format, le panneau n'affiche que les colonnes heure / minute ;
+- `start` / `end` s'intersectent avec 0–23 pour borner la colonne des heures ; une heure sélectionnée hors plage est ramenée dans l'intervalle ;
+- La molette sur une colonne avance selon step avec rebouclage (les heures se resserrent sur start/end, minutes / secondes bouclent sur toute la plage).
+
+## Interaction clavier
+
+Déclencheur : `Entrée` / `Espace` / `↓` ouvrent le panneau et placent le focus dans la colonne des heures, `Échap` le ferme. Dans une colonne (`role="listbox"`) : `↑` / `↓` avancent selon step, `←` / `→` sautent entre les colonnes heure / minute / seconde, `Entrée` / `Espace` confirment l'heure courante, `Échap` ferme et rend le focus au déclencheur. Le déclencheur est `role="combobox"`, le panneau est `role="dialog"` et chaque colonne est une `role="listbox"` dont `aria-activedescendant` pointe vers l'élément actif.
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— élément racine du déclencheur.
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/time-picker'
+```

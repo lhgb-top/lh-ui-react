@@ -1,0 +1,59 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ProgressBasic from '@site/demos/progress/basic'
+
+# Progress
+
+يعرض مدى تقدّم مهمة أو سعة؛ يدعم شكلَي الخط والدائرة مع إمكانية تخصيص اللون والنص.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي">
+  <ProgressBasic />
+</DemoBlock>
+
+```tsx
+import { LhProgress } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhProgress percentage={60} />
+      <LhProgress percentage={80} status="warning" />
+      <LhProgress type="circle" percentage={75} />
+    </>
+  )
+}
+```
+
+## Progress Props
+
+| Prop | الوصف | النوع | القيم الممكنة | الافتراضي |
+| --- | --- | --- | --- | --- |
+| percentage | نسبة التقدّم؛ تُحصر تلقائيًا في [0, 100] | `number` | — | `0` |
+| type | الشكل | `'line' \| 'circle'` | — | `'line'` |
+| status | الحالة؛ مع `normal` تتحول تلقائيًا إلى `success` عند بلوغ 100 | `'normal' \| 'success' \| 'warning' \| 'exception'` | — | `'normal'` |
+| color | لون شريط التقدّم: سلسلة نصية أو دالة تُرجع لونًا حسب النسبة | `string \| ((percentage: number) => string)` | — | — |
+| strokeWidth | سُمك الخط بوحدة px (الارتفاع في line، وسُمك الرسم في circle) | `number` | — | `6` |
+| width | عرض اللوحة بوحدة px في وضع circle | `number` | — | `126` |
+| showText | إظهار النص من عدمه | `boolean` | — | `true` |
+| format | محتوى نصّي مخصّص (يستقبل النسبة بعد الحصر ويُرجع ReactNode) | `(percentage: number) => ReactNode` | — | — |
+| sx | اختصار التخطيط | `SxProps` | — | — |
+
+:::tip[المقابل في Vue]
+`percentage` / `type` / `status` / `color` / `strokeWidth` / `width` / `showText` تحمل الأسماء
+والمعاني نفسها في `LhProgress` من lh-ui-plus؛ ولا توجد فتحات (slots) في React، لذا دمجنا prop
+الـ `format` والفتحة `#text` من plus في دالة عرض `format` واحدة (تستقبل النسبة بعد الحصر وتُرجع
+ReactNode).
+:::
+
+:::tip[إتاحة الوصول]
+يحمل العنصر الجذري `role="progressbar"` مع `aria-valuemin` / `aria-valuemax` / `aria-valuenow`
+وفق نمط progressbar في WAI-ARIA؛ ويعكس `aria-valuetext` النص الظاهر — النسبة افتراضيًا، أو النص
+المنسَّق عند تمرير `format` (إذا أعاد `format` قيمة ليست سلسلة نصية يتم الرجوع إلى نسبة مقرَّبة).
+:::
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/progress'
+```

@@ -1,0 +1,170 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import MenuBasic from '@site/demos/menu/basic'
+
+# Menu 导航菜单
+
+为网站提供导航功能的菜单，支持水平 / 垂直两种布局模式、子菜单内联展开与飞出面板、折叠为图标条、手风琴单开与完整键盘导航。
+
+## 基础用法
+
+<DemoBlock title="基础用法">
+  <MenuBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhMenu, LhMenuItem, LhSubMenu } from '@lh-ui/react'
+
+export default function Demo() {
+  const [active, setActive] = useState('gallery')
+
+  return (
+    <LhMenu defaultValue="gallery" defaultOpeneds={['works']} onSelect={(key) => setActive(key)}>
+      <LhMenuItem index="gallery">画廊首页</LhMenuItem>
+      <LhSubMenu index="works" title="作品管理">
+        <LhMenuItem index="works-list">作品列表</LhMenuItem>
+        <LhMenuItem index="works-upload">上传作品</LhMenuItem>
+      </LhSubMenu>
+      <LhMenuItem index="coming" disabled>
+        敬请期待
+      </LhMenuItem>
+    </LhMenu>
+  )
+}
+```
+
+## 水平模式
+
+`mode="horizontal"` 下根节点为顶栏菜单（`role="menubar"`），子菜单悬停 / 点击后从触发器下方飞出；嵌套子菜单从右侧飞出。
+
+```tsx
+import { LhMenu, LhMenuItem, LhSubMenu } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhMenu mode="horizontal" defaultValue="home">
+      <LhMenuItem index="home">首页</LhMenuItem>
+      <LhSubMenu index="works" title="作品管理">
+        <LhMenuItem index="works-list">作品列表</LhMenuItem>
+        <LhMenuItem index="works-upload">上传作品</LhMenuItem>
+      </LhSubMenu>
+    </LhMenu>
+  )
+}
+```
+
+## 折叠模式与手风琴
+
+垂直模式传 `collapse` 折叠为图标条（子菜单改为飞出面板）；`uniqueOpened` 开启手风琴：同时最多展开一个子菜单，再次点击收起（允许全部收起）。
+
+```tsx
+import { LhMenu, LhMenuItem, LhSubMenu } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhMenu collapse uniqueOpened defaultValue="works-list" defaultOpeneds={['works']}>
+      <LhSubMenu index="works" title="作品管理">
+        <LhMenuItem index="works-list">作品列表</LhMenuItem>
+        <LhMenuItem index="works-upload">上传作品</LhMenuItem>
+      </LhSubMenu>
+      <LhSubMenu index="settings" title="账户设置">
+        <LhMenuItem index="profile">个人资料</LhMenuItem>
+      </LhSubMenu>
+    </LhMenu>
+  )
+}
+```
+
+## 分组
+
+`LhMenuItemGroup` 为子项渲染不可选中的分组标题。
+
+```tsx
+import { LhMenu, LhMenuItem, LhMenuItemGroup } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhMenu>
+      <LhMenuItemGroup title="分组一">
+        <LhMenuItem index="a">项 A</LhMenuItem>
+        <LhMenuItem index="b">项 B</LhMenuItem>
+      </LhMenuItemGroup>
+      <LhMenuItemGroup title="分组二">
+        <LhMenuItem index="c">项 C</LhMenuItem>
+      </LhMenuItemGroup>
+    </LhMenu>
+  )
+}
+```
+
+## Menu Props
+
+| 属性 | 说明 | 类型 | 可选值 | 默认值 |
+| --- | --- | --- | --- | --- |
+| value | 当前激活项（受控；对应 plus 的 `modelValue`） | `string` | — | — |
+| defaultValue | 当前激活项（非受控默认值） | `string` | — | — |
+| mode | 布局模式 | `'horizontal' \| 'vertical'` | — | `'vertical'` |
+| collapse | 垂直模式折叠为图标条（子菜单改为飞出面板） | `boolean` | — | `false` |
+| defaultOpeneds | 默认展开的子菜单键（非受控） | `string[]` | — | `[]` |
+| openeds | 受控展开的子菜单键 | `string[]` | — | — |
+| uniqueOpened | 手风琴：同时只展开一个子菜单 | `boolean` | — | `false` |
+| sx | 快速布局属性 | `SxProps` | — | — |
+
+### MenuItem Props
+
+| 属性 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| index | 唯一标识（必填，作为激活态的键） | `string` | — |
+| disabled | 是否禁用（tabindex -1 + aria-disabled） | `boolean` | `false` |
+| children | 项内容 | `ReactNode` | — |
+| sx | 快速布局属性 | `SxProps` | — |
+
+### LhSubMenu Props
+
+| 属性 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| index | 唯一标识（必填，作为展开态的键） | `string` | — |
+| title | 标题（ReactNode，对齐 plus 的 `#title` 插槽） | `ReactNode` | — |
+| disabled | 是否禁用（禁用后无法展开） | `boolean` | `false` |
+| children | 子级内容（LhMenuItem / LhSubMenu 可递归嵌套） | `ReactNode` | — |
+| sx | 快速布局属性 | `SxProps` | — |
+
+### MenuItemGroup Props
+
+| 属性 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| title | 分组标题（ReactNode，对齐 plus 的 `#title` 插槽） | `ReactNode` | — |
+| children | 组内子项 | `ReactNode` | — |
+| sx | 快速布局属性 | `SxProps` | — |
+
+## Menu 事件
+
+| 事件 | 说明 | 回调签名 | Vue 对照 |
+| --- | --- | --- | --- |
+| onSelect | 选中叶子项时触发（`indexPath` 为子菜单键链路，如 `['works', 'works-list']`） | `(index: string, indexPath: string[]) => void` | `@select` |
+| onOpen | 子菜单展开时触发 | `(index: string, indexPath: string[]) => void` | `@open` |
+| onClose | 子菜单收起时触发 | `(index: string, indexPath: string[]) => void` | `@close` |
+| onOpenedsChange | 展开的子菜单键组变化时触发 | `(openeds: string[]) => void` | `@update:openeds` |
+
+:::tip[受控 / 非受控]
+传 `value` 即受控，传 `defaultValue` 走非受控内部态；展开的子菜单键同理（`openeds` / `defaultOpeneds` / `onOpenedsChange`）。两种模式下回调都会触发。嵌套子菜单的 `onSelect` 会随链路逐级冒泡（对齐 plus 的嵌套 re-provide），`indexPath` 由各级 index 前置累计。
+:::
+
+## 键盘交互
+
+垂直模式根节点委托 ↑/↓ 焦点遍历：可见项 = 叶子项 + 子菜单标题（DOM 序即视觉序），越过子菜单标题 ↔ 面板内项边界循环移动，跳过禁用项与收起面板内的项；`Home` / `End` 直达首 / 末可见项。叶子项 `Enter` / `Space` 激活；子菜单标题 `Enter` / `Space` / `→` 展开（`←` / `Escape` 收起）。水平模式保留标题自身的 `→` / `←` 语义，不走根节点的上下遍历。
+
+## 无障碍
+
+根节点垂直模式为 `role="menu"`、水平模式为 `role="menubar"`；叶子项为 `role="menuitem"`，禁用输出 `aria-disabled`；子菜单标题为 `role="menuitem"` + `aria-expanded` / `aria-haspopup` / `aria-controls`，面板为 `role="menu"` 并以 `aria-label` 标注（取 share 语言包 `menu.submenuLabel`），收起的内联面板以 `aria-hidden` 移出无障碍树。
+
+## ref
+
+`forwardRef<HTMLUListElement>` —— 根列表元素。
+
+## 样式
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/menu'
+```

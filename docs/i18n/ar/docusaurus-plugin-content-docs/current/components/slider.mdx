@@ -1,0 +1,57 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SliderBasic from '@site/demos/slider/basic'
+
+# Slider منزلق
+
+اختر رقمًا ضمن نطاق عن طريق سحب المقبض أو التقدم بلوحة المفاتيح: مقبض واحد / نطاق بمقبضين / علامات التدريج / عرض القيمة.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي">
+  <SliderBasic />
+</DemoBlock>
+
+الصف الأول هو استخدام مقبض واحد مُتحكَّم به؛ الصف الثاني يفعّل وضع النطاق بمقبضين عبر `range`؛ الصف الثالث يوضح `step` لتحديد الخطوة مع `showInput` لعرض القيمة الحالية، بالإضافة إلى منزلق `disabled`؛ الصف الرابع يبدّل `size`؛ الصف الخامس يرسم علامات التدريج عبر `marks`.
+
+```tsx
+import { useState } from 'react'
+import { LhSlider } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState(30)
+
+  return <LhSlider value={value} onChange={setValue} />
+}
+```
+
+## LhSlider Props
+
+| الخاصية | الوصف | النوع | الخيارات | الافتراضي |
+| --- | --- | --- | --- | --- |
+| value | القيمة المُتحكَّم بها (مصفوفة ثنائية لـ range) | `number \| [number, number]` | — | — |
+| defaultValue | القيمة الافتراضية غير المُتحكَّم بها | `number \| [number, number]` | — | `min` (`[min, (min + max) / 2]` لـ range) |
+| min | الحد الأدنى | `number` | — | `0` |
+| max | الحد الأقصى | `number` | — | `100` |
+| step | حجم الخطوة | `number` | — | `1` |
+| disabled | تعطيل | `boolean` | — | `false` |
+| range | وضع النطاق بمقبضين | `boolean` | — | `false` |
+| showInput | عرض نص القيمة الحالية | `boolean` | — | `false` |
+| size | الحجم | `string` | small / medium / large | `medium` |
+| marks | علامات التدريج (المفتاح: قيمة، القيمة: نص) | `Record<number, string>` | — | — |
+| sx | خصائص التخطيط السريع | `SxProps` | — | — |
+
+## أحداث LhSlider
+
+| الحدث | الوصف | توقيع الاستدعاء | المقابل في Vue |
+| --- | --- | --- | --- |
+| onChange | تغيّر القيمة (كل ضغطة مفتاح؛ يُثبَّت السحب عند رفع المؤشر) | `(value: number \| [number, number]) => void` | `@update:modelValue` / `@change` |
+
+:::tip[إمكانية الوصول]
+كل مقبض هو `role="slider"` مع `aria-valuemin/max/now` ونص القيمة (في وضع range يُسمَّى المقبضان «مقبض البداية / مقبض النهاية»). لوحة المفاتيح: الأسهم تتقدم بخطوة `step`، وPageUp/PageDown خطوات كبيرة، وHome/End إلى الطرفين؛ في وضع range لا يتجاوز المقبض الطرف الآخر، فيبقى المقبض المركّز عليه والقيمة المعدَّلة متطابقين دائمًا.
+:::
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/slider'
+```

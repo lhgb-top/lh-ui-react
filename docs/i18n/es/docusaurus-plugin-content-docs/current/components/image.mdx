@@ -1,0 +1,97 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ImageBasic from '@site/demos/image/basic'
+
+# Image
+
+Imagen con marcador de posición ante fallos de carga y previsualización a pantalla completa opcional (zoom / rotación / cambio entre varias imágenes). `loading="lazy"` + `decoding="async"` nativos.
+
+## Uso básico
+
+<DemoBlock title="Uso básico">
+  <ImageBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhImage, LhImageViewer } from '@lh-ui/react'
+
+export default function Demo() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <LhImage src="/images/ink.png" alt="Imagen de ejemplo" sx={{ w: 240, h: 140 }} />
+      <LhImage src="/missing.png" alt="Imagen de ejemplo" />
+      <LhImage src="/images/ink.png" alt="Imagen de ejemplo" fit="contain" sx={{ w: 110, h: 80 }} />
+      <LhImage src="/images/ink.png" alt="Imagen de ejemplo" lazy />
+      <LhImage
+        src="/images/thumb.png"
+        alt="Imagen previsualizable"
+        preview
+        previewSrcList={['/images/a.png', '/images/b.png']}
+      />
+      {open && (
+        <LhImageViewer
+          images={['/images/a.png', '/images/b.png']}
+          initialIndex={1}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  )
+}
+```
+
+## LhImage Props
+
+| Prop | Descripción | Tipo | Opciones | Predeterminado |
+| --- | --- | --- | --- | --- |
+| src | Dirección de la imagen | `string` | — | — |
+| alt | Texto alternativo (obligatorio a nivel TS por accesibilidad) | `string` | — | — |
+| fit | Modo de ajuste (object-fit nativo) | `'contain' \| 'cover' \| 'fill' \| 'none' \| 'scale-down'` | — | `'cover'` |
+| preview | Si el clic abre la previsualización | `boolean` | — | `false` |
+| previewSrcList | Lista de imágenes de previsualización (sin ella, degrada a `[src]`) | `string[]` | — | — |
+| lazy | Carga diferida nativa (carga al entrar en el viewport) | `boolean` | — | `false` |
+| error | Contenido del marcador de fallo (equivale al slot `#error` de plus) | `ReactNode` | — | Texto «Error de carga» del paquete de idioma |
+| sx | Propiedades rápidas de maquetación | `SxProps` | — | — |
+
+## LhImageViewer Props
+
+El visor de imágenes a pantalla completa se exporta de forma independiente: **se abre al renderizarse** (isomorfo al `teleport` + `v-if` de plus); la visibilidad la controla el componente padre.
+
+| Prop | Descripción | Tipo | Opciones | Predeterminado |
+| --- | --- | --- | --- | --- |
+| images | Lista de imágenes de previsualización | `string[]` | — | — |
+| initialIndex | Índice inicial de previsualización | `number` | — | `0` |
+| sx | Propiedades rápidas de maquetación (aplicadas a la imagen) | `SxProps` | — | — |
+
+## Eventos de LhImage
+
+| Evento | Descripción | Firma del callback | Equivalente en Vue |
+| --- | --- | --- | --- |
+| onLoad | Se dispara cuando la imagen carga correctamente | `(event: SyntheticEvent<HTMLImageElement>) => void` | `@load` |
+| onError | Se dispara cuando la imagen falla (cambia al marcador) | `(event: SyntheticEvent<HTMLImageElement>) => void` | `@error` |
+
+## Eventos de LhImageViewer
+
+| Evento | Descripción | Firma del callback | Equivalente en Vue |
+| --- | --- | --- | --- |
+| onClose | Se dispara al cerrar la previsualización (botón / Esc) | `() => void` | `@close` |
+| onSwitch | Se dispara al cambiar de imagen (incluidas las flechas) | `(index: number) => void` | `@switch` |
+
+:::tip[Marcador de fallo y reinicio]
+Si la imagen falla al cargar, se sustituye por completo por el marcador de fallo (el prop `error` tiene prioridad; sin él se usa el texto «Error de carga» del paquete de idioma). La marca de fallo se reinicia automáticamente cuando cambia `src`, de modo que la nueva imagen reintenta la carga (plus no tiene este reinicio; la versión en React se alinea con la disciplina de reinicio de avatar).
+:::
+
+:::tip[Equivalencia con la versión Vue]
+`src` / `alt` / `fit` / `preview` / `previewSrcList` / `lazy` / `sx` coinciden con los props de `LhImage` de lh-ui-plus; React no tiene slots, así que el slot de respaldo `#error` de plus se convierte en el prop `error`, y los eventos `load` / `error` en `onLoad` / `onError`. El visor `LhImageViewer` es isomorfo (`teleport` → `createPortal`); la versión en React no guarda estado interno de visibilidad y se abre al renderizarse: contrólalo con renderizado condicional y convierte el patrón «botón envolvente» de plus en uno basado en estado.
+:::
+
+:::tip[Accesibilidad]
+`alt` es obligatorio a nivel TS, lo que impide imágenes sin texto alternativo; el visor emite `role="dialog"` + `aria-modal="true"`, trampa de foco, cierre con Esc y cambio con flechas, y todos los botones de la barra tienen nombre (ampliar / reducir / rotar / anterior / siguiente / cerrar); las transiciones de zoom y rotación respetan `prefers-reduced-motion`.
+:::
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/image'
+```

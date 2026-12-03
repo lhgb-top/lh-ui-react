@@ -1,0 +1,60 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ProgressBasic from '@site/demos/progress/basic'
+
+# Progress
+
+Muestra el progreso de finalización de una tarea o capacidad; admite las formas lineal y circular, con color y texto personalizables.
+
+## Uso básico
+
+<DemoBlock title="Uso básico">
+  <ProgressBasic />
+</DemoBlock>
+
+```tsx
+import { LhProgress } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhProgress percentage={60} />
+      <LhProgress percentage={80} status="warning" />
+      <LhProgress type="circle" percentage={75} />
+    </>
+  )
+}
+```
+
+## Progress Props
+
+| Prop | Descripción | Tipo | Opciones | Predeterminado |
+| --- | --- | --- | --- | --- |
+| percentage | Porcentaje de progreso; se limita automáticamente a [0, 100] | `number` | — | `0` |
+| type | Forma | `'line' \| 'circle'` | — | `'line'` |
+| status | Estado; con `normal` pasa automáticamente a `success` al llegar a 100 | `'normal' \| 'success' \| 'warning' \| 'exception'` | — | `'normal'` |
+| color | Color de la barra: una cadena o una función que devuelve el color según el porcentaje | `string \| ((percentage: number) => string)` | — | — |
+| strokeWidth | Grosor de la línea en px (altura para line, grosor del trazo para circle) | `number` | — | `6` |
+| width | Ancho del lienzo en px para el modo circle | `number` | — | `126` |
+| showText | Si se muestra el texto | `boolean` | — | `true` |
+| format | Contenido de texto personalizado (recibe el porcentaje limitado y devuelve un ReactNode) | `(percentage: number) => ReactNode` | — | — |
+| sx | Abreviatura de diseño | `SxProps` | — | — |
+
+:::tip[Equivalente en Vue]
+`percentage` / `type` / `status` / `color` / `strokeWidth` / `width` / `showText` coinciden con las
+props de `LhProgress` de lh-ui-plus; React no tiene slots, por lo que la prop `format` y el slot
+`#text` de plus se fusionan en una única función de renderizado `format` (recibe el porcentaje
+limitado y devuelve un ReactNode).
+:::
+
+:::tip[Accesibilidad]
+El elemento raíz lleva `role="progressbar"` con `aria-valuemin` / `aria-valuemax` / `aria-valuenow`,
+siguiendo el patrón progressbar de WAI-ARIA; `aria-valuetext` refleja el texto visible — el porcentaje
+por defecto, o el texto con formato cuando se pasa `format` (si `format` devuelve un valor que no es
+cadena, se retrocede al porcentaje redondeado).
+:::
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/progress'
+```

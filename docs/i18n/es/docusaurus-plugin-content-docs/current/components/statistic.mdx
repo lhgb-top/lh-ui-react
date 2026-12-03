@@ -1,0 +1,62 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import StatisticBasic from '@site/demos/statistic/basic'
+
+# Statistic
+
+Componente de presentación de cifras estadísticas, con precisión decimal, separador de miles y afijos.
+
+## Uso básico
+
+<DemoBlock title="Uso básico">
+  <StatisticBasic />
+</DemoBlock>
+
+```tsx
+import { LhStatistic } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhStatistic title="Usuarios activos" value={98800} />
+      <LhStatistic title="Importe de transacciones" value={12600.5} precision={2} prefix="¥" />
+      <LhStatistic title="Vistas totales" value="99999999999999999999" separator=" " />
+      <LhStatistic title="Tasa de finalización" value={87} suffix="%" />
+    </>
+  )
+}
+```
+
+## Statistic Props
+
+| Prop | Descripción | Tipo | Opciones | Predeterminado |
+| --- | --- | --- | --- | --- |
+| title | Leyenda de la cifra (se muestra sobre el valor) | `ReactNode` | — | — |
+| value | Cifra estadística; una cadena puede contener números muy grandes o texto con signo | `string \| number` | — | — |
+| precision | Decimales (depurado internamente, los valores sucios nunca lanzan errores) | `number` | — | `0` |
+| separator | Separador de miles; una cadena vacía desactiva la agrupación | `string` | — | `','` |
+| prefix | Prefijo del valor, p. ej. un símbolo de moneda | `ReactNode` | — | — |
+| suffix | Sufijo del valor, p. ej. una unidad | `ReactNode` | — | — |
+| sx | Propiedades rápidas de diseño | `SxProps` | — | — |
+
+:::tip[Equivalente en Vue]
+`value` / `precision` / `separator` coinciden con las props de `LhStatistic` de lh-ui-plus;
+React no tiene slots, por lo que los slots `#title` / `#prefix` / `#suffix` de plus se convierten
+en props ReactNode del mismo nombre.
+:::
+
+:::tip[Números muy grandes y valores no finitos]
+Pasa `value` como cadena para manejar números que superan `Number.MAX_SAFE_INTEGER`: el formato
+se calcula completamente sobre la cadena, por lo que la precisión y la agrupación nunca se pierden.
+Los números no finitos, como `NaN` / `Infinity`, se muestran tal cual.
+:::
+
+:::tip[Accesibilidad]
+El elemento del valor lleva `aria-live="polite"`, de modo que los lectores de pantalla anuncian
+las actualizaciones del valor.
+:::
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/statistic'
+```

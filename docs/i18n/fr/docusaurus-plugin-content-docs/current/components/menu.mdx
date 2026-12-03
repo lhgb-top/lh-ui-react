@@ -1,0 +1,170 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import MenuBasic from '@site/demos/menu/basic'
+
+# Menu menu de navigation
+
+Un composant de menu fournissant la navigation du site, avec des modes de mise en page horizontal / vertical, l'expansion en ligne des sous-menus et les panneaux flottants, le repli en barre d'icônes, le mode accordéon et une navigation clavier complète.
+
+## Utilisation de base
+
+<DemoBlock title="Utilisation de base">
+  <MenuBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhMenu, LhMenuItem, LhSubMenu } from '@lh-ui/react'
+
+export default function Demo() {
+  const [active, setActive] = useState('gallery')
+
+  return (
+    <LhMenu defaultValue="gallery" defaultOpeneds={['works']} onSelect={(key) => setActive(key)}>
+      <LhMenuItem index="gallery">Accueil de la galerie</LhMenuItem>
+      <LhSubMenu index="works" title="Gestion des œuvres">
+        <LhMenuItem index="works-list">Liste des œuvres</LhMenuItem>
+        <LhMenuItem index="works-upload">Téléverser une œuvre</LhMenuItem>
+      </LhSubMenu>
+      <LhMenuItem index="coming" disabled>
+        Bientôt disponible
+      </LhMenuItem>
+    </LhMenu>
+  )
+}
+```
+
+## Mode horizontal
+
+Avec `mode="horizontal"`, la racine devient un menu de barre supérieure (`role="menubar"`) ; les sous-menus se déploient sous le déclencheur au survol / clic, et les sous-menus imbriqués se déploient vers la droite.
+
+```tsx
+import { LhMenu, LhMenuItem, LhSubMenu } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhMenu mode="horizontal" defaultValue="home">
+      <LhMenuItem index="home">Accueil</LhMenuItem>
+      <LhSubMenu index="works" title="Gestion des œuvres">
+        <LhMenuItem index="works-list">Liste des œuvres</LhMenuItem>
+        <LhMenuItem index="works-upload">Téléverser une œuvre</LhMenuItem>
+      </LhSubMenu>
+    </LhMenu>
+  )
+}
+```
+
+## Mode replié et accordéon
+
+En mode vertical, passez `collapse` pour replier le menu en barre d'icônes (les sous-menus deviennent des panneaux flottants) ; `uniqueOpened` active l'accordéon : au plus un sous-menu est déployé à la fois, et un nouveau clic le replie (tout replier est permis).
+
+```tsx
+import { LhMenu, LhMenuItem, LhSubMenu } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhMenu collapse uniqueOpened defaultValue="works-list" defaultOpeneds={['works']}>
+      <LhSubMenu index="works" title="Gestion des œuvres">
+        <LhMenuItem index="works-list">Liste des œuvres</LhMenuItem>
+        <LhMenuItem index="works-upload">Téléverser une œuvre</LhMenuItem>
+      </LhSubMenu>
+      <LhSubMenu index="settings" title="Paramètres du compte">
+        <LhMenuItem index="profile">Profil</LhMenuItem>
+      </LhSubMenu>
+    </LhMenu>
+  )
+}
+```
+
+## Groupes
+
+`LhMenuItemGroup` affiche un titre de groupe non sélectionnable au-dessus de ses enfants.
+
+```tsx
+import { LhMenu, LhMenuItem, LhMenuItemGroup } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhMenu>
+      <LhMenuItemGroup title="Groupe un">
+        <LhMenuItem index="a">Élément A</LhMenuItem>
+        <LhMenuItem index="b">Élément B</LhMenuItem>
+      </LhMenuItemGroup>
+      <LhMenuItemGroup title="Groupe deux">
+        <LhMenuItem index="c">Élément C</LhMenuItem>
+      </LhMenuItemGroup>
+    </LhMenu>
+  )
+}
+```
+
+## Menu Props
+
+| Propriété | Description | Type | Options | Défaut |
+| --- | --- | --- | --- | --- |
+| value | L'élément actif (contrôlé ; équivalent du `modelValue` de plus) | `string` | — | — |
+| defaultValue | L'élément actif (valeur par défaut non contrôlée) | `string` | — | — |
+| mode | Mode de mise en page | `'horizontal' \| 'vertical'` | — | `'vertical'` |
+| collapse | Replier le menu vertical en barre d'icônes (les sous-menus deviennent des panneaux flottants) | `boolean` | — | `false` |
+| defaultOpeneds | Clés des sous-menus déployés par défaut (non contrôlé) | `string[]` | — | `[]` |
+| openeds | Clés des sous-menus déployés (contrôlé) | `string[]` | — | — |
+| uniqueOpened | Accordéon : au plus un sous-menu déployé à la fois | `boolean` | — | `false` |
+| sx | Propriétés de mise en page rapides | `SxProps` | — | — |
+
+### MenuItem Props
+
+| Propriété | Description | Type | Défaut |
+| --- | --- | --- | --- |
+| index | Identifiant unique (requis ; utilisé comme clé de l'état actif) | `string` | — |
+| disabled | Si désactivé (tabindex -1 + aria-disabled) | `boolean` | `false` |
+| children | Contenu de l'élément | `ReactNode` | — |
+| sx | Propriétés de mise en page rapides | `SxProps` | — |
+
+### LhSubMenu Props
+
+| Propriété | Description | Type | Défaut |
+| --- | --- | --- | --- |
+| index | Identifiant unique (requis ; utilisé comme clé de l'état déployé) | `string` | — |
+| title | Titre (ReactNode, slot `#title` de plus) | `ReactNode` | — |
+| disabled | Si désactivé (impossible à déployer) | `boolean` | `false` |
+| children | Contenu enfant (LhMenuItem / LhSubMenu, imbrication récursive possible) | `ReactNode` | — |
+| sx | Propriétés de mise en page rapides | `SxProps` | — |
+
+### MenuItemGroup Props
+
+| Propriété | Description | Type | Défaut |
+| --- | --- | --- | --- |
+| title | Titre du groupe (ReactNode, slot `#title` de plus) | `ReactNode` | — |
+| children | Éléments du groupe | `ReactNode` | — |
+| sx | Propriétés de mise en page rapides | `SxProps` | — |
+
+## Événements de Menu
+
+| Événement | Description | Signature du callback | Équivalent Vue |
+| --- | --- | --- | --- |
+| onSelect | Émis lors de la sélection d'un élément feuille (`indexPath` est la chaîne de clés de sous-menus, ex. `['works', 'works-list']`) | `(index: string, indexPath: string[]) => void` | `@select` |
+| onOpen | Émis lors du déploiement d'un sous-menu | `(index: string, indexPath: string[]) => void` | `@open` |
+| onClose | Émis lors du repli d'un sous-menu | `(index: string, indexPath: string[]) => void` | `@close` |
+| onOpenedsChange | Émis quand les clés des sous-menus déployés changent | `(openeds: string[]) => void` | `@update:openeds` |
+
+:::tip[Contrôlé / non contrôlé]
+Passer `value` rend le composant contrôlé ; passer `defaultValue` utilise l'état interne non contrôlé. Les clés des sous-menus déployés fonctionnent pareillement (`openeds` / `defaultOpeneds` / `onOpenedsChange`). Les callbacks sont émis dans les deux modes. Le `onSelect` d'un sous-menu imbriqué remonte la chaîne niveau par niveau (à l'image du re-provide imbriqué de plus), `indexPath` étant accumulé en préfixant l'index de chaque niveau.
+:::
+
+## Interaction clavier
+
+En mode vertical, le nœud racine délègue le parcours du focus avec ↑/↓ : les éléments visibles sont les éléments feuille plus les titres de sous-menus (l'ordre DOM égale l'ordre visuel), avec un déplacement circulaire à travers les frontières titre de sous-menu ↔ élément de panneau, en sautant les éléments désactivés et ceux des panneaux repliés ; `Home` / `End` vont au premier / dernier élément visible. Les éléments feuille s'activent avec `Enter` / `Space` ; les titres de sous-menus se déploient avec `Enter` / `Space` / `→` (et se replient avec `←` / `Escape`). Le mode horizontal conserve la sémantique `→` / `←` propre au titre et n'utilise pas le parcours vertical de la racine.
+
+## Accessibilité
+
+La racine est `role="menu"` en mode vertical et `role="menubar"` en mode horizontal ; les éléments feuille sont `role="menuitem"` avec `aria-disabled` lorsqu'ils sont désactivés ; les titres de sous-menus sont `role="menuitem"` avec `aria-expanded` / `aria-haspopup` / `aria-controls`, et les panneaux sont `role="menu"` étiquetés via `aria-label` (issu de la clé de locale partagée `menu.submenuLabel`) ; les panneaux en ligne repliés sont retirés de l'arbre d'accessibilité avec `aria-hidden`.
+
+## ref
+
+`forwardRef<HTMLUListElement>` — l'élément de liste racine.
+
+## Styles
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/menu'
+```

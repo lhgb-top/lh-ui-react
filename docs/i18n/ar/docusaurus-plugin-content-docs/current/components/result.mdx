@@ -1,0 +1,59 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ResultBasic from '@site/demos/result/basic'
+
+# Result صفحة النتيجة
+
+صفحة تغذية راجعة لنتيجة العملية: يحدد الحالة الأيقونة والتلوين، مع عنوان فرعي ومنطقة إجراءات اختيارية.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي">
+  <ResultBasic />
+</DemoBlock>
+
+```tsx
+import { LhResult, LhButton } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhResult
+        status="success"
+        title="تم الإرسال بنجاح"
+        subTitle="تم التسليم كما هو مقرر وتمت أرشفة الملفات المهمة."
+      />
+      <LhResult
+        status="warning"
+        title="تحذير"
+        extra={<LhButton type="primary">إعادة التحميل</LhButton>}
+      />
+    </>
+  )
+}
+```
+
+## Result Props
+
+| الخاصية | الوصف | النوع | الخيارات | الافتراضي |
+| --- | --- | --- | --- | --- |
+| status | حالة النتيجة (تحدد الأيقونة والتلوين) | `LhResultStatus` | `'success' \| 'warning' \| 'info' \| 'error'` | `'info'` |
+| icon | اسم أيقونة مخصصة (تستبدل الافتراضية؛ سلسلة فارغة = بدون أيقونة) | `string` | مجموعة LhIcon | — |
+| iconSize | حجم الأيقونة (يُمرر إلى LhIcon) | `string \| number` | — | `64` |
+| title | العنوان | `ReactNode` | — | — |
+| subTitle | العنوان الفرعي (يُعرض عند تمريره) | `ReactNode` | — | — |
+| extra | منطقة الإجراءات السفلية (أزرار وغيرها) | `ReactNode` | — | — |
+| sx | خصائص تخطيط سريعة | `SxProps` | — | — |
+
+:::tip[حالة غير صالحة]
+الحالة `status` غير الصالحة تعود إلى `info` عبر القائمة البيضاء في core؛ ولا تُصدر أبدًا فئات `--xxx` غير معروفة.
+:::
+
+:::tip[إمكانية الوصول]
+العنصر الجذر هو `role="status"` (إعلان لطيف لا يقطع قارئ الشاشة)؛ ومنطقة الأيقونة ترث دلالات الوصول لـ LhIcon.
+:::
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/result'
+```

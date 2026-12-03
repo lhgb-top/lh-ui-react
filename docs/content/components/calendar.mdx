@@ -1,0 +1,76 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CalendarBasic from '@site/demos/calendar/basic'
+
+# Calendar 日历面板
+
+月视图日历。复用 DatePicker core 的月网格算法（前后月补位、today 判定），支持单选 / 一段时间 / 多选、可选范围约束与方向键网格导航。
+
+## 基础用法
+
+<DemoBlock title="基础用法">
+  <CalendarBasic />
+</DemoBlock>
+
+第一组为单选（默认，受控）；第二组 `selection="range"` 两次点击确定起止，`panels={2}` 双面板并排；第三组 `selection="multiple"` 点击切换多日期（按时间排序）；第四组 `range` 把可选日期钳制在当前月 10 - 20 日，范围外原生禁用；第五组 `mode="input"` 把常驻面板收进输入框，点击展开、选中后自动收起（`closeOnSelect={false}` 则保持展开）。
+
+```tsx
+import { useState } from 'react'
+import { LhCalendar } from '@lh-ui/react'
+
+export default function Demo() {
+  const [date, setDate] = useState(new Date())
+
+  return <LhCalendar value={date} onChange={setDate} />
+}
+```
+
+## Calendar Props
+
+| 属性 | 说明 | 类型 | 可选值 | 默认值 |
+| --- | --- | --- | --- | --- |
+| value | 当前选中（受控；单选 Date，range / multiple 传 Date[]） | `Date \| Date[]` | — | — |
+| defaultValue | 非受控默认选中 | `Date \| Date[]` | — | — |
+| selection | 选择模式 | `string` | single / range / multiple | `single` |
+| range | 可选日期范围约束 | `[Date, Date]` | — | — |
+| mode | 展示形态：panel 常驻面板 / input 点击输入框展开 | `string` | panel / input | `panel` |
+| panels | 同时展示的月面板数（flex 换行排列） | `number` | — | `1` |
+| placeholder | input 模式的占位文本 | `string` | — | — |
+| closeOnSelect | input 模式选中后是否自动收起面板 | `boolean` | — | `true` |
+| sx | 快速布局属性 | `SxProps` | — | — |
+
+## Calendar 事件
+
+| 事件 | 说明 | 回调签名 | Vue 对照 |
+| --- | --- | --- | --- |
+| onChange | 选中值变化（点击与键盘导航均触发） | `(value: Date \| Date[]) => void` | `@update:modelValue` / `@change` |
+| onSelect | 某个日期被选中 | `(date: Date) => void` | `@select` |
+
+:::tip[受控 / 非受控]
+传 `value` 即受控（选中态完全由外部驱动）；不传（或传 `defaultValue`）走非受控内部态。两种模式下 `onChange` 都会触发，回调值形态随 `selection` 变化：单选 `Date`、range / multiple `Date[]`。
+:::
+
+:::tip[插槽 → render props]
+plus 的 `#header` / `#cell` 作用域插槽在本库对应 `renderHeader({ year, month })` 与 `renderCell(date)` 渲染函数，不传则渲染默认标题与日序号。
+:::
+
+## 键盘交互
+
+网格聚焦后：方向键移动日期焦点（左右 ±1 天、上下 ±7 天），`Home` / `End` 跳行首行尾，`PageUp` / `PageDown` 翻月；焦点落点立即选中（范围外的日期被钳制回可选区间，仍禁用则不选中）。
+
+## 无障碍
+
+- 网格语义 `role="grid"`（行 `row`、格 `gridcell`），当日输出 `aria-current="date"`，选中格输出 `aria-selected`，`aria-label` 为 `yyyy-MM-dd`
+- roving tabindex：焦点日 `tabindex=0`，其余日期 `-1`
+- 范围外的日期原生 `disabled` 移出交互
+- input 模式的输入框为 `role="combobox"`，输出 `aria-expanded` 与 `aria-haspopup="grid"`
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— 根元素（panel 模式即面板容器；input 模式包含输入框与展开面板）。
+
+## 样式
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/calendar'
+```

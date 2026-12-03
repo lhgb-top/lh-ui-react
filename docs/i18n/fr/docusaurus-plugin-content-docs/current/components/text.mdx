@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TextBasic from '@site/demos/text/basic'
+import TextFeatures from '@site/demos/text/features'
+
+# Text Texte
+
+Enveloppe titres, paragraphes et décorations de texte riche, la typographie étant pilotée par jetons.
+
+## Utilisation de base
+
+<DemoBlock title="Utilisation de base">
+  <TextBasic />
+</DemoBlock>
+
+```tsx
+import { LhText } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhText level="h2">Titre</LhText>
+      <LhText>Paragraphe de corps</LhText>
+      <LhText type="secondary">Texte secondaire</LhText>
+    </>
+  )
+}
+```
+
+## Texte riche, ellipse et copie
+
+<DemoBlock title="Texte riche, ellipse et copie">
+  <TextFeatures />
+</DemoBlock>
+
+## Text Props
+
+| Propriété | Description | Type | Valeurs | Par défaut |
+| --- | --- | --- | --- | --- |
+| level | Niveau typographique | `'h1' \| 'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6' \| 'p' \| 'caption'` | — | `'p'` |
+| type | Couleur sémantique | `'default' \| 'secondary' \| 'success' \| 'warning' \| 'danger'` | — | `'default'` |
+| strong | Gras | `boolean` | — | `false` |
+| italic | Italique | `boolean` | — | `false` |
+| underline | Souligné | `boolean` | — | `false` |
+| mark | Marquage mis en surbrillance (fond clair) | `boolean` | — | `false` |
+| code | Style de code en ligne | `boolean` | — | `false` |
+| ellipsis | Ellipse : `true` pour une ligne, nombre pour le nombre de lignes (max 10) | `boolean \| number` | — | `false` |
+| copyable | Copiable (rendu un bouton de copie) | `boolean` | — | `false` |
+| disabled | Désactivé (couleur estompée, copie bloquée) | `boolean` | — | `false` |
+| sx | props de mise en page sx | `SxProps` | — | — |
+
+:::tip[Règles d'ellipse]
+`ellipsis={1}` équivaut à `ellipsis` (classe une ligne `lh-text--ellipsis`) ; l’ellipse multiligne émet des styles `line-clamp` en ligne (approche `-webkit-box`), le nombre de lignes étant-borné à `[1, 10]`.
+:::
+
+:::tip[Repli de copie]
+La copie privilégie `navigator.clipboard` et bascule sur `execCommand('copy')` pour les environnements non HTTPS / webviews anciens ; le bouton affiche « Copié » pendant 2 secondes après succès.
+:::
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/text'
+```

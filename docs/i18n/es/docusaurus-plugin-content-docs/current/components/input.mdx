@@ -1,0 +1,130 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import InputBasic from '@site/demos/input/basic'
+import InputFeatures from '@site/demos/input/features'
+import InputLabelPosition from '@site/demos/input/label-position'
+
+# Campo de entrada
+
+Entrada de contenido manual con validación; admite controlado / no controlado, límite de caracteres, borrado, multilínea de altura automática, etc.
+
+## Uso básico
+
+<DemoBlock title="Entrada controlada">
+  <InputBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhInput } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState('')
+
+  return <LhInput value={value} onChange={(val) => setValue(val)} placeholder="Campo de entrada controlado" />
+}
+```
+
+## Funcionalidades
+
+<DemoBlock title="Borrado / límite de caracteres / contraseña / multilínea automática">
+  <InputFeatures />
+</DemoBlock>
+
+```tsx
+import { LhInput } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhInput placeholder="Borrable" clearable />
+      <LhInput placeholder="Límite de caracteres" maxlength={10} showWordLimit />
+      <LhInput placeholder="Contraseña" type="password" />
+      <LhInput
+        placeholder="Entrada multilínea"
+        type="textarea"
+        autosize={{ minRows: 2, maxRows: 4 }}
+      />
+    </>
+  )
+}
+```
+
+## Posición de la etiqueta
+
+`labelPosition` ofrece cinco posiciones: float / top / bottom / left / right. float (la
+predeterminada) es una etiqueta flotante que sube a la muesca superior izquierda al enfocar o
+cuando hay un valor, y no baja mientras quede un valor; top / bottom la colocan de forma estática
+arriba / abajo; left / right la mantienen en línea en la misma fila que el control, con `labelWidth`
+para alinear con ancho fijo.
+
+<DemoBlock title="Cinco posiciones de la etiqueta">
+  <InputLabelPosition />
+</DemoBlock>
+
+```tsx
+import { LhInput } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      {/* float (predeterminada): etiqueta flotante */}
+      <LhInput label="Usuario" />
+      {/* top / bottom: estática arriba / abajo */}
+      <LhInput label="Etiqueta superior" labelPosition="top" />
+      <LhInput label="Etiqueta inferior" labelPosition="bottom" />
+      {/* left / right: en línea con el control, alineada mediante labelWidth */}
+      <LhInput label="Etiqueta a la izquierda" labelPosition="left" labelWidth={80} />
+      <LhInput label="Etiqueta a la derecha" labelPosition="right" labelWidth={80} />
+    </>
+  )
+}
+```
+
+## Input Props
+
+| Prop | Descripción | Tipo | Valores permitidos | Predeterminado |
+| --- | --- | --- | --- | --- |
+| value | Valor controlado | `string` | — | — |
+| defaultValue | Valor por defecto no controlado | `string` | — | — |
+| type | Tipo nativo | `'text' \| 'password' \| 'number' \| 'email' \| 'tel' \| 'url' \| 'search' \| 'textarea' \| ...` | — | `'text'` |
+| placeholder | Marcador de posición | `string` | — | Respaldo del paquete de idioma (zh-CN: `请输入`) |
+| disabled | Desactivado | `boolean` | — | `false` |
+| readonly | Solo lectura | `boolean` | — | `false` |
+| maxlength | Longitud máxima de entrada (se trunca al superarse) | `number` | — | — |
+| showWordLimit | Muestra el recuento de caracteres | `boolean` | — | `false` |
+| clearable | Borrable | `boolean` | — | `false` |
+| showPassword | Mostrar / ocultar contraseña (si type es `password`, el sufijo renderiza un botón con un ojo; novedad de React) | `boolean` | — | `false` |
+| autosize | Altura automática multilínea | `boolean \| { minRows?: number; maxRows?: number }` | — | `false` |
+| label | Etiqueta flotante | `string` | — | — |
+| labelPosition | Posición de la etiqueta: float = etiqueta flotante (sube a la muesca superior izquierda al enfocar / cuando hay un valor, y no baja mientras quede un valor); top / bottom = estática arriba / abajo; left / right = en línea en la misma fila que el control | `'float' \| 'top' \| 'left' \| 'right' \| 'bottom'` | — | `'float'` |
+| labelWidth | Ancho fijo de la etiqueta (solo surte efecto con left / right; los números se interpretan en px y las cadenas se usan tal cual) | `string \| number` | — | — |
+| prefixIcon / suffixIcon | Iconos de prefijo / sufijo | `LhIconName` | — | — |
+| size | Tamaño | `'large' \| 'middle' \| 'small'` | — | Sigue ConfigProvider |
+| name | Atributo `name` nativo | `string` | — | — |
+| themeVars | Variables de tema a nivel de componente | `Record<string, string>` | — | — |
+| sx | Props rápidas de layout | `SxProps` | — | — |
+
+## Eventos de Input
+
+| Evento | Descripción | Firma del callback | Equivalente en Vue |
+| --- | --- | --- | --- |
+| onChange | Cambio del valor (dos parámetros) | `(value: string, event: ChangeEvent) => void` | `@change` |
+| onInput | Evento de entrada nativo | `(event: InputEvent) => void` | `@input` |
+| onFocus | Recibe el foco | `(event: FocusEvent) => void` | `@focus` |
+| onBlur | Pierde el foco | `(event: FocusEvent) => void` | `@blur` |
+| onClear | Clic en el botón de borrado | `(event: MouseEvent) => void` | `@clear` |
+| onKeyDown | Evento de teclado nativo | `(event: KeyboardEvent) => void` | `@keydown` |
+
+:::tip[Los dos parámetros de onChange]
+`onChange(value, event)` es isomorfo respecto al `emit('change', [val, e])` de lh-ui-plus, lo que facilita la migración. Consulta la [Guía de migración](../guide/migration.md#5-onchange-de-input-con-dos-parámetros).
+:::
+
+## ref
+
+`forwardRef<HTMLInputElement | HTMLTextAreaElement>`: el elemento nativo enfocable.
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/input'
+```

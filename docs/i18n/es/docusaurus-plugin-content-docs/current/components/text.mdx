@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TextBasic from '@site/demos/text/basic'
+import TextFeatures from '@site/demos/text/features'
+
+# Text Texto
+
+Encabezados, párrafos y decoraciones de texto enriquecido, con tipografía basada en tokens.
+
+## Uso básico
+
+<DemoBlock title="Uso básico">
+  <TextBasic />
+</DemoBlock>
+
+```tsx
+import { LhText } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhText level="h2">Título</LhText>
+      <LhText>Párrafo de cuerpo</LhText>
+      <LhText type="secondary">Texto secundario</LhText>
+    </>
+  )
+}
+```
+
+## Texto enriquecido, elipsis y copia
+
+<DemoBlock title="Texto enriquecido, elipsis y copia">
+  <TextFeatures />
+</DemoBlock>
+
+## Text Props
+
+| Propiedad | Descripción | Tipo | Valores | Por defecto |
+| --- | --- | --- | --- | --- |
+| level | Nivel tipográfico | `'h1' \| 'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6' \| 'p' \| 'caption'` | — | `'p'` |
+| type | Color semántico | `'default' \| 'secondary' \| 'success' \| 'warning' \| 'danger'` | — | `'default'` |
+| strong | Negrita | `boolean` | — | `false` |
+| italic | Cursiva | `boolean` | — | `false` |
+| underline | Subrayado | `boolean` | — | `false` |
+| mark | Marcado resaltado (fondo claro) | `boolean` | — | `false` |
+| code | Estilo de código en línea | `boolean` | — | `false` |
+| ellipsis | Elipsis: `true` para una línea, número para el recuento de líneas (máx. 10) | `boolean \| number` | — | `false` |
+| copyable | Copiable (renderiza un botón de copia) | `boolean` | — | `false` |
+| disabled | Desactivado (color apagado, copia bloqueada) | `boolean` | — | `false` |
+| sx | props de diseño sx | `SxProps` | — | — |
+
+:::tip[Reglas de elipsis]
+`ellipsis={1}` equivale a `ellipsis` (clase de una línea `lh-text--ellipsis`); la elipsis multilínea emite estilos `line-clamp` en línea (enfoque `-webkit-box`), con el recuento de líneas limitado a `[1, 10]`.
+:::
+
+:::tip[Respaldo de copia]
+La copia prioriza `navigator.clipboard` y recurre a `execCommand('copy')` en entornos no HTTPS / webviews antiguos; el botón mostra "Copiado" durante 2 segundos tras el éxito.
+:::
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/text'
+```

@@ -1,0 +1,81 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SearchBasic from '@site/demos/search/basic'
+
+# Search
+
+صندوق البحث: غلاف دلالي للبحث فوق input (الشكل + مفتاح الإرسال + الإلغاء).
+مُطلق الارتعاش (المدخلات المتعددة داخل النافذة تُدمج في `onChange` واحد)،
+وكشف مفتاح الإرسال (Enter / confirm-type=search في البرامج المصغّرة)،
+وأسماء الأصناف وظهور زر المسح كلها منطق صرف يُستهلك من
+`@lh-ui/share/core/search`؛ ويعيد زر المسح استخدام مظهر `__clear` الخاص بـ input.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="بحث (كتابة مؤجلة + إرسال Enter + مسح / إلغاء)">
+  <SearchBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhSearch } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState('')
+  return (
+    <LhSearch
+      modelValue={value}
+      onChange={setValue}
+      placeholder="أدخل كلمة مفتاحية"
+      onSearch={(v) => console.log('إرسال', v)}
+    />
+  )
+}
+```
+
+## التعطيل والقراءة فقط
+
+```tsx
+<LhSearch modelValue="ثابت" disabled />
+<LhSearch modelValue="للقراءة" readonly />
+```
+
+## واجهة Search
+
+### Props
+
+| الاسم | الوصف | النوع | الافتراضي |
+| --- | --- | --- | --- |
+| modelValue | كلمة البحث (متحكم بها) | `string` | `''` |
+| placeholder | نص القطع | `string` | `''` |
+| shape | الشكل | `"round" \| "square"` | `'round'` |
+| clearable | إظهار زر المسح عند وجود قيمة | `boolean` | `true` |
+| disabled | معطّل | `boolean` | `false` |
+| readonly | للقراءة فقط (قابل للتركيز لكن غير قابل للتعديل) | `boolean` | `false` |
+| maxLength | أقصى طول للإدخال | `number` | — |
+| cancelText | نص زر الإلغاء (لا يُعرض عند الفراغ) | `string` | — |
+| ariaLabel | اسم يمكن الوصول إليه (تراجع إلى placeholder / القيمة) | `string` | — |
+| sx | props تخطيط سريعة | `LhSxProps` | — |
+| prefix | منطقة البادئة (plus #prefix؛ أيقونة بحث افتراضية ⌕) | `ReactNode` | — |
+
+### الأحداث
+
+| الاسم | الوصف | النوع |
+| --- | --- | --- |
+| onChange | تغيير الكلمة (مؤجل؛ مسار كتابة modelValue) | `(value: string) => void` |
+| onSearch | إرسال البحث (Enter / مفتاح البحث في البرنامج المصغّر) | `(value: string) => void` |
+| onCancel | نقرة زر الإلغاء | `() => void` |
+| onClear | نقرة زر المسح (يكتب سلسلة فارغة) | `() => void` |
+| onFocus | التركيز | `() => void` |
+| onBlur | فقدان التركيز (يطرد القيمة المعلقة المؤجلة) | `() => void` |
+
+### إمكانية الوصول
+
+- يتراجع `aria-label` للجذر عبر `ariaLabel > placeholder > القيمة`؛ ويحمل زر
+  المسح `aria-label="مسح"` خاصًا به
+
+### الاختلافات بين المنصات
+
+- plus / vue2: كتابة v-model + إرسال Enter، والبادئة فتحة مسماة
+- React: ينقسم v-model إلى `modelValue` + `onChange`، والبادئة prop من نوع ReactNode
+- uniapp / wxapp / alipay: input أصلي `confirm-type="search"` + `bindconfirm`
+  يُمان إلى حدث search (راجع وثائق كل منصة)

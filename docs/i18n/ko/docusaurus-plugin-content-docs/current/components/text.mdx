@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TextBasic from '@site/demos/text/basic'
+import TextFeatures from '@site/demos/text/features'
+
+# Text 텍스트
+
+제목, 단락, 리치 텍스트 장식을 감싸며 타이포그래피 사양은 토큰으로 통일됩니다.
+
+## 기본 사용법
+
+<DemoBlock title="기본 사용법">
+  <TextBasic />
+</DemoBlock>
+
+```tsx
+import { LhText } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhText level="h2">제목</LhText>
+      <LhText>본문 단락</LhText>
+      <LhText type="secondary">보조 설명</LhText>
+    </>
+  )
+}
+```
+
+## 리치 텍스트 / 말줄임 / 복사
+
+<DemoBlock title="리치 텍스트 / 말줄임 / 복사">
+  <TextFeatures />
+</DemoBlock>
+
+## Text Props
+
+| 속성 | 설명 | 타입 | 값 | 기본값 |
+| --- | --- | --- | --- | --- |
+| level | 타이포그래피 레벨 | `'h1' \| 'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6' \| 'p' \| 'caption'` | — | `'p'` |
+| type | 의미 색상 | `'default' \| 'secondary' \| 'success' \| 'warning' \| 'danger'` | — | `'default'` |
+| strong | 굵게 | `boolean` | — | `false` |
+| italic | 이탤릭 | `boolean` | — | `false` |
+| underline | 밑줄 | `boolean` | — | `false` |
+| mark | 표시 강조 (밝은 배경) | `boolean` | — | `false` |
+| code | 인라인 코드 스타일 | `boolean` | — | `false` |
+| ellipsis | 말줄임: `true`는 한 줄, 숫자는 줄 수 (최대 10) | `boolean \| number` | — | `false` |
+| copyable | 복사 가능 (복사 버튼 렌더링) | `boolean` | — | `false` |
+| disabled | 비활성화 (색상 저하, 복사 차단) | `boolean` | — | `false` |
+| sx | sx 레이아웃 속성 | `SxProps` | — | — |
+
+:::tip[말줄임 규칙]
+`ellipsis={1}`은 `ellipsis`와 동일(한 줄 말줄임은 `lh-text--ellipsis` 클래스). 여러 줄 말줄임은 `line-clamp` 인라인 스타일(`-webkit-box` 방식)을 출력하고 줄 수는 `[1, 10]`으로 고정됩니다.
+:::
+
+:::tip[복사 폴백]
+복사는 `navigator.clipboard`를 우선하고 비 HTTPS / 구형 webview에서는 `execCommand('copy')`로 폴백합니다. 복사 성공 후 버튼 라벨이 "복사됨"으로 바뀌었다가 2초 후 돌아옵니다.
+:::
+
+## 스타일
+
+```ts
+import '@lh-ui/react/style/text'
+```

@@ -1,0 +1,85 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TimePickerBasic from '@site/demos/time-picker/basic'
+
+# TimePicker منتقي الوقت
+
+منتقي وقت بثلاثة أعمدة قابلة للتمرير للساعة / الدقيقة / الثانية، مع استخدام مُتحكَّم به وغير مُتحكَّم به، وقيود الخطوة والنطاق الساعي، والمسح، والتنقل بلوحة المفاتيح بين الأعمدة.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="اختيار مُتحكَّم به">
+  <TimePickerBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhTimePicker } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState<Date | null>(null)
+
+  return (
+    <LhTimePicker
+      value={value}
+      onChange={(val) => setValue(val)}
+    />
+  )
+}
+```
+
+## TimePicker Props
+
+| الخاصية | الوصف | النوع | الخيارات | الافتراضي |
+| --- | --- | --- | --- | --- |
+| value | القيمة المُتحكَّم بها | `Date \| null` | — | — |
+| defaultValue | القيمة الافتراضية غير المُتحكَّم بها | `Date \| null` | — | `null` |
+| size | الحجم | `'large' \| 'medium' \| 'small'` | — | يتبع ConfigProvider |
+| disabled | معطّل | `boolean` | — | `false` |
+| clearable | قابل للمسح | `boolean` | — | `true` |
+| placeholder | النص الإرشادي | `string` | — | يُشتق من الصيغة وحزمة اللغة |
+| format | صيغة العرض (رموز ثابتة العرض HH / mm / ss) | `string` | — | `'HH:mm:ss'` |
+| readonly | الحقل الداخلي للقراءة فقط | `boolean` | — | `true` |
+| arrowControl | إظهار زرّي السهم لأعلى / أسفل في رؤوس الأعمدة | `boolean` | — | `false` |
+| start | بداية عمود الساعات | `number` | — | `0` |
+| end | نهاية عمود الساعات | `number` | — | `24` |
+| stepHour | خطوة الساعة | `number` | — | `1` |
+| stepMinute | خطوة الدقيقة | `number` | — | `1` |
+| stepSecond | خطوة الثانية | `number` | — | `1` |
+| popperClass | فئة إضافية للوحة | `string` | — | — |
+| sx | خصائص التخطيط السريع | `SxProps` | — | — |
+
+:::note الاختلافات عن lh-ui-plus
+
+- `modelValue` / `update:modelValue` تُربط بثلاثية `value` / `defaultValue` / `onChange` (التسمية المعتادة في React)؛
+- تموضع اللوحة يستخدم `useLhPopper` (حساب هندسي + انقلاب عند التجاوز)، بينما تستخدم نسخة Vue تموضعًا ثابتًا يدويًا دون انقلاب؛
+- يشير `aria-controls` الخاص باللوحة إلى المعرف الفعلي للوحة (plus يكتب panelId كفئة، فيبقى المرجع معلقًا)؛
+- عند فتح اللوحة، يمرّر كل عمود عنصره النشط إلى منتصف المنطقة المرئية (plus يمرّر فقط بعد الخطوة بعجلة الفأرة / أسهم لوحة المفاتيح).
+
+:::
+
+## أحداث TimePicker
+
+| الحدث | الوصف | توقيع الاستدعاء | المقابل في Vue |
+| --- | --- | --- | --- |
+| onChange | يُطلق عند تأكيد الاختيار أو المسح | `(value: Date \| null) => void` | `@change` |
+
+## تفاعل اللوحة
+
+- ثلاثة أعمدة قائمة: انقر على وقت لاختياره (مُبرز بـ `--active`)؛ زر «الآن» في الأسفل يملأ الوقت الحالي و«موافق» يؤكد ويغلق؛
+- عندما لا تحتوي format على `ss`، تعرض اللوحة عمودَي الساعة / الدقيقة فقط؛
+- يتقاطع `start` / `end` مع 0–23 لتحديد نطاق عمود الساعات، وتُعاد الساعة المختارة الخارجة عن النطاق إلى النطاق؛
+- عجلة الفأرة فوق عمود تُقدِّم وفق step مع الالتفاف (الساعات تُضيق ضمن start/end، والدقائق / الثواني تدور على كامل النطاق).
+
+## تفاعل لوحة المفاتيح
+
+المُشغِّل: `Enter` / `Space` / `↓` تفتح اللوحة وتنقل التركيز إلى عمود الساعات، و`Escape` يغلقها. داخل العمود (`role="listbox"`): `↑` / `↓` تُقدِّم وفق step، و`←` / `→` تقفز بين أعمدة الساعة / الدقيقة / الثانية، و`Enter` / `Space` تؤكدان الوقت الحالي، و`Escape` يغلق ويعيد التركيز إلى المُشغِّل. المُشغِّل هو `role="combobox"`، واللوحة هي `role="dialog"`، وكل عمود هو `role="listbox"` مع `aria-activedescendant` يشير إلى العنصر النشط.
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— العنصر الجذر للمُشغِّل.
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/time-picker'
+```

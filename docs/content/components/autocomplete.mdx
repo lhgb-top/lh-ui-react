@@ -1,0 +1,89 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import AutoCompleteBasic from '@site/demos/autocomplete/basic'
+import AutoCompleteFeatures from '@site/demos/autocomplete/features'
+
+# AutoComplete 自动补全
+
+输入框 + 建议下拉，输入时过滤候选，选中后回填输入框。
+
+## 基础用法
+
+<DemoBlock title="基础用法">
+  <AutoCompleteBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhAutoComplete } from '@lh-ui/react'
+
+const options = [
+  { label: '水墨', value: 'ink' },
+  { label: '工笔', value: 'fine-brush' },
+  { label: '写意', value: 'freehand' },
+]
+
+export default function Demo() {
+  const [selected, setSelected] = useState('')
+  return (
+    <LhAutoComplete
+      options={options}
+      placeholder="请输入画风"
+      onSelect={(option) => setSelected(option.label)}
+    />
+  )
+}
+```
+
+## 触发方式与清空
+
+<DemoBlock title="触发方式与清空">
+  <AutoCompleteFeatures />
+</DemoBlock>
+
+```tsx
+import { LhAutoComplete } from '@lh-ui/react'
+
+export default function Demo() {
+  return <LhAutoComplete options={options} trigger="focus" clearable />
+}
+```
+
+## AutoComplete Props
+
+| 属性 | 说明 | 类型 | 可选值 | 默认值 |
+| --- | --- | --- | --- | --- |
+| options | 建议选项 | `AutocompleteOption[]` | — | `[]` |
+| value | 输入值（受控） | `string` | — | — |
+| defaultValue | 默认输入值（非受控） | `string` | — | — |
+| onValueChange | 输入值变化回调 | `(value: string) => void` | — | — |
+| onSelect | 选中建议项回调 | `(option: AutocompleteOption) => void` | — | — |
+| filter | 过滤定制（大小写 / trim / 自定义 matcher） | `AutocompleteFilterOptions` | — | 包含匹配，大小写不敏感 |
+| trigger | 展开触发 | `'input' \| 'focus'` | — | `'input'` |
+| clearable | 清空按钮 | `boolean` | — | `false` |
+| disabled | 禁用 | `boolean` | — | `false` |
+| size | 尺寸 | `'large' \| 'middle' \| 'small'` | — | 跟随 ConfigProvider |
+| placement | 弹层位置 | `'bottom-start' \| 'bottom-end' \| 'top-start' \| 'top-end'` | — | `'bottom-start'` |
+| name | 原生表单名（隐藏 input 承接提交） | `string` | — | — |
+| placeholder / ariaLabel / prefixIcon / sx | 通用属性 | — | — | — |
+
+`AutocompleteOption`：`{ label: string; value?: string \| number; disabled?: boolean }`，
+`value` 缺省时以 `label` 兜底。
+
+## AutoComplete 事件对照
+
+| 事件 | 说明 | Vue 对照 |
+| --- | --- | --- |
+| onValueChange | 输入值变化 | `@input` |
+| onSelect | 选中建议项 | `@select` |
+
+:::tip[键盘交互]
+`ArrowUp` / `ArrowDown` 移动高亮（跳过禁用项），`Enter` 选中，`Esc` 关闭面板。
+触发器按 APG combobox 模式输出 `role="combobox"` + `aria-expanded` +
+`aria-controls` + `aria-activedescendant`。
+:::
+
+## 样式
+
+```ts
+import '@lh-ui/react/style/autocomplete'
+```

@@ -1,0 +1,52 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SegmentedBasic from '@site/demos/segmented/basic'
+
+# Segmented 分段選擇器
+
+互斥選項切換，適合視圖切換器場景。
+
+## 基礎用法
+
+<DemoBlock title="基礎用法">
+  <SegmentedBasic />
+</DemoBlock>
+
+第一行為受控用法並即時顯示當前值；第二行 `block` 撐滿容器，物件選項中 `disabled: true` 停用單個選項；第三行 `disabled` 整組停用。選項支援字串快捷寫法：
+
+```tsx
+import { useState } from 'react'
+import { LhSegmented } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState('list')
+
+  return <LhSegmented value={value} onChange={setValue} options={['列表', '卡片', '表格']} />
+}
+```
+
+## LhSegmented Props
+
+| 屬性 | 說明 | 型別 | 可選值 | 預設值 |
+| --- | --- | --- | --- | --- |
+| value | 受控當前值（對應 plus 的 modelValue） | `string \| number` | — | — |
+| defaultValue | 非受控預設值 | `string \| number` | — | — |
+| options | 選項（字串快捷寫法或物件） | `LhSegmentedInput[]` | — | — |
+| disabled | 整組停用 | `boolean` | — | `false` |
+| block | 撐滿容器 | `boolean` | — | `false` |
+| sx | 快速佈局屬性 | `SxProps` | — | — |
+
+## LhSegmented 事件
+
+| 事件 | 說明 | 回呼簽名 | Vue 對照 |
+| --- | --- | --- | --- |
+| onChange | 選中項變化（點擊與方向鍵均觸發） | `(value: string \| number) => void` | `@update:modelValue` / `@change` |
+
+:::tip[無障礙]
+根元素為 `role="radiogroup"`，每個選項是真實可聚焦按鈕（`role="radio"` + `aria-checked`）。roving tabindex 只有焦點位可 Tab；方向鍵四向移動，跳過停用項並首尾循環。
+:::
+
+## 樣式
+
+```ts
+import '@lh-ui/react/style/segmented'
+```

@@ -1,0 +1,170 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import MenuBasic from '@site/demos/menu/basic'
+
+# Menu меню навигации
+
+Компонент меню, обеспечивающий навигацию по сайту: режимы компоновки горизонтальный / вертикальный, встроенное раскрытие подменю и всплывающие панели, сворачивание в полосу значков, режим аккордеона и полноценная навигация с клавиатуры.
+
+## Базовое использование
+
+<DemoBlock title="Базовое использование">
+  <MenuBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhMenu, LhMenuItem, LhSubMenu } from '@lh-ui/react'
+
+export default function Demo() {
+  const [active, setActive] = useState('gallery')
+
+  return (
+    <LhMenu defaultValue="gallery" defaultOpeneds={['works']} onSelect={(key) => setActive(key)}>
+      <LhMenuItem index="gallery">Главная галереи</LhMenuItem>
+      <LhSubMenu index="works" title="Управление работами">
+        <LhMenuItem index="works-list">Список работ</LhMenuItem>
+        <LhMenuItem index="works-upload">Загрузить работу</LhMenuItem>
+      </LhSubMenu>
+      <LhMenuItem index="coming" disabled>
+        Скоро
+      </LhMenuItem>
+    </LhMenu>
+  )
+}
+```
+
+## Горизонтальный режим
+
+С `mode="horizontal"` корень становится меню верхней панели (`role="menubar"`)；подменю всплывают под триггером при наведении / клике, а вложенные подменю всплывают вправо.
+
+```tsx
+import { LhMenu, LhMenuItem, LhSubMenu } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhMenu mode="horizontal" defaultValue="home">
+      <LhMenuItem index="home">Главная</LhMenuItem>
+      <LhSubMenu index="works" title="Управление работами">
+        <LhMenuItem index="works-list">Список работ</LhMenuItem>
+        <LhMenuItem index="works-upload">Загрузить работу</LhMenuItem>
+      </LhSubMenu>
+    </LhMenu>
+  )
+}
+```
+
+## Свернутый режим и аккордеон
+
+В вертикальном режиме передайте `collapse`, чтобы свернуть меню в полосу значков (подменю становятся всплывающими панелями)；`uniqueOpened` включает аккордеон: одновременно раскрыто не более одного подменю, повторный клик сворачивает его (допускается свернуть всё).
+
+```tsx
+import { LhMenu, LhMenuItem, LhSubMenu } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhMenu collapse uniqueOpened defaultValue="works-list" defaultOpeneds={['works']}>
+      <LhSubMenu index="works" title="Управление работами">
+        <LhMenuItem index="works-list">Список работ</LhMenuItem>
+        <LhMenuItem index="works-upload">Загрузить работу</LhMenuItem>
+      </LhSubMenu>
+      <LhSubMenu index="settings" title="Настройки аккаунта">
+        <LhMenuItem index="profile">Профиль</LhMenuItem>
+      </LhSubMenu>
+    </LhMenu>
+  )
+}
+```
+
+## Группы
+
+`LhMenuItemGroup` отображает невыбираемый заголовок группы над своими дочерними элементами.
+
+```tsx
+import { LhMenu, LhMenuItem, LhMenuItemGroup } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhMenu>
+      <LhMenuItemGroup title="Группа один">
+        <LhMenuItem index="a">Элемент A</LhMenuItem>
+        <LhMenuItem index="b">Элемент B</LhMenuItem>
+      </LhMenuItemGroup>
+      <LhMenuItemGroup title="Группа два">
+        <LhMenuItem index="c">Элемент C</LhMenuItem>
+      </LhMenuItemGroup>
+    </LhMenu>
+  )
+}
+```
+
+## Menu Props
+
+| Свойство | Описание | Тип | Варианты | По умолчанию |
+| --- | --- | --- | --- | --- |
+| value | Активный элемент (контролируемый; соответствует `modelValue` плюс) | `string` | — | — |
+| defaultValue | Активный элемент (неконтролируемое значение по умолчанию) | `string` | — | — |
+| mode | Режим компоновки | `'horizontal' \| 'vertical'` | — | `'vertical'` |
+| collapse | Свернуть вертикальное меню в полосу значков (подменю становятся всплывающими панелями) | `boolean` | — | `false` |
+| defaultOpeneds | Ключи подменю, раскрытых по умолчанию (неконтролируемое) | `string[]` | — | `[]` |
+| openeds | Ключи раскрытых подменю (контролируемое) | `string[]` | — | — |
+| uniqueOpened | Аккордеон: одновременно раскрыто не более одного подменю | `boolean` | — | `false` |
+| sx | Быстрые свойства компоновки | `SxProps` | — | — |
+
+### MenuItem Props
+
+| Свойство | Описание | Тип | По умолчанию |
+| --- | --- | --- | --- |
+| index | Уникальный идентификатор (обязателен; ключ активного состояния) | `string` | — |
+| disabled | Отключено ли (tabindex -1 + aria-disabled) | `boolean` | `false` |
+| children | Содержимое элемента | `ReactNode` | — |
+| sx | Быстрые свойства компоновки | `SxProps` | — |
+
+### LhSubMenu Props
+
+| Свойство | Описание | Тип | По умолчанию |
+| --- | --- | --- | --- |
+| index | Уникальный идентификатор (обязателен; ключ раскрытого состояния) | `string` | — |
+| title | Заголовок (ReactNode, слот `#title` из plus) | `ReactNode` | — |
+| disabled | Отключено ли (нельзя раскрыть при отключении) | `boolean` | `false` |
+| children | Дочернее содержимое (LhMenuItem / LhSubMenu, возможна рекурсивная вложенность) | `ReactNode` | — |
+| sx | Быстрые свойства компоновки | `SxProps` | — |
+
+### MenuItemGroup Props
+
+| Свойство | Описание | Тип | По умолчанию |
+| --- | --- | --- | --- |
+| title | Заголовок группы (ReactNode, слот `#title` из plus) | `ReactNode` | — |
+| children | Элементы внутри группы | `ReactNode` | — |
+| sx | Быстрые свойства компоновки | `SxProps` | — |
+
+## События Menu
+
+| Событие | Описание | Сигнатура колбэка | Аналог в Vue |
+| --- | --- | --- | --- |
+| onSelect | Срабатывает при выборе листового элемента (`indexPath` — цепочка ключей подменю, напр. `['works', 'works-list']`) | `(index: string, indexPath: string[]) => void` | `@select` |
+| onOpen | Срабатывает при раскрытии подменю | `(index: string, indexPath: string[]) => void` | `@open` |
+| onClose | Срабатывает при сворачивании подменю | `(index: string, indexPath: string[]) => void` | `@close` |
+| onOpenedsChange | Срабатывает при изменении набора ключей раскрытых подменю | `(openeds: string[]) => void` | `@update:openeds` |
+
+:::tip[Контролируемый / неконтролируемый]
+Передача `value` делает компонент контролируемым; передача `defaultValue` использует внутреннее неконтролируемое состояние. Ключи раскрытых подменю работают так же (`openeds` / `defaultOpeneds` / `onOpenedsChange`). Колбэки срабатывают в обоих режимах. `onSelect` вложенного подменю всплывает по цепочке уровень за уровнем (как вложенный re-provide в plus), при этом `indexPath` накапливается приписыванием index каждого уровня впереди.
+:::
+
+## Взаимодействие с клавиатурой
+
+В вертикальном режиме корневой узел делегирует обход фокуса ↑/↓: видимые элементы = листовые элементы + заголовки подменю (порядок DOM равен визуальному порядку), с циклическим перемещением через границы «заголовок подменю ↔ элемент панели» и пропуском отключенных элементов и элементов внутри свернутых панелей；`Home` / `End` переходят к первому / последнему видимому элементу. Листовые элементы активируются `Enter` / `Space`；заголовки подменю раскрываются `Enter` / `Space` / `→` (и сворачиваются `←` / `Escape`). Горизонтальный режим сохраняет собственную семантику `→` / `←` заголовка и не использует вертикальный обход корня.
+
+## Доступность
+
+Корень — `role="menu"` в вертикальном режиме и `role="menubar"` в горизонтальном；листовые элементы — `role="menuitem"` с `aria-disabled` при отключении；заголовки подменю — `role="menuitem"` с `aria-expanded` / `aria-haspopup` / `aria-controls`, панели — `role="menu"` с подписью через `aria-label` (из общего языкового пакета, ключ `menu.submenuLabel`)；свернутые встроенные панели удаляются из дерева доступности через `aria-hidden`.
+
+## ref
+
+`forwardRef<HTMLUListElement>` — корневой элемент списка.
+
+## Стили
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/menu'
+```

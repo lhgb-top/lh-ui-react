@@ -1,0 +1,319 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TableBasic from '@site/demos/table/basic'
+
+# Table 表格
+
+列配置式表格。支援排序、固定欄、斑馬紋、自訂儲存格、多級表頭、篩選與欄寬拖曳，
+以及大資料量的**虛擬滾動**（core 純函式計算可視視窗，自研不引庫）。
+與 lh-ui-plus 的 `LhTable` 同構：欄歸一化、排序、篩選與虛擬區間全部來自
+share core 的同一套純函式，本庫只寫 React 膠水與 JSX；DOM 語義升級為原生
+`table / thead / tbody / th / td`，類名 BEM 與 plus 一致。
+
+## 基礎用法
+
+下方綜合範例由上而下依序為：基礎表格、排序 + 固定欄 + 斑馬紋、自訂儲存格（render）、
+與 `LhPagination` 的分頁聯動。
+
+<DemoBlock title="綜合範例">
+  <TableBasic />
+</DemoBlock>
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const rows = [
+    { id: 1, name: '沈硯', role: '架構', city: '杭州' },
+    { id: 2, name: '蘇晚', role: '前端', city: '蘇州' },
+    { id: 3, name: '陸離', role: '設計', city: '北京' },
+  ]
+  const columns = [
+    { prop: 'name', label: '名稱', width: 140 },
+    { prop: 'role', label: '職責' },
+    { prop: 'city', label: '城市', width: 120 },
+  ]
+  return <LhTable data={rows} columns={columns} />
+}
+```
+
+## 排序與固定欄
+
+列配置 `sortable` 開啟排序：點擊表頭從 asc 開始，同欄循環 asc → desc → 取消，
+換欄重新從 asc 開始；`fixed` 固定欄（需配合 width），固定欄用 CSS `position: sticky`
+吸附，滾出邊界時出現投影。
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const columns = [
+    { prop: 'name', label: '名稱', width: 140, fixed: 'left' },
+    { prop: 'age', label: '年齡', width: 100, sortable: true, align: 'center' },
+    { prop: 'role', label: '職責' },
+    { prop: 'city', label: '城市', width: 120 },
+  ]
+  return <LhTable data={rows} columns={columns} stripe border size="small" />
+}
+```
+
+## 虛擬滾動（大資料量）
+
+設定 `height` 即啟用：只渲染可視視窗內的列（上下各多渲染 3 列緩衝），
+`rowHeight` 需與實際列高一致。
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const bigRows = Array.from({ length: 1000 }, (_, i) => ({
+    id: i + 1,
+    name: `列 ${i + 1}`,
+    role: i % 2 === 0 ? '架構' : '前端',
+    city: '杭州',
+  }))
+  return <LhTable data={bigRows} columns={columns} height={240} rowHeight={48} />
+}
+```
+
+## 自訂儲存格
+
+plus 的 `<column.slot>` 作用域插槽在 React 映射為欄的 `render` 渲染函式，
+入參 `(row, value, index)`；未提供 render 的欄按 `formatter` 格式化後的文字渲染。
+
+```tsx
+import { LhTable, LhTag } from '@lh-ui/react'
+
+export default function Demo() {
+  const columns = [
+    { prop: 'name', label: '名稱', width: 140 },
+    {
+      prop: 'role',
+      label: '職責',
+      render: (row, value) => (
+        <LhTag type={row.role === '架構' ? 'primary' : 'info'}>{String(value)}</LhTag>
+      ),
+    },
+  ]
+  return <LhTable data={rows} columns={columns} />
+}
+```
+
+## 多級表頭
+
+列配置嵌套 `children` 即得多級表頭，可無限嵌套；表體按葉子欄對齊。
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const columns = [
+    { prop: 'name', label: '名稱', width: 140, fixed: 'left' },
+    {
+      label: '專案資訊',
+      children: [
+        { prop: 'role', label: '職責' },
+        { prop: 'city', label: '城市', width: 120 },
+      ],
+    },
+    { prop: 'age', label: '年齡', sortable: true, align: 'center' },
+  ]
+  return <LhTable data={rows} columns={columns} border />
+}
+```
+
+## 篩選
+
+列配置 `filters` 後表頭出現篩選觸發器；勾選選項後點「確定」生效、「重置」清空。
+`filterMultiple: false` 為單選，`filterMethod` 自訂判定；受控用法傳
+`filteredValues` + `onFilteredValuesChange`。
+
+```tsx
+import { useState } from 'react'
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const [filteredValues, setFilteredValues] = useState({})
+  const columns = [
+    { prop: 'name', label: '名稱', width: 140 },
+    {
+      prop: 'role',
+      label: '職責',
+      filters: [
+        { text: '架構', value: '架構' },
+        { text: '前端', value: '前端' },
+        { text: '設計', value: '設計' },
+      ],
+    },
+  ]
+  return (
+    <LhTable
+      data={rows}
+      columns={columns}
+      filteredValues={filteredValues}
+      onFilteredValuesChange={setFilteredValues}
+      onFilterChange={({ prop, values }) => console.log('filterChange', prop, values)}
+    />
+  )
+}
+```
+
+## 欄寬拖曳
+
+開啟 `resizable`（總開關）並在欄上標記 `resizable: true`（葉子欄且為數字 width）。
+表頭右緣出現拖曳把手，聚焦後 ←/→ 每次 ±10px，拖曳下限 40px。
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const columns = [
+    { prop: 'name', label: '名稱', width: 140, resizable: true, fixed: 'left' },
+    { prop: 'role', label: '職責' },
+    { prop: 'city', label: '城市', width: 120, resizable: true },
+  ]
+  return (
+    <LhTable
+      data={rows}
+      columns={columns}
+      resizable
+      border
+      onColumnResize={({ prop, width }) => console.log(`${prop} → ${width}px`)}
+    />
+  )
+}
+```
+
+## 列鍵、最大高度與預設排序
+
+`rowKey` 指定列唯一鍵（推薦）；`maxHeight` 限高後表頭吸頂、表體滾動；
+`sorter` 自訂排序函式；`defaultSortProp` / `defaultSortOrder` 設定初始排序；
+`defaultFilteredValues` 設定初始篩選。
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const columns = [
+    { prop: 'name', label: '名稱', width: 140 },
+    { prop: 'age', label: '年齡', sortable: true, sorter: (a, b) => a.age - b.age },
+    { prop: 'role', label: '職責' },
+  ]
+  return (
+    <LhTable
+      data={rows}
+      columns={columns}
+      rowKey="name"
+      maxHeight={200}
+      defaultSortProp="age"
+      defaultSortOrder="desc"
+    />
+  )
+}
+```
+
+## 分頁聯動
+
+`LhTable` 本身不內嵌分頁：資料分頁由 `LhPagination` 驅動，換頁後對全量資料本地切片，
+兩件套各管各的職責（與上方綜合範例一致）。
+
+```tsx
+import { useState } from 'react'
+import { LhPagination, LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const [current, setCurrent] = useState(1)
+  const pageSize = 2
+  const pagedRows = rows.slice((current - 1) * pageSize, current * pageSize)
+  return (
+    <>
+      <LhTable data={pagedRows} columns={columns} />
+      <LhPagination total={rows.length} pageSize={pageSize} current={current} onChange={setCurrent} />
+    </>
+  )
+}
+```
+
+## 與 plus 的 API 對照
+
+plus 的具名插槽與 v-model 在 React 合併為 prop / 回呼形態：
+
+| plus | React |
+| --- | --- |
+| `<column.slot>` 作用域插槽（`{ row, column, index, value }`） | 欄配置的 `render(row, value, index)` 渲染函式 |
+| `#empty` 具名插槽 | `empty` prop（`ReactNode`） |
+| `update:filteredValues`（v-model） | `onFilteredValuesChange` 回呼（受控傳 `filteredValues`） |
+| `@sort-change` / `@row-click` / `@filter-change` / `@column-resize` | `onSortChange` / `onRowClick` / `onFilterChange` / `onColumnResize` |
+
+## LhTable Props
+
+| 屬性 | 說明 | 類型 | 預設值 |
+| --- | --- | --- | --- |
+| data | 列資料 | `LhTableRow[]` | — |
+| columns | 欄配置 | `LhTableColumn[]` | — |
+| height | 表體高度（設定後啟用虛擬滾動；數字為 px） | `string \| number` | — |
+| maxHeight | 非虛擬模式下的最大高度 | `string \| number` | — |
+| rowHeight | 虛擬滾動列高（需與實際列高一致） | `number` | `48` |
+| stripe | 斑馬紋 | `boolean` | `false` |
+| border | 儲存格邊框 | `boolean` | `false` |
+| size | 尺寸 | `'small' \| 'default' \| 'large'` | `'default'` |
+| rowKey | 列鍵欄位名 | `string` | `'id'` |
+| defaultSortProp | 預設排序欄 | `string` | — |
+| defaultSortOrder | 預設排序方向 | `'asc' \| 'desc'` | — |
+| sorter | 自訂排序函式 | `(a, b) => number` | — |
+| resizable | 開啟欄寬拖曳（仍需欄級 resizable 配合） | `boolean` | `false` |
+| defaultFilteredValues | 預設篩選狀態（非受控，鍵為欄 prop） | `Record<string, (string \| number)[]>` | `{}` |
+| filteredValues | 受控篩選狀態（鍵為欄 prop） | `Record<string, (string \| number)[]>` | — |
+| empty | 自訂空態（對齊 plus 的 `#empty` 插槽） | `ReactNode` | — |
+| sx | 快速布局屬性 | `SxProps` | — |
+
+### LhTableColumn
+
+| 欄位 | 說明 | 類型 |
+| --- | --- | --- |
+| prop | 資料欄位名 | `string` |
+| label | 欄標題 | `string` |
+| width | 欄寬（數字為 px，未設則均分） | `number \| string` |
+| align | 對齊 | `'left' \| 'center' \| 'right'` |
+| fixed | 固定欄（需配合 width） | `'left' \| 'right'` |
+| sortable | 可排序 | `boolean` |
+| render | 自訂儲存格渲染（對齊 plus 的作用域插槽） | `(row, value, index) => ReactNode` |
+| formatter | 值格式化（無 render 時生效） | `(row, value) => string` |
+| children | 子欄（配置即得多級表頭） | `LhTableColumn[]` |
+| filters | 欄篩選選項（僅葉子欄生效） | `LhTableFilterOption[]` |
+| filterMethod | 自訂篩選判定（預設按 prop 全等比對） | `(value, row) => boolean` |
+| filterMultiple | 篩選面板是否多選 | `boolean` |
+| resizable | 該欄可拖寬（需為數字 width 的葉子欄） | `boolean` |
+
+## 事件
+
+| 事件 | 說明 | 回呼簽名 |
+| --- | --- | --- |
+| onSortChange | 排序變化時觸發（換欄從 asc 重新開始，同欄循環 asc → desc → 取消） | `({ prop, order }) => void` |
+| onRowClick | 點擊某一列時觸發（Enter / Space 鍵盤啟用同樣觸發） | `(row, index) => void` |
+| onFilterChange | 篩選「確定」或「重置」提交後觸發 | `({ prop, values }) => void` |
+| onFilteredValuesChange | 篩選狀態變化時觸發 | `(values) => void` |
+| onColumnResize | 欄寬調整完成後觸發（拖曳結束或鍵盤 ←/→） | `({ prop, width }) => void` |
+
+## 無障礙
+
+- 根元素為原生 `<table>`，自帶列 / 欄頭 / 儲存格語義，另補 `aria-rowcount` /
+  `aria-colcount`（虛擬滾動只渲染視窗內列，讀屏器據此知道全量規模）
+- 排序欄頭為 `<th>` + `aria-sort`（`none` / `ascending` / `descending`），
+  排序觸發為真實 `<button>`；多級表頭的組欄頭用 `colspan` / `rowspan` 與
+  `scope="colgroup"` 表達
+- 固定欄用 CSS `position: sticky`（不自制吸附計算）
+- 篩選觸發器 `aria-haspopup` + `aria-expanded`，面板為 `role="group"`
+- 欄寬把手為 `role="separator"`，可聚焦並用 ←/→ 鍵 ±10px 調整
+- 列可聚焦（`tabindex="0"`），Enter / Space 啟用並觸發 `onRowClick`
+- 虛擬滾動的佔位 spacer 列帶 `aria-hidden="true"` 移出讀屏樹
+
+## ref
+
+`forwardRef<HTMLTableElement>` —— 根 `<table>` 元素。
+
+## 樣式
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/table'
+```

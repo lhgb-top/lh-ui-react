@@ -1,0 +1,64 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import BadgeBasic from '@site/demos/badge/basic'
+
+# Badge
+
+Badge de comptage ou d'état flottant dans le coin supérieur droit de l'élément enfant.
+
+## Utilisation de base
+
+<DemoBlock title="Utilisation de base">
+  <BadgeBasic />
+</DemoBlock>
+
+```tsx
+import { LhBadge, LhButton } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhBadge value={5}>
+        <LhButton>Messages</LhButton>
+      </LhBadge>
+      <LhBadge value={120} max={99}>
+        <LhButton>Réponses</LhButton>
+      </LhBadge>
+      <LhBadge isDot>
+        <LhButton>Notifications</LhButton>
+      </LhBadge>
+    </>
+  )
+}
+```
+
+## Badge Props
+
+| Prop | Description | Type | Options | Par défaut |
+| --- | --- | --- | --- | --- |
+| type | Type de badge (couleur) | `'primary' \| 'success' \| 'warning' \| 'danger' \| 'info' \| 'default'` | — | `'danger'` |
+| value | Valeur affichée ; les nombres supérieurs à `max` s'affichent en `max+`, les chaînes non numériques s'affichent telles quelles | `string \| number` | — | — |
+| size | Taille | `'mini' \| 'small' \| 'medium' \| 'large' \| 'x-large'` | — | `'medium'` |
+| max | Plafond pour une `value` numérique | `number` | — | `99` |
+| isDot | Ne rendre qu'un point (sans contenu ; le point est masqué aux lecteurs d'écran) | `boolean` | — | `false` |
+| hidden | Si le badge est masqué | `boolean` | — | `false` |
+| offset | Décalage du badge `[x, y]` (pixels par rapport à la position par défaut) | `[number, number]` | — | — |
+| showZero | Si une `value` de 0 s'affiche toujours | `boolean` | — | `false` |
+| content | Contenu personnalisé (prioritaire sur `value`) | `string` | — | — |
+| sx | Raccourcis de mise en page | `SxProps` | — | — |
+
+:::tip[Équivalent Vue]
+`value` / `max` / `isDot` / `hidden` / `showZero` / `content` / `offset` correspondent aux
+props du `LhBadge` de lh-ui-plus ; React n'a pas de slots, l'élément enveloppé est passé via
+`children`.
+:::
+
+:::tip[Accessibilité]
+En mode `isDot`, le point est purement décoratif et émet `aria-hidden`, les lecteurs d'écran
+le passent ; les badges avec texte sont lus à voix haute, donnez du sens à `value` / `content`.
+:::
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/badge'
+```

@@ -1,0 +1,80 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import LayoutBasic from '@site/demos/layout/basic'
+
+# Layout
+
+هيكل الصفحة: `LhLayout` مع `LhLayoutHeader` / `LhLayoutAside` / `LhLayoutMain` / `LhLayoutFooter`. الجميع يستخدم وسومًا دلالية (`header` / `aside` / `main` / `footer`)، فتتحقق أدوار landmark من الوسوم مباشرة.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="أعلى · محتوى · أسفل">
+  <LayoutBasic />
+</DemoBlock>
+
+```tsx
+import { LhLayout, LhLayoutHeader, LhLayoutMain, LhLayoutFooter } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhLayout direction="vertical">
+      <LhLayoutHeader>رأس الصفحة</LhLayoutHeader>
+      <LhLayoutMain>منطقة المحتوى</LhLayoutMain>
+      <LhLayoutFooter>تذييل الصفحة</LhLayoutFooter>
+    </LhLayout>
+  )
+}
+```
+
+## تخطيط جانبي
+
+`direction` يتحكم صراحة في اتجاه ترتيب العناصر الأبناء: `horizontal` جنبًا إلى جنب (الافتراضي) أو `vertical` متراكم. عند وجود `LhLayoutAside` يتحول الأب تلقائيًا إلى الاتجاه العمودي (الرأس في الأعلى، والجانبي والمحتوى جنبًا إلى جنب).
+
+```tsx
+import {
+  LhLayout,
+  LhLayoutHeader,
+  LhLayoutAside,
+  LhLayoutMain,
+  LhLayoutFooter,
+} from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhLayout direction="vertical">
+      <LhLayoutHeader>رأس الصفحة</LhLayoutHeader>
+      <LhLayout>
+        <LhLayoutAside width={140} ariaLabel="تنقل جانبي">
+          جانبي
+        </LhLayoutAside>
+        <LhLayoutMain>منطقة المحتوى</LhLayoutMain>
+      </LhLayout>
+      <LhLayoutFooter>تذييل الصفحة</LhLayoutFooter>
+    </LhLayout>
+  )
+}
+```
+
+## LhLayout Props
+
+| الخاصية | الوصف | النوع | الخيارات | الافتراضي |
+| --- | --- | --- | --- | --- |
+| direction | اتجاه الترتيب (عمودي تلقائيًا مع Aside) | `'horizontal' \| 'vertical'` | — | `'horizontal'` |
+| sx | خصائص تخطيط سريعة | `SxProps` | — | — |
+
+## LhLayoutAside Props
+
+| الخاصية | الوصف | النوع | الخيارات | الافتراضي |
+| --- | --- | --- | --- | --- |
+| width | عرض الشريط الجانبي | `number \| string` | — | — |
+| ariaLabel | اسم إمكانية الوصول (تسمية landmark) | `string` | — | — |
+| sx | خصائص تخطيط سريعة | `SxProps` | — | — |
+
+:::tip[إمكانية الوصول]
+الوسوم الدلالية تقابل أدوار landmark مباشرة (`header` / `main` / `footer` / `aside`) دون ARIA إضافية؛ عند وجود أكثر من `aside` يُستحسن التمييز بينها بـ `ariaLabel` (مثل «تنقل جانبي»، «روابط ذات صلة»).
+:::
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/layout'
+```

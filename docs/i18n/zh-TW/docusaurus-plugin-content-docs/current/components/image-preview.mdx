@@ -1,0 +1,82 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ImagePreviewBasic from '@site/demos/image-preview/basic'
+
+# ImagePreview
+
+全螢幕圖片預覽器（`createPortal` 掛到 `document.body`）：遮罩（`lh-image-preview__overlay`）、手勢作用域（`lh-image-preview__wrapper`）承載圖片（`lh-image-preview__image`，`transform: translate() scale()`）、下標指示（`lh-image-preview__index`）、關閉按鈕（`lh-image-preview__close`）與桌面端上一張 / 下一張按鈕（`lh-image-preview__nav--prev` / `--next`）。全部下標換算、鉗制與遮罩邏輯皆消費 `@lh-ui/share/core/image-preview` 純函式，各端語義完全一致。
+
+- 顯隱由 `modelValue` 驅動：`>= 0` 為打開的圖片下標，`-1`（或未傳）代表關閉。`onIndexChange` 在任何下標變化時觸發（翻頁、由關閉打開時）；任何關閉路徑（點擊遮罩、`Esc`、關閉按鈕、命令式 `close()`）皆觸發 `onClose`。
+- 命令式句柄（`LhImagePreviewRef`）提供 `open(index?)`（預設 `0`，經 `resolveImagePreviewIndex` 歸一）與 `close()`，非受控模式下無需 `modelValue` 即可使用。
+- 手勢（web 端自繪形態）：`scale > 1` 時拖曳平移（鬆手經 `clampPan` 鉗制）、`scale === 1` 時水平滑動翻頁（50px 閾值）、滾輪縮放（`clampScale`，受 `minZoom` / `maxZoom` 限制）、雙指縮放（指針距離比例）與鍵盤導覽（`←` / `→` 翻頁，`Esc` 關閉，預覽聚焦後生效）。
+
+## 基本用法
+
+<DemoBlock title="ImagePreview（命令式 ref／受控 modelValue／非循環）">
+  <ImagePreviewBasic />
+</DemoBlock>
+
+```tsx
+import { useRef } from 'react'
+import { LhImagePreview, type LhImagePreviewRef } from '@lh-ui/react'
+
+const IMAGES = ['ink-1.jpg', 'ink-2.jpg', 'ink-3.jpg']
+
+export default function Demo() {
+  const ref = useRef<LhImagePreviewRef>(null)
+  return (
+    <>
+      <button type="button" onClick={() => ref.current?.open(0)}>
+        打开预览
+      </button>
+      <LhImagePreview ref={ref} images={IMAGES} />
+    </>
+  )
+}
+```
+
+## 受控 modelValue
+
+```tsx
+const [index, setIndex] = useState(-1)
+
+<LhImagePreview
+  images={IMAGES}
+  modelValue={index}
+  onIndexChange={setIndex}
+  onClose={() => setIndex(-1)}
+/>
+```
+
+## ImagePreview API
+
+| Prop | 說明 | 型別 | 預設值 |
+| --- | --- | --- | --- |
+| images | 圖片網址清單（空清單永不打開） | `string[]` | `[]` |
+| modelValue | 當前下標（-1 / 未傳 = 關閉） | `number` | `-1` |
+| loop | 循環翻頁 | `boolean` | `true` |
+| showIndex | 顯示下標指示 | `boolean` | `true` |
+| swipeDuration | 滑動 / 平移過渡時長 ms | `number` | `300` |
+| closeOnPressOverlay | 點擊遮罩時關閉 | `boolean` | `true` |
+| showClose | 顯示桌面端關閉按鈕 | `boolean` | `true` |
+| minZoom | 最小縮放 | `number` | `1` |
+| maxZoom | 最大縮放 | `number` | `3` |
+| label | 無障礙名稱（aria-label；未傳走 `圖片預覽 第 i / N 張` 兜底） | `string` | — |
+| sx | 快速佈局屬性 | `LhSxProps` | — |
+| onIndexChange | 任何下標變化時觸發（翻頁、打開時） | `(index: number) => void` | — |
+| onClose | 任何關閉路徑觸發（遮罩／Esc／關閉按鈕／`close()`） | `() => void` | — |
+
+## 命令式句柄
+
+```ts
+export interface LhImagePreviewRef {
+  /** Open at index (defaults to 0, normalized by resolveImagePreviewIndex) */
+  open: (index?: number) => void
+  /** Close (sets index to -1 and fires onClose) */
+  close: () => void
+}
+```
+
+## 無障礙
+
+- portal 根元素帶 `role="dialog"` 與 `aria-modal="true"`，`aria-label` 來自 `getImagePreviewAria`（自訂 `label` 優先，否則 `圖片預覽 第 i / N 張`）；打開時自動聚焦，鍵盤方向鍵與 `Esc` 落在預覽器上。
+- 翻頁與關閉按鈕帶 aria-label（`image.prev` / `image.next` / `image.close` 語言包鍵），目標下標為 `-1` 時隱藏（非循環清單邊界或單張圖片）。

@@ -1,0 +1,69 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TransferBasic from '@site/demos/transfer/basic'
+
+# Transfer
+
+Liste à deux panneaux avec cases à cocher pour déplacer ; le partitionnement des données et la logique de déplacement sont effectués de manière immuable dans la couche core. Les deux panneaux sont des `role="listbox"` (motif listbox des APG).
+
+La sémantique de la valeur correspond à lh-ui-plus : la valeur contrôlée est la liste des clés **conservées dans le panneau de gauche (source)** — une clé présente dans la valeur se trouve à gauche, sinon à droite.
+
+## Utilisation de base
+
+<DemoBlock title="Cocher et déplacer">
+  <TransferBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhTransfer } from '@lh-ui/react'
+import type { LhTransferItem } from '@lh-ui/react'
+
+const data: LhTransferItem[] = [
+  { key: 'ink', label: 'Lavis d\'encre' },
+  { key: 'danqing', label: 'Danqing' },
+  { key: 'gongbi', label: 'Gongbi' },
+  { key: 'blank', label: 'Espace vide' },
+  { key: 'xieyi', label: 'Xieyi (touche libre)' },
+  { key: 'seal', label: 'Sceau (désactivé)', disabled: true },
+]
+
+export default function Demo() {
+  const [value, setValue] = useState<(string | number)[]>([])
+
+  return <LhTransfer data={data} value={value} onChange={(next) => setValue(next)} />
+}
+```
+
+## Transfer Props
+
+| Prop | Description | Type | Valeurs | Défaut |
+| --- | --- | --- | --- | --- |
+| data | Jeu de données complet | `LhTransferItem[]` | — | — |
+| value | Valeur contrôlée (clés conservées dans le panneau de gauche ; équivalent du `modelValue` de plus) | `(string \| number)[]` | — | — |
+| defaultValue | Valeur par défaut non contrôlée (tableau vide par défaut, c'est-à-dire tout à droite) | `(string \| number)[]` | — | `[]` |
+| disabled | Désactiver tout le transfer | `boolean` | — | `false` |
+| sx | Propriétés de mise en page abrégées | `SxProps` | — | — |
+
+### LhTransferItem
+
+| Prop | Description | Type |
+| --- | --- | --- |
+| key | Clé unique | `string \| number` |
+| label | Texte affiché (retombe sur la clé si absent) | `string` |
+| disabled | Désactivé (ni cochable ni déplaçable) | `boolean` |
+
+## Événements de Transfer
+
+| Événement | Description | Signature du callback | Équivalent Vue |
+| --- | --- | --- | --- |
+| onChange | Déclenché après le déplacement des éléments cochés (nouvelle liste de clés source et direction) | `(keys: (string \| number)[], direction: 'left-to-right' \| 'right-to-left') => void` | `@change` |
+
+## Interaction clavier
+
+Chaque panneau est un `role="listbox"` avec `aria-multiselectable` et utilise un roving tabindex : un seul point de tabulation par panneau, ancré sur l'élément le plus récemment coché (si l'ancre est désactivée, retour au premier élément disponible). `ArrowUp` / `ArrowDown` se déplacent dans la liste filtrée (en sautant les éléments désactivés, sans dépasser les extrémités), `Enter` / `Space` cochent l'élément courant, `ArrowRight` dans le panneau de gauche / `ArrowLeft` dans celui de droite font sauter le focus entre les panneaux, et `Escape` ramène le focus à l'ancre. La case « tout cocher » de l'en-tête prend en charge l'état `indeterminate`.
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/transfer'
+```

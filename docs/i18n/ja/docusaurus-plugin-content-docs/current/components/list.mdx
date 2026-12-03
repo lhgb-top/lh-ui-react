@@ -1,0 +1,97 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ListBasic from '@site/demos/list/basic'
+
+# List リスト
+
+下端到達で読み込むスクロールリスト：下端判定（scrollTop + clientHeight ≥ scrollHeight - offset）と
+状態機械（idle → loading → finished / error）はすべて `@lh-ui/share/core/list` を消費します。
+Web 端は最近のスクロール可能な祖先を自動検出（なければ window）、rAF で 1 フレーム 1 回に
+間引きます。loading 表示は Spinner を再利用し、error の再試行は onErrorChange(false) を
+書き戻して onLoad を再発火します。
+
+## 基本的な使い方
+
+<DemoBlock title="下端到達読み込み（失敗リトライ付き）">
+  <ListBasic />
+</DemoBlock>
+
+```tsx
+import { useCallback, useState } from 'react'
+import { LhList } from '@lh-ui/react'
+
+export default function Demo() {
+  const [items, setItems] = useState<number[]>([])
+  const [loading, setLoading] = useState(false)
+  const [finished, setFinished] = useState(false)
+  const [error, setError] = useState(false)
+
+  const fetchPage = useCallback(() => {
+    setLoading(true)
+    setTimeout(() => {
+      setLoading(false)
+      setError(false)
+      // 8 件ずつ追加し、20 件に達したら finished
+      setItems((prev) => {
+        const next = Array.from({ length: 8 }, (_, i) => prev.length + i + 1)
+        if (prev.length + next.length >= 20) setFinished(true)
+        return [...prev, ...next]
+      })
+    }, 600)
+  }, [])
+
+  return (
+    <div style={{ maxHeight: 240, overflowY: 'auto' }}>
+      <LhList
+        loading={loading}
+        finished={finished}
+        error={error}
+        emptyText="注文はまだありません"
+        onLoad={fetchPage}
+        onErrorChange={setError}
+      >
+        {items.map((item) => (
+          <div key={item} style={{ padding: '10px 0' }}>{`注文 ${item}`}</div>
+        ))}
+      </LhList>
+    </div>
+  )
+}
+```
+
+## List API
+
+### Props
+
+| 名前 | 説明 | 型 | デフォルト |
+| --- | --- | --- | --- |
+| loading | 読み込み中（データ取得前に true、完了後に false） | `boolean` | `false` |
+| finished | もうない（フッターに言語パックの文言または finishedSlot） | `boolean` | `false` |
+| error | 読み込み失敗（フッターに再試行入口） | `boolean` | `false` |
+| offset | 下端の先読み量 px | `number` | `100` |
+| immediateCheck | マウント直後に 1 回下端チェックを実行 | `boolean` | `true` |
+| emptyText | 空状態の文言（finished かつ内容なしのとき表示） | `string` | — |
+| ariaLabel | アクセシブルな名前 | `string` | — |
+| children | リスト内容（plus の default スロット） | `ReactNode` | — |
+| loadingSlot | 読み込み中の表示（デフォルト Spinner；plus の #loading スロット） | `ReactNode` | — |
+| finishedSlot | 「もうない」領域（plus の #finished スロット） | `ReactNode` | — |
+| errorSlot | エラー領域（plus の #error スロット） | `ReactNode` | — |
+| emptySlot | 空状態（plus の #empty スロット） | `ReactNode` | — |
+| sx | クイックレイアウト属性 | `LhSxProps` | — |
+
+### Events
+
+| 名前 | 説明 | 型 |
+| --- | --- | --- |
+| onLoad | 下端到達（データ取得後に loading / finished を更新；plus の @load に対応） | `() => void` |
+| onErrorChange | 再試行クリックの書き戻し（error を制御クリア；plus の @update:error に対応） | `(value: boolean) => void` |
+
+### アクセシビリティ
+
+- ルート要素の `aria-busy` が読み込み中を反映します。アクセシブルな名前は `ariaLabel` から取得します
+
+### 各プラットフォームとの形態差異
+
+- plus / vue2：スクロールコンテナ監視（最近のスクロール可能な祖先を自動検出）、名前付きスロットを直接利用可
+- React：名前付きスロットは `loadingSlot` / `finishedSlot` / `errorSlot` / `emptySlot` ReactNode props に
+  マッピング（loading / finished / error は boolean prop のため、Slot 接尾辞で命名衝突を回避）
+- uniapp / wxapp / alipay：scroll-view の scrolltolower に降級（各端のドキュメント参照）

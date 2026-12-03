@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import BadgeBasic from '@site/demos/badge/basic'
+
+# Badge バッジ
+
+子要素の右上に浮かぶ件数・状態バッジ。
+
+## 基本的な使い方
+
+<DemoBlock title="基本的な使い方">
+  <BadgeBasic />
+</DemoBlock>
+
+```tsx
+import { LhBadge, LhButton } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhBadge value={5}>
+        <LhButton>メッセージ</LhButton>
+      </LhBadge>
+      <LhBadge value={120} max={99}>
+        <LhButton>返信</LhButton>
+      </LhBadge>
+      <LhBadge isDot>
+        <LhButton>通知</LhButton>
+      </LhBadge>
+    </>
+  )
+}
+```
+
+## Badge Props
+
+| Prop | 説明 | 型 | 指定可能値 | デフォルト |
+| --- | --- | --- | --- | --- |
+| type | バッジの種類（色） | `'primary' \| 'success' \| 'warning' \| 'danger' \| 'info' \| 'default'` | — | `'danger'` |
+| value | 表示値。数値が `max` を超えると `max+` と表示、数値以外の文字列はそのまま表示 | `string \| number` | — | — |
+| size | サイズ | `'mini' \| 'small' \| 'medium' \| 'large' \| 'x-large'` | — | `'medium'` |
+| max | `value` が数値の際の上限値 | `number` | — | `99` |
+| isDot | ドットのみ描画（内容なし、ドットはスクリーンリーダーに隠す） | `boolean` | — | `false` |
+| hidden | バッジを隠すかどうか | `boolean` | — | `false` |
+| offset | バッジのオフセット `[x, y]`（既定位置からのピクセル単位のずらし） | `[number, number]` | — | — |
+| showZero | `value` が 0 の際にも表示するか | `boolean` | — | `false` |
+| content | カスタムバッジ内容（`value` より優先） | `string` | — | — |
+| sx | レイアウト省略記法 | `SxProps` | — | — |
+
+:::tip[Vue 版との対応]
+`value` / `max` / `isDot` / `hidden` / `showZero` / `content` / `offset` は lh-ui-plus の
+`LhBadge` と同名同義。React にスロットはないため、ラップする要素は `children` として渡す。
+:::
+
+:::tip[アクセシビリティ]
+`isDot` モードのドットは装飾専用で `aria-hidden` を出力し、スクリーンリーダーは読み上げない。
+テキスト付きバッジは読み上げられるため、`value` / `content` に意味を持たせること。
+:::
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/badge'
+```

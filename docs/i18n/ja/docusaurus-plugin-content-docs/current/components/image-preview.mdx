@@ -1,0 +1,82 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ImagePreviewBasic from '@site/demos/image-preview/basic'
+
+# ImagePreview
+
+フルスクリーン画像プレビュー（`createPortal` で `document.body` にマウント）：オーバーレイ（`lh-image-preview__overlay`）、ジェスチャー領域（`lh-image-preview__wrapper`）が画像（`lh-image-preview__image`、`transform: translate() scale()`）を担い、インデックス表示（`lh-image-preview__index`）、閉じるボタン（`lh-image-preview__close`）、デスクトップ向け前 / 次ボタン（`lh-image-preview__nav--prev` / `--next`）を備えます。インデックス計算・クランプ・マスクはすべて `@lh-ui/share/core/image-preview` の純関数を消費するため、全端でセマンティクスが完全に一致します。
+
+- 表示は `modelValue` で駆動します：`>= 0` が開いている画像のインデックス、`-1`（または省略）は閉じた状態を意味します。`onIndexChange` はインデックスの変化時（ページ送り、閉じた状態からのオープン時）に発火し、すべてのクローズパス（オーバーレイタップ、`Esc`、閉じるボタン、命令型 `close()`）が `onClose` を発火します。
+- 命令型ハンドル（`LhImagePreviewRef`）は `open(index?)`（デフォルト `0`、`resolveImagePreviewIndex` で正規化）と `close()` を提供し、`modelValue` を渡さない非制御モードでも利用できます。
+- ジェスチャー（web 版の自作描画形态）：`scale > 1` のドラッグでパン（離す時に `clampPan` でクランプ）、`scale === 1` の水平スワイプでページ送り（50px 閾値）、ホイールズーム（`clampScale`、`minZoom` / `maxZoom` で制限）、ピンチズーム（ポインタ距離比）、キーボード操作（`←` / `→` でページ送り、`Esc` で閉じる、プレビューへのフォーカス後に有効）。
+
+## 基本的な使い方
+
+<DemoBlock title="ImagePreview（命令型 ref / 制御 modelValue / 非ループ）">
+  <ImagePreviewBasic />
+</DemoBlock>
+
+```tsx
+import { useRef } from 'react'
+import { LhImagePreview, type LhImagePreviewRef } from '@lh-ui/react'
+
+const IMAGES = ['ink-1.jpg', 'ink-2.jpg', 'ink-3.jpg']
+
+export default function Demo() {
+  const ref = useRef<LhImagePreviewRef>(null)
+  return (
+    <>
+      <button type="button" onClick={() => ref.current?.open(0)}>
+        打开预览
+      </button>
+      <LhImagePreview ref={ref} images={IMAGES} />
+    </>
+  )
+}
+```
+
+## 制御された modelValue
+
+```tsx
+const [index, setIndex] = useState(-1)
+
+<LhImagePreview
+  images={IMAGES}
+  modelValue={index}
+  onIndexChange={setIndex}
+  onClose={() => setIndex(-1)}
+/>
+```
+
+## ImagePreview API
+
+| Prop | 説明 | 型 | デフォルト |
+| --- | --- | --- | --- |
+| images | 画像 URL リスト（空リストは開きません） | `string[]` | `[]` |
+| modelValue | 現在のインデックス（-1 / 省略 = 閉じる） | `number` | `-1` |
+| loop | ループページ送り | `boolean` | `true` |
+| showIndex | インデックス表示を表示 | `boolean` | `true` |
+| swipeDuration | スワイプ / パンのトランジション時間 ms | `number` | `300` |
+| closeOnPressOverlay | オーバーレイクリックで閉じる | `boolean` | `true` |
+| showClose | デスクトップ向け閉じるボタンを表示 | `boolean` | `true` |
+| minZoom | 最小ズーム | `number` | `1` |
+| maxZoom | 最大ズーム | `number` | `3` |
+| label | アクセシブル名（aria-label、未指定時は `画像プレビュー 第 i / N 枚` にフォールバック） | `string` | — |
+| sx | レイアウト簡易プロパティ | `LhSxProps` | — |
+| onIndexChange | インデックス変化時に発火（ページ送り・オープン時） | `(index: number) => void` | — |
+| onClose | クローズパスで発火（オーバーレイ / Esc / 閉じるボタン / `close()`） | `() => void` | — |
+
+## 命令型ハンドル
+
+```ts
+export interface LhImagePreviewRef {
+  /** Open at index (defaults to 0, normalized by resolveImagePreviewIndex) */
+  open: (index?: number) => void
+  /** Close (sets index to -1 and fires onClose) */
+  close: () => void
+}
+```
+
+## アクセシビリティ
+
+- portal のルートは `role="dialog"` と `aria-modal="true"` を持ち、`aria-label` は `getImagePreviewAria` から取得します（カスタム `label` が優先、それ以外は `画像プレビュー 第 i / N 枚`）。オープン時にフォーカスし、キーボードの矢印キーと `Esc` をプレビューが受け取ります。
+- 前 / 次・閉じるボタンは aria-label を持ち（`image.prev` / `image.next` / `image.close` ロケールキー）、対象インデックスが `-1` の場合は非表示になります（非ループの境界、または画像 1 枚）。

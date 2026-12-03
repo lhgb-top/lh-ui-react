@@ -1,0 +1,52 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SegmentedBasic from '@site/demos/segmented/basic'
+
+# Segmented
+
+Contrôle segmenté pour options mutuellement exclusives, idéal pour les changeurs de vue.
+
+## Utilisation de base
+
+<DemoBlock title="Utilisation de base">
+  <SegmentedBasic />
+</DemoBlock>
+
+La première ligne est un usage contrôlé qui affiche la valeur actuelle ; la deuxième ligne utilise `block` pour remplir le conteneur, et `disabled: true` dans un objet d'option désactive cette option seule ; la troisième ligne utilise `disabled` pour désactiver tout le groupe. Les options acceptent aussi la forme abrégée en chaîne :
+
+```tsx
+import { useState } from 'react'
+import { LhSegmented } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState('list')
+
+  return <LhSegmented value={value} onChange={setValue} options={['Liste', 'Carte', 'Tableau']} />
+}
+```
+
+## LhSegmented Props
+
+| Prop | Description | Type | Valeurs | Défaut |
+| --- | --- | --- | --- | --- |
+| value | Valeur actuelle contrôlée (équivalent de modelValue de plus) | `string \| number` | — | — |
+| defaultValue | Valeur par défaut non contrôlée | `string \| number` | — | — |
+| options | Options (chaîne abrégée ou objet) | `LhSegmentedInput[]` | — | — |
+| disabled | Désactiver tout le groupe | `boolean` | — | `false` |
+| block | Remplir le conteneur | `boolean` | — | `false` |
+| sx | Propriétés de mise en page abrégées | `SxProps` | — | — |
+
+## Événements de LhSegmented
+
+| Événement | Description | Signature du callback | Équivalent Vue |
+| --- | --- | --- | --- |
+| onChange | Changement d'option sélectionnée (déclenché au clic comme aux touches fléchées) | `(value: string \| number) => void` | `@update:modelValue` / `@change` |
+
+:::tip[Accessibilité]
+L'élément racine est un `role="radiogroup"` et chaque option est un vrai bouton focalisable (`role="radio"` + `aria-checked`). Avec roving tabindex, seule la position focalisée est atteignable au Tab ; les touches fléchées déplacent dans les quatre directions, en sautant les options désactivées et en bouclant aux extrémités.
+:::
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/segmented'
+```

@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import InputNumberBasic from '@site/demos/input-number/basic'
+
+# InputNumber
+
+Saisie exclusivement numérique : limites de plage, contrôle du pas et de la précision, avec incrémentation par boutons ou touches fléchées.
+
+## Utilisation de base
+
+<DemoBlock title="Plage / précision / pas / tailles">
+  <InputNumberBasic />
+</DemoBlock>
+
+La première ligne montre l'usage contrôlé (incrément par boutons ou touches fléchées ; la saisie manuelle est validée à la perte de focus ou avec Entrée) ; la deuxième ligne limite la valeur à la plage `min` / `max` et rabat automatiquement les saisies hors limites ; la troisième ligne fixe les décimales avec `precision`, aligne la saisie sur la grille du pas avec `stepStrictly` (multiples du pas) et désactive avec `disabled` ; la quatrième ligne montre les trois tailles et `controls={false}` pour masquer les boutons de contrôle.
+
+```tsx
+import { useState } from 'react'
+import { LhInputNumber } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState<number | null>(1)
+
+  return <LhInputNumber value={value} onChange={setValue} min={1} max={10} />
+}
+```
+
+## InputNumber Props
+
+| Prop | Description | Type | Valeurs | Défaut |
+| --- | --- | --- | --- | --- |
+| value | Valeur contrôlée (null = vide) | `number \| null` | — | — |
+| defaultValue | Valeur par défaut non contrôlée | `number \| null` | — | `null` |
+| min | Valeur minimale | `number` | — | `-Infinity` |
+| max | Valeur maximale | `number` | — | `Infinity` |
+| step | Pas (sa valeur absolue est utilisée) | `number` | — | `1` |
+| stepStrictly | Aligne la saisie sur la grille du pas basée sur min | `boolean` | — | `false` |
+| precision | Précision numérique (décimales) | `number` | — | — |
+| disabled | Désactivé | `boolean` | — | `false` |
+| size | Taille | `'large' \| 'medium' \| 'small'` | — | `'medium'` |
+| controls | Afficher les boutons d'incrémentation / décrémentation | `boolean` | — | `true` |
+| placeholder | Texte provisoire | `string` | — | `''` |
+| name | Attribut name natif | `string` | — | — |
+| sx | Propriétés de mise en page rapide | `SxProps` | — | — |
+
+## Événements de InputNumber
+
+| Événement | Description | Signature du callback | Équivalent Vue |
+| --- | --- | --- | --- |
+| onChange | Changement de valeur (émis à la fois par l'incrément et la validation ; null si validé vide) | `(value: number \| null) => void` | `@update:modelValue` / `@change` |
+
+:::tip[Clavier et accessibilité]
+La saisie porte `role="spinbutton"` avec la sémantique de plage aria-valuemin / aria-valuemax / aria-valuenow. Avec le focus, utilisez ↑ / ↓ pour incrémenter selon `step` ; la saisie manuelle est validée à la perte de focus ou avec Entrée — une chaîne vide efface vers null, les nombres invalides reviennent à la valeur précédente, et les valeurs valides passent par l'arrondi de `precision` et le rabattement min / max, puis s'alignent sur la grille du pas (arrondi) lorsque `stepStrictly` est actif.
+:::
+
+## ref
+
+`forwardRef<HTMLInputElement>` — l'élément de saisie natif focusable.
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/input-number'
+```

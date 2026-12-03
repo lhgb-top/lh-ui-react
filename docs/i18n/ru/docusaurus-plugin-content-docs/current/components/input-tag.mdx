@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import InputTagBasic from '@site/demos/input-tag/basic'
+
+# InputTag Ввод тегов
+
+Ввод нескольких элементов в виде тегов: Enter / запятая / пробел подтверждают, Backspace на пустом вводе удаляет последний тег.
+
+## Базовое использование
+
+<DemoBlock title="Базовое использование">
+  <InputTagBasic />
+</DemoBlock>
+
+```tsx
+import { LhInputTag } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhInputTag
+      defaultValue={['Оттиск туши', 'Пустое пространство']}
+      placeholder="Введите и нажмите Enter, чтобы создать тег"
+    />
+  )
+}
+```
+
+## InputTag Props
+
+| Свойство | Описание | Тип | Варианты | По умолчанию |
+| --- | --- | --- | --- | --- |
+| value / defaultValue | Список тегов (контролируемый / неконтролируемый) | `string[]` | — | — |
+| onChange | Изменение списка тегов | `(value: string[]) => void` | — | — |
+| onAdd | Подтверждён один тег | `(tag: string) => void` | — | — |
+| onRemove | Удалён один тег | `(tag: string) => void` | — | — |
+| trigger | Клавиша подтверждения тега | `LhInputTagTrigger` | `'enter' \| 'space' \| 'comma'` | `'enter'` |
+| placeholder | Заполнитель (показывается только без тегов) | `string` | — | `''` |
+| max | Лимит тегов (неположительный = без лимита) | `number` | — | `0` |
+| allowDuplicate | Разрешить дубликаты тегов | `boolean` | — | `false` |
+| readonly | Только чтение (теги не создаются, клавиши удаления игнорируются) | `boolean` | — | `false` |
+| disabled | Отключено | `boolean` | — | `false` |
+| ariaLabel | Доступное имя (откат к языковому пакету `inputTag.label`) | `string` | — | — |
+| sx | Быстрые свойства компоновки | `SxProps` | — | — |
+
+## Ref (LhInputTagInstance)
+
+| Метод | Описание |
+| --- | --- |
+| focus() | Фокус на ввод (клик по контейнеру делает то же) |
+| commit() | Подтвердить текущий ввод |
+
+:::tip[Семантика подтверждения]
+Пустой ввод молча игнорируется; при дубликате или превышении лимита ввод очищается без вызова onChange — бизнес-слой узнаёт об этом через `onAdd` / `onRemove`.
+:::
+
+:::tip[Доступность]
+`aria-label` ввода берётся из языкового пакета (переопределяется `ariaLabel`); кнопка удаления использует пакет `ariaLabels.removeTag`.
+:::
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/input-tag'
+```

@@ -18,6 +18,12 @@
 @use '@lh-ui/share/styles/icon';
 @use '@lh-ui/share/styles/tag';
 @use '@lh-ui/share/styles/input';
+@use '@lh-ui/share/styles/input-number';
+@use '@lh-ui/share/styles/input-tag';
+@use '@lh-ui/share/styles/color-picker';
+@use '@lh-ui/share/styles/result';
+@use '@lh-ui/share/styles/countdown';
+@use '@lh-ui/share/styles/carousel';
 @use '@lh-ui/share/styles/select';
 @use '@lh-ui/share/styles/checkbox';
 @use '@lh-ui/share/styles/radio';
@@ -30,6 +36,7 @@
 @use '@lh-ui/share/styles/loading';
 @use '@lh-ui/share/styles/divider';
 @use '@lh-ui/share/styles/space';
+@use '@lh-ui/share/styles/grid';
 @use '@lh-ui/share/styles/card';
 @use '@lh-ui/share/styles/empty';
 @use '@lh-ui/share/styles/skeleton';
@@ -42,6 +49,51 @@
 @use '@lh-ui/share/styles/popconfirm';
 @use '@lh-ui/share/styles/drawer';
 @use '@lh-ui/share/styles/dropdown';
+@use '@lh-ui/share/styles/badge';
+@use '@lh-ui/share/styles/avatar';
+@use '@lh-ui/share/styles/statistic';
+@use '@lh-ui/share/styles/chart';
+@use '@lh-ui/share/styles/progress';
+@use '@lh-ui/share/styles/spinner';
+@use '@lh-ui/share/styles/rate';
+@use '@lh-ui/share/styles/segmented';
+@use '@lh-ui/share/styles/backtop';
+@use '@lh-ui/share/styles/collapse';
+@use '@lh-ui/share/styles/image';
+@use '@lh-ui/share/styles/layout';
+@use '@lh-ui/share/styles/descriptions';
+@use '@lh-ui/share/styles/slider';
+@use '@lh-ui/share/styles/affix';
+@use '@lh-ui/share/styles/timeline';
+@use '@lh-ui/share/styles/anchor';
+@use '@lh-ui/share/styles/menu';
+@use '@lh-ui/share/styles/cascader';
+@use '@lh-ui/share/styles/calendar';
+@use '@lh-ui/share/styles/date-picker';
+@use '@lh-ui/share/styles/tree';
+/* tree-select 面板内嵌 LhTree：tree 样式源（上一行）与本样式源需同时在场 */
+@use '@lh-ui/share/styles/tree-select';
+@use '@lh-ui/share/styles/time-picker';
+@use '@lh-ui/share/styles/transfer';
+@use '@lh-ui/share/styles/upload';
+@use '@lh-ui/share/styles/table';
+@use '@lh-ui/share/styles/virtual-list';
+@use '@lh-ui/share/styles/list';
+@use '@lh-ui/share/styles/search';
+@use '@lh-ui/share/styles/pull-refresh';
+@use '@lh-ui/share/styles/index-bar';
+@use '@lh-ui/share/styles/watermark';
+@use '@lh-ui/share/styles/ellipsis';
+@use '@lh-ui/share/styles/highlight';
+@use '@lh-ui/share/styles/circle-progress';
+@use '@lh-ui/share/styles/image-preview';
+@use '@lh-ui/share/styles/qrcode';
+@use '@lh-ui/share/styles/link';
+@use '@lh-ui/share/styles/text';
+@use '@lh-ui/share/styles/autocomplete';
+@use '@lh-ui/share/styles/mentions';
+@use '@lh-ui/share/styles/signature';
+@use '@lh-ui/share/styles/floating-panel';
 
 /* -------------------------------------------------------------------------- */
 /* demo 容器与布局辅助类                                                       */
@@ -78,6 +130,55 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* menu demo：清掉 .markdown ul 的默认缩进 / 外边距（share 样式源自身的纵向内边距保留） */
+.markdown ul.lh-menu,
+.markdown ul.lh-menu-item-group__list {
+  margin: 0;
+  padding-inline: 0;
+  list-style: none;
+}
+
+/* affix demo：虚线观察区与吸顶 / 吸底工具条（对齐 plus 文档 demo 的 demo-affix-* 辅助类） */
+.demo-affix-zone {
+  width: 100%;
+  height: 120px;
+  border: 1px dashed var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+}
+
+.demo-affix-bar {
+  padding: 10px 16px;
+  background: var(--ifm-color-emphasis-100);
+  border-radius: 8px;
+}
+
+.demo-affix-text {
+  margin: 12px 16px;
+  font-size: 0.9rem;
+  color: var(--ifm-color-emphasis-600);
+}
+
+/* anchor demo：左锚点右章节的并排布局与就地滚动目标章节 */
+.demo-anchor-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  width: 100%;
+}
+
+.demo-anchor-sections {
+  flex: 1;
+  min-width: 0;
+}
+
+.demo-anchor-section {
+  height: 96px;
+  margin-bottom: 12px;
+  padding: 12px 16px;
+  background: var(--ifm-color-emphasis-100);
+  border-radius: 8px;
 }
 
 /* 多屏文档阅读：长表格与代码在内容区内滚动，不撑开整页。 */

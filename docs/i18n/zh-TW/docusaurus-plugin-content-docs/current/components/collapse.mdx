@@ -1,0 +1,115 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CollapseBasic from '@site/demos/collapse/basic'
+
+# Collapse 折疊面板
+
+內容摺疊組，支援手風琴單開、受控 / 非受控、停用項，嚴格對齊 APG accordion pattern。
+
+## 基礎用法
+
+<DemoBlock title="基礎用法">
+  <CollapseBasic />
+</DemoBlock>
+
+```tsx
+import { LhCollapse, LhCollapseItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhCollapse>
+      <LhCollapseItem name="a" title="一致性和多樣性">
+        與頁面整體保持一致的視覺與互動。
+      </LhCollapseItem>
+      <LhCollapseItem name="b" title="回饋">
+        操作後給予清晰及時的狀態回饋。
+      </LhCollapseItem>
+    </LhCollapse>
+  )
+}
+```
+
+## 手風琴
+
+`accordion` 開啟單開模式：同時最多展開一項，再次點擊收起（允許全部收起）。
+
+```tsx
+import { LhCollapse, LhCollapseItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhCollapse accordion>
+      <LhCollapseItem name="a" title="只開一個">同時最多展開一項。</LhCollapseItem>
+      <LhCollapseItem name="b" title="再次點擊收起">允許全部收起。</LhCollapseItem>
+    </LhCollapse>
+  )
+}
+```
+
+## 受控展開與停用項
+
+傳 `value` 即受控（常規模式傳陣列，手風琴模式可傳單值）；`disabled` 停用單個面板。
+
+```tsx
+import { useState } from 'react'
+import { LhCollapse, LhCollapseItem } from '@lh-ui/react'
+import type { LhCollapseKey } from '@lh-ui/react'
+
+export default function Demo() {
+  const [activeKeys, setActiveKeys] = useState<LhCollapseKey[]>(['a'])
+
+  return (
+    <LhCollapse value={activeKeys} onChange={setActiveKeys}>
+      <LhCollapseItem name="a" title="面板 A">受控內容 A</LhCollapseItem>
+      <LhCollapseItem name="b" title="面板 B（停用）" disabled>停用內容</LhCollapseItem>
+      <LhCollapseItem name="c" title="面板 C">受控內容 C</LhCollapseItem>
+    </LhCollapse>
+  )
+}
+```
+
+## Collapse Props
+
+| 屬性 | 說明 | 類型 | 預設值 |
+| --- | --- | --- | --- |
+| value | 當前展開的面板（受控；單值或陣列） | `LhCollapseKey \| LhCollapseKey[]` | — |
+| defaultValue | 當前展開的面板（非受控預設值） | `LhCollapseKey \| LhCollapseKey[]` | — |
+| accordion | 手風琴模式：同時只展開一個 | `boolean` | `false` |
+| sx | 快速佈局屬性 | `SxProps` | — |
+
+### CollapseItem Props
+
+| 屬性 | 說明 | 類型 | 預設值 |
+| --- | --- | --- | --- |
+| name | 面板唯一標識（作為展開態的鍵） | `string \| number` | — |
+| title | 標題（ReactNode，對齊 plus 的 `#title` 插槽） | `ReactNode` | — |
+| disabled | 是否停用 | `boolean` | `false` |
+| children | 面板內容 | `ReactNode` | — |
+
+## 事件
+
+| 事件 | 說明 | 回調簽名 | Vue 對照 |
+| --- | --- | --- | --- |
+| onChange | 展開面板變化時觸發（常規模式回調整組鍵陣列；手風琴模式回調單值，全部收起時為 `undefined`） | `(value: LhCollapseKey \| LhCollapseKey[]) => void` | `@change` / `v-model` |
+
+:::tip[受控 / 非受控]
+傳 `value` 即受控，傳 `defaultValue` 走非受控內部態。兩種模式下 `onChange` 都會觸發。plus 的 `modelValue` 受控 v-model 在 React 側映射為 `value` / `defaultValue` / `onChange` 三件套，語義一致。
+:::
+
+## 展開動畫
+
+高度過渡由樣式源的 `grid-template-rows: 0fr / 1fr` 技巧驅動（`lh-collapse__wrap` 隨 `lh-collapse__item--active` 切換行高，無 JS 測高），並尊重 `prefers-reduced-motion`。React 層只負責類名切換，無需額外過渡狀態機。
+
+## 無障礙
+
+對齊 APG accordion pattern：標題為真實 `<button aria-expanded aria-controls>`（置於 `<h3>` 標題語義內），內容區為 `role="region"` 並帶 `aria-labelledby`；收起內容以 `aria-hidden` 移出讀屏樹。Enter / Space 原生按鈕語義即可切換；停用項原生 `disabled` 移出互動。
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— 根元素。`LhCollapseItem` 不轉發 ref（對齊 plus 的 tab-pane 形態）。
+
+## 樣式
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/collapse'
+```

@@ -1,6 +1,7 @@
 import DemoBlock from '@site/src/components/DemoBlock'
 import InputBasic from '@site/demos/input/basic'
 import InputFeatures from '@site/demos/input/features'
+import InputLabelPosition from '@site/demos/input/label-position'
 
 # Champ de saisie
 
@@ -48,6 +49,37 @@ export default function Demo() {
 }
 ```
 
+## Position du libellé
+
+`labelPosition` propose cinq positions : float / top / bottom / left / right. float (par défaut)
+correspond à un libellé flottant qui monte dans l'échancrure en haut à gauche au focus ou dès
+qu'une valeur est saisie, et ne redescend pas tant qu'une valeur subsiste ; top / bottom le placent
+statiquement au-dessus / en dessous ; left / right le maintiennent en ligne sur la même rangée que
+le contrôle, avec `labelWidth` pour un alignement à largeur fixe.
+
+<DemoBlock title="Cinq positions du libellé">
+  <InputLabelPosition />
+</DemoBlock>
+
+```tsx
+import { LhInput } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      {/* float (par défaut) : libellé flottant */}
+      <LhInput label="Nom d'utilisateur" />
+      {/* top / bottom : statique en haut / en bas */}
+      <LhInput label="Libellé en haut" labelPosition="top" />
+      <LhInput label="Libellé en bas" labelPosition="bottom" />
+      {/* left / right : en ligne avec le contrôle, aligné via labelWidth */}
+      <LhInput label="Libellé à gauche" labelPosition="left" labelWidth={80} />
+      <LhInput label="Libellé à droite" labelPosition="right" labelWidth={80} />
+    </>
+  )
+}
+```
+
 ## Input Props
 
 | Prop | Description | Type | Options | Valeur par défaut |
@@ -64,6 +96,8 @@ export default function Demo() {
 | showPassword | Affichage / masquage du mot de passe (lorsque type vaut `password`, un bouton en forme d'œil est rendu en suffixe ; nouveauté React) | `boolean` | — | `false` |
 | autosize | Hauteur multiligne auto-adaptative | `boolean \| { minRows?: number; maxRows?: number }` | — | `false` |
 | label | Libellé flottant | `string` | — | — |
+| labelPosition | Position du libellé : float = libellé flottant (monte dans l'échancrure en haut à gauche au focus / lorsqu'il y a une valeur, et ne redescend pas tant qu'une valeur subsiste) ; top / bottom = statique en haut / en bas ; left / right = en ligne sur la même rangée que le contrôle | `'float' \| 'top' \| 'left' \| 'right' \| 'bottom'` | — | `'float'` |
+| labelWidth | Largeur fixe du libellé (effective uniquement pour left / right ; les nombres sont interprétés en px, les chaînes sont utilisées telles quelles) | `string \| number` | — | — |
 | prefixIcon / suffixIcon | Icônes de préfixe / suffixe | `LhIconName` | — | — |
 | size | Taille | `'large' \| 'middle' \| 'small'` | — | Selon ConfigProvider |
 | name | Attribut `name` natif | `string` | — | — |

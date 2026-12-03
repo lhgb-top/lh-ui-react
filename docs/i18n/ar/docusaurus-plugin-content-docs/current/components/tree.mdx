@@ -1,0 +1,166 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TreeBasic from '@site/demos/tree/basic'
+
+# Tree
+
+التوسيع والتحديد والتأشير المترابط للبيانات الهرمية. منطق التسطيح والتتالي يعيش بالكامل في دوال core النقية، وطبقة المكوّن تقتصر على ربط التصيير ولوحة المفاتيح، بواجهة مطابقة تمامًا لـ LhTree في lh-ui-plus.
+
+## الاستخدام الأساسي
+
+مرّر بيانات الشجرة عبر `data`؛ و`defaultExpandedKeys` يوسّع بشكل غير مُتحكَّم به، والنقر على السهم أو العقدة (`expandOnClickNode` مفعّل افتراضيًا) يبدّل التوسيع. العقد المعطّلة لا يمكن تحديدها وتتخطاها التنقلات بلوحة المفاتيح.
+
+<DemoBlock title="الاستخدام الأساسي">
+  <TreeBasic />
+</DemoBlock>
+
+```tsx
+import { LhTree } from '@lh-ui/react'
+
+export default function Demo() {
+  const treeData = [
+    {
+      key: 'a',
+      label: 'الواجهة الأمامية',
+      children: [
+        { key: 'a-1', label: 'Vue' },
+        { key: 'a-2', label: 'React' },
+      ],
+    },
+    { key: 'b', label: 'الواجهة الخلفية', children: [{ key: 'b-1', label: 'Node' }] },
+    { key: 'c', label: 'التشغيل', disabled: true },
+  ]
+
+  return <LhTree data={treeData} defaultExpandedKeys={['a']} />
+}
+```
+
+## قابل للتأشير (تتالي)
+
+`showCheckbox` تعرض مربعات التأشير: تأشير الأب يتتالى إلى كل الأحفاد؛ وعند تأشير كل الأبناء يُؤشَّر الأب تلقائيًا، والتأشير الجزئي يُظهر حالة عدم التحديد (indeterminate).
+
+```tsx
+<LhTree data={treeData} showCheckbox defaultExpandedKeys={['a', 'b']} />
+```
+
+## تأشير صارم (checkStrictly)
+
+مع `checkStrictly` لا يؤثر التأشير إلا على العقدة نفسها: بلا تتالٍ إلى الأحفاد، ولا رجوع إلى الأسلاف، ولا حالة عدم تحديد.
+
+```tsx
+<LhTree data={treeData} showCheckbox checkStrictly defaultExpandedKeys={['a', 'b']} />
+```
+
+## التوسيع / التحديد / التأشير المُتحكَّم به
+
+تمرير مصفوفة مفاتيح يجعله مُتحكَّمًا به: بمجرد تمرير `expandedKeys` / `selectedKeys` / `checkedKeys` تصبح تغييراتها مدفوعة بالكامل بالحالة الخارجية، مصحوبة بالدوال `onExpandedKeysChange` / `onSelectedKeysChange` / `onCheckedKeysChange`؛ وتمرير `defaultExpandedKeys` فقط إلخ يستخدم الحالة الداخلية غير المُتحكَّم بها. `multiple` يتيح التحديد المتعدد (النقر يبدّل التحديد بدل استبداله).
+
+```tsx
+import { useState } from 'react'
+import { LhTree } from '@lh-ui/react'
+
+export default function Demo() {
+  const [selectedKeys, setSelectedKeys] = useState<string[]>(['x'])
+  const [checkedKeys, setCheckedKeys] = useState<string[]>(['x-1'])
+
+  return (
+    <LhTree
+      data={ctrlData}
+      multiple
+      expandOnClickNode
+      expandedKeys={['x']}
+      selectedKeys={selectedKeys}
+      checkedKeys={checkedKeys}
+      onSelectedKeysChange={setSelectedKeys}
+      onCheckedKeysChange={setCheckedKeys}
+    />
+  )
+}
+```
+
+## التحميل المؤجل
+
+مع تفعيل `lazy`، فإن توسيع عقدة غير محمّلة يستدعي دالة `load` (`resolve` تُسلّم الأبناء وتوسّع تلقائيًا، و`reject` أو رمي خطأ يلغي)؛ ويدور السهم أثناء التحميل. **يجب على العقد القابلة للتحميل أن تُعلن `isLeaf: false` صراحةً** (وإلا تُستنتج العقدة بلا أبناء كورقة ولا يظهر سهم توسيع)، والأوراق الحقيقية تُعلن `isLeaf: true`.
+
+```tsx
+<LhTree
+  data={[{ key: 'lazy', label: 'انقر للتحميل', isLeaf: false }]}
+  lazy
+  load={(node, resolve, reject) => {
+    setTimeout(() => {
+      if (node.key === 'lazy') {
+        resolve([
+          { key: 'lazy-1', label: 'ابن 1', isLeaf: true },
+          { key: 'lazy-2', label: 'ابن 2', isLeaf: true },
+        ])
+      } else {
+        reject(new Error('nothing to load'))
+      }
+    }, 600)
+  }}
+/>
+```
+
+## LhTree Props
+
+| الخاصية | الوصف | النوع | الافتراضي |
+| --- | --- | --- | --- |
+| data | بيانات الشجرة | `LhTreeNode[]` | — |
+| showCheckbox | إظهار مربعات التأشير | `boolean` | `false` |
+| multiple | تحديد متعدد (النقر يبدّل التحديد بدل استبداله) | `boolean` | `false` |
+| expandOnClickNode | التوسيع/الطي عند النقر على عقدة غير ورقية | `boolean` | `true` |
+| defaultExpandedKeys | المفاتيح الموسّعة افتراضيًا (غير مُتحكَّم به) | `string[]` | `[]` |
+| expandedKeys | المفاتيح الموسّعة المُتحكَّم بها | `string[]` | — |
+| defaultSelectedKeys | المفاتيح المحددة افتراضيًا (غير مُتحكَّم به) | `string[]` | `[]` |
+| selectedKeys | المفاتيح المحددة المُتحكَّم بها | `string[]` | — |
+| defaultCheckedKeys | المفاتيح المؤشَّرة افتراضيًا (غير مُتحكَّم به) | `string[]` | `[]` |
+| checkedKeys | المفاتيح المؤشَّرة المُتحكَّم بها | `string[]` | — |
+| checkStrictly | تأشير صارم (لكل عقدة فقط، بلا تتالٍ أو حالة عدم تحديد) | `boolean` | `false` |
+| lazy | وضع التحميل المؤجل (يستدعي load عند توسيع عقدة غير محمّلة) | `boolean` | `false` |
+| load | دالة التحميل المؤجل (resolve تُسلّم الأبناء وتوسّع، reject تُلغي) | `(node: LhTreeNode, resolve: (children: LhTreeNode[]) => void, reject: (reason?: unknown) => void) => void` | — |
+| disabled | تعطيل الشجرة كلها | `boolean` | `false` |
+| sx | خصائص التخطيط السريع | `SxProps` | — |
+| renderNode | تصيير عقدة مخصص (يقابل الفتحة ذات النطاق `#node` في plus) | `(scope: { node: LhTreeNode; level: number; expanded: boolean; selected: boolean }) => ReactNode` | — |
+| renderEmpty | تصيير فارغ مخصص (يقابل الفتحة `#empty` في plus) | `() => ReactNode` | — |
+
+## الأحداث
+
+| الحدث | الوصف | توقيع الدالة | المقابل في Vue |
+| --- | --- | --- | --- |
+| onExpandedKeysChange | يُطلق عند تغيّر المفاتيح الموسّعة | `(keys: string[]) => void` | `update:expandedKeys` |
+| onSelectedKeysChange | يُطلق عند تغيّر المفاتيح المحددة | `(keys: string[]) => void` | `update:selectedKeys` |
+| onCheckedKeysChange | يُطلق عند تغيّر المفاتيح المؤشَّرة | `(keys: string[]) => void` | `update:checkedKeys` |
+| onSelect | يُطلق بعد النقر لتحديد عقدة / تبديل تحديدها | `(key: string, node: LhTreeNode) => void` | `@select` |
+| onCheck | يُطلق بعد تغيّر التأشير | `(keys: string[], node: LhTreeNode) => void` | `@check` |
+| onExpand | يُطلق بعد توسيع / طي عقدة | `(key: string, expanded: boolean) => void` | `@expand` |
+| onNodeLoad | يُطلق بعد وصول الأبناء المحمّلة مؤجلًا | `(node: LhTreeNode, children: LhTreeNode[]) => void` | `@node-load` |
+
+:::tip[مُتحكَّم به / غير مُتحكَّم به]
+حالات المفاتيح الثلاث (التوسيع / التحديد / التأشير) مستقلة عن بعضها: تمرير مصفوفة مفاتيح يجعلها مُتحكَّمًا بها، وتمرير `default*Keys` يستخدم الحالة الداخلية غير المُتحكَّم بها، وتُطلق دوال التغيير في الحالين. `v-model:expanded-keys` وغيرها في plus يقابلها في React الثلاثية الاصطلاحية «خاصية مُتحكَّمة + قيمة افتراضية + دالة onXxxChange» بالدلالة نفسها.
+:::
+
+## LhTreeNode
+
+| الحقل | الوصف | النوع |
+| --- | --- | --- |
+| key | مفتاح فريد | `string` |
+| label | النص المعروض | `string` |
+| children | العقد الأبناء | `LhTreeNode[]` |
+| disabled | معطّل | `boolean` |
+| isLeaf | ورقة أم لا (تُستنتج من children؛ الفروع المؤجلة يجب أن تضع `false` صراحةً) | `boolean` |
+
+## إمكانية الوصول
+
+- `role="tree"` + `role="treeitem"`، مع كشف كامل لـ `aria-level` / `aria-expanded` / `aria-selected` / `aria-disabled`
+- مربع التأشير: `role="checkbox"` + `aria-checked` (`mixed` عند عدم التحديد)
+- لوحة المفاتيح (نمط tree من APG): ↑/↓ للتنقل بين العناصر (تخطي المعطّلة مع الدوران)، → توسيع أو الدخول لأول ابن، ← طي أو العودة للأب، Home/End لأول/آخر عنصر، Enter للتفعيل، Space للتأشير (مع `showCheckbox`) أو التفعيل؛ roving tabindex
+
+## ref
+
+`forwardRef<HTMLDivElement>` — عنصر الجذر.
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/tree'
+```

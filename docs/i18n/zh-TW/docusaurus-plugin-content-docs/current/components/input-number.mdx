@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import InputNumberBasic from '@site/demos/input-number/basic'
+
+# InputNumber 計數器
+
+僅輸入數字：支援範圍限制、步長與精度控制，上下按鈕與鍵盤方向鍵步進。
+
+## 基礎用法
+
+<DemoBlock title="範圍 / 精度 / 步長 / 尺寸">
+  <InputNumberBasic />
+</DemoBlock>
+
+第一行為受控用法（按鈕點擊 / 鍵盤上下鍵步進，手動輸入在失焦或 Enter 時提交）；第二行 `min` / `max` 限制範圍，越界輸入自動鉗制；第三行 `precision` 固定小數位、`stepStrictly` 強制步長網格（輸入值四捨五入吸附到 step 的倍數）、`disabled` 禁用；第四行三檔尺寸與 `controls={false}` 隱藏控制按鈕。
+
+```tsx
+import { useState } from 'react'
+import { LhInputNumber } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState<number | null>(1)
+
+  return <LhInputNumber value={value} onChange={setValue} min={1} max={10} />
+}
+```
+
+## InputNumber Props
+
+| 屬性 | 說明 | 類型 | 可選值 | 預設值 |
+| --- | --- | --- | --- | --- |
+| value | 受控值（null 表示空值） | `number \| null` | — | — |
+| defaultValue | 非受控預設值 | `number \| null` | — | `null` |
+| min | 最小值 | `number` | — | `-Infinity` |
+| max | 最大值 | `number` | — | `Infinity` |
+| step | 步長（取絕對值參與計算） | `number` | — | `1` |
+| stepStrictly | 輸入值吸附到以 min 為基準的 step 網格 | `boolean` | — | `false` |
+| precision | 數值精度（小數位數） | `number` | — | — |
+| disabled | 禁用 | `boolean` | — | `false` |
+| size | 尺寸 | `'large' \| 'medium' \| 'small'` | — | `'medium'` |
+| controls | 是否顯示增減控制按鈕 | `boolean` | — | `true` |
+| placeholder | 佔位文字 | `string` | — | `''` |
+| name | 原生 name 屬性 | `string` | — | — |
+| sx | 快速布局屬性 | `SxProps` | — | — |
+
+## InputNumber 事件
+
+| 事件 | 說明 | 回調簽名 | Vue 對照 |
+| --- | --- | --- | --- |
+| onChange | 值變化（步進與提交均觸發；清空輸入後提交時為 null） | `(value: number \| null) => void` | `@update:modelValue` / `@change` |
+
+:::tip[鍵盤與無障礙]
+輸入框掛 `role="spinbutton"` 與 aria-valuemin / aria-valuemax / aria-valuenow 值域語義。聚焦後按 ↑ / ↓ 按 step 步進；手動輸入在失焦或 Enter 時提交——空串清空為 null，非法數字回退原值，合法值依次經過 precision 取整與 min / max 鉗制，`stepStrictly` 開啟時再四捨五入吸附到 step 網格。
+:::
+
+## ref
+
+`forwardRef<HTMLInputElement>` —— 可聚焦原生輸入元素。
+
+## 樣式
+
+```ts
+import '@lh-ui/react/style/input-number'
+```

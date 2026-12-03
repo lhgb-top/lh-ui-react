@@ -1,0 +1,108 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import DescriptionsBasic from '@site/demos/descriptions/basic'
+
+# Descriptions 描述列表
+
+成组的键值对信息展示（标签 + 内容），支持每行列数、跨列与带边框的表格布局。
+与 lh-ui-plus 的 `LhDescriptions` 同构：plus 的 `items` 数组在 React 特化为
+`LhDescriptionsItem` 子组件，分行归一化与 plus 共用 share core 的同一套纯函数。
+
+## 基础用法
+
+<DemoBlock title="基础用法">
+  <DescriptionsBasic />
+</DemoBlock>
+
+```tsx
+import { LhDescriptions, LhDescriptionsItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhDescriptions title="作品档案">
+      <LhDescriptionsItem label="作品名">春江万象图</LhDescriptionsItem>
+      <LhDescriptionsItem label="作者">墨白</LhDescriptionsItem>
+      <LhDescriptionsItem label="画风">写意</LhDescriptionsItem>
+      <LhDescriptionsItem label="创作说明" span={2}>
+        远山以淡墨晕染，近景用浓墨点苔，虚实相生。
+      </LhDescriptionsItem>
+    </LhDescriptions>
+  )
+}
+```
+
+## 带边框与跨列
+
+`border` 切换表格布局；`column` 控制每行的条目列数；条目 `span` 跨列——超过本行剩余
+列宽时钳制到剩余宽度，满行后自动换行，末行不足时由占位符补满整行。
+
+```tsx
+import { LhDescriptions, LhDescriptionsItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhDescriptions title="带边框（两列）" border column={2}>
+      <LhDescriptionsItem label="作品名">春江万象图</LhDescriptionsItem>
+      <LhDescriptionsItem label="作者">墨白</LhDescriptionsItem>
+      <LhDescriptionsItem label="创作说明" span={2}>远山淡墨，近景浓点。</LhDescriptionsItem>
+    </LhDescriptions>
+  )
+}
+```
+
+## 与 plus 的 API 对照
+
+plus 的 `items` 数据数组与插槽在 React 合并为子组件形态：
+
+| plus | React |
+| --- | --- |
+| `items` 数组的 label / value / span 三元组 | `<LhDescriptionsItem label span>内容</LhDescriptionsItem>` |
+| `#title` 具名插槽 | `title` prop（`ReactNode`） |
+| `item-*` 作用域插槽（自定义条目内容） | `LhDescriptionsItem` 的 children（`ReactNode`） |
+
+## LhDescriptions Props
+
+| 属性 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| title | 描述列表标题（ReactNode，对齐 plus 的 `#title` 插槽） | `ReactNode` | — |
+| column | 每行展示的条目列数 | `number` | `3` |
+| border | 是否展示边框 | `boolean` | `false` |
+| sx | 快速布局属性 | `SxProps` | — |
+
+### LhDescriptionsItem Props
+
+| 属性 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| label | 条目标签（渲染为 `<dt>`） | `string` | — |
+| span | 占据的列数（超出 column 或剩余列宽会被钳制） | `number` | `1` |
+| children | 条目内容（渲染为 `<dd>`，对齐 plus 的 value 与 per-item 作用域插槽） | `ReactNode` | — |
+
+## 分行与跨列规则
+
+分行由 share core 的纯函数 `buildDescriptionRows` 归一化（与 plus 同源）：`span` 缺省为 1，
+非法值（非数字 / ≤ 0）按 1 处理；超过本行剩余列宽时钳制到剩余宽度（至少占 1 列）；
+满行后自动换行；最后一行不足时渲染 `lh-descriptions__filler` 占位补满整行。
+
+:::tip[条目收集]
+条目经 `React.Children` 收集：Fragment 分组与条件渲染（`{cond && <LhDescriptionsItem />}`）
+都会被拍平处理，非 `LhDescriptionsItem` 的子元素会被忽略。`LhDescriptionsItem` 是
+描述符组件，自身不渲染任何 DOM——行布局与跨列钳制必须由 `LhDescriptions` 整行计算，
+故 dl / dt / dd 结构由父级统一渲染。
+:::
+
+## 无障碍
+
+语义化描述列表结构：每行为 `<dl>`，标签为 `<dt>`、内容为 `<dd>`，读屏器按描述列表
+语义朗读；补位元素带 `aria-hidden="true"` 移出读屏树。`dl` / `dt` / `dd` 的 UA 默认
+外边距已由样式源归零，不会顶乱 flex 行。
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— 根元素。`LhDescriptionsItem` 是描述符组件，
+不渲染 DOM、不转发 ref。
+
+## 样式
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/descriptions'
+```

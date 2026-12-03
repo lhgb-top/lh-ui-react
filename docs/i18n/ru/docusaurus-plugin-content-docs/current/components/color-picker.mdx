@@ -1,0 +1,65 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ColorPickerBasic from '@site/demos/color-picker/basic'
+
+# ColorPicker Палитра цветов
+
+Выбор цвета с HSV-панелью: плоскость насыщенности / яркости + слайдеры тона / альфы + ввод hex / rgb + готовая палитра.
+
+## Базовое использование
+
+<DemoBlock title="Базовое использование">
+  <ColorPickerBasic />
+</DemoBlock>
+
+```tsx
+import { LhColorPicker } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhColorPicker
+      defaultValue="#2B4C7C"
+      predefine={['#2B4C7C', '#8C2F3B', '#3B6E4F']}
+      showAlpha
+      clearable
+    />
+  )
+}
+```
+
+## ColorPicker Props
+
+| Свойство | Описание | Тип | Варианты | По умолчанию |
+| --- | --- | --- | --- | --- |
+| value / defaultValue | Значение цвета (контролируемое / нет, строка hex или rgb()) | `string` | — | — |
+| onChange | Изменение цвета (вывод следует `format`) | `(value: string) => void` | — | — |
+| onClear | Клик по кнопке очистки (срабатывает при опустошении) | `() => void` | — | — |
+| format | Формат вывода | `LhColorFormat` | `'hex' \| 'rgb'` | `'hex'` |
+| showAlpha | Канал альфы (вывод 8-значного hex / rgba()) | `boolean` | — | `false` |
+| predefine | Готовая палитра | `string[]` | — | — |
+| size | Размер | `LhComponentSize` | `'small' \| 'medium' \| 'large'` | `'medium'` |
+| disabled | Отключено | `boolean` | — | `false` |
+| clearable | Кнопка очистки (опустошения) | `boolean` | — | `false` |
+| placeholder | Заполнитель (при пустом значении) | `string` | — | `''` |
+| ariaLabel | Доступное имя (откат к языковому пакету `colorPicker.label`) | `string` | — | — |
+| sx | Быстрые свойства компоновки | `SxProps` | — | — |
+
+## Ref (LhColorPickerInstance)
+
+| Метод | Описание |
+| --- | --- |
+| open() | Открыть панель |
+| close() | Закрыть панель |
+
+:::tip[Детали взаимодействия]
+Триггер открывается/закрывается по Enter / Space и закрывается по Esc; слайдеры следуют семантике APG slider (стрелки — шаг, Shift — крупный шаг); панель монтируется в body через Portal и позиционируется useLhPopper (переворот / зажим), а события клавиатуры внутри панели не всплывают к триггеру.
+:::
+
+:::tip[Нормализация формата]
+Значения вывода приводятся к нижнему регистру hex / rgba(); при ошибке разбора ввод возвращается к текущему отображаемому значению, недопустимое значение никогда не выдаётся.
+:::
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/color-picker'
+```

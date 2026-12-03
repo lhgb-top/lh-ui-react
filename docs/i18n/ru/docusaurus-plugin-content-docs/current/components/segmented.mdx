@@ -1,0 +1,52 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SegmentedBasic from '@site/demos/segmented/basic'
+
+# Segmented Сегментный переключатель
+
+Сегментный переключатель взаимоисключающих вариантов, подходит для переключения представлений.
+
+## Базовое использование
+
+<DemoBlock title="Базовое использование">
+  <SegmentedBasic />
+</DemoBlock>
+
+Первая строка — управляемое использование с отображением текущего значения; вторая строка использует `block` для заполнения контейнера, а `disabled: true` в объекте варианта отключает отдельный вариант; третья строка использует `disabled` для отключения всей группы. Варианты также поддерживают краткую строковую запись:
+
+```tsx
+import { useState } from 'react'
+import { LhSegmented } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState('list')
+
+  return <LhSegmented value={value} onChange={setValue} options={['Список', 'Карточка', 'Таблица']} />
+}
+```
+
+## LhSegmented Props
+
+| Свойство | Описание | Тип | Варианты | По умолчанию |
+| --- | --- | --- | --- | --- |
+| value | Управляемое текущее значение (аналог modelValue в plus) | `string \| number` | — | — |
+| defaultValue | Неуправляемое значение по умолчанию | `string \| number` | — | — |
+| options | Варианты (краткая строковая запись или объект) | `LhSegmentedInput[]` | — | — |
+| disabled | Отключить всю группу | `boolean` | — | `false` |
+| block | Заполнить контейнер | `boolean` | — | `false` |
+| sx | Краткие свойства компоновки | `SxProps` | — | — |
+
+## События LhSegmented
+
+| Событие | Описание | Сигнатура колбэка | Аналог в Vue |
+| --- | --- | --- | --- |
+| onChange | Изменение выбранного варианта (срабатывает и по клику, и по клавишам со стрелками) | `(value: string \| number) => void` | `@update:modelValue` / `@change` |
+
+:::tip[Доступность]
+Корневой элемент — `role="radiogroup"`, каждый вариант — настоящая фокусируемая кнопка (`role="radio"` + `aria-checked`). При roving tabindex достигаемой клавишей Tab является только позиция с фокусом; клавиши со стрелками перемещают в четырёх направлениях, пропуская отключённые варианты и зацикливаясь на краях.
+:::
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/segmented'
+```

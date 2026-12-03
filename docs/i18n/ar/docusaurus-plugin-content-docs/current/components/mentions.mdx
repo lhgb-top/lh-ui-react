@@ -1,0 +1,65 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import MentionsBasic from '@site/demos/mentions/basic'
+
+# Mentions الإشارات
+
+إدخال متعدد الأسطر مع اقتراحات الأعضاء عبر بادئة `@`؛ يُكتب ذكر العضو في النص عند الاختيار.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي">
+  <MentionsBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhMentions } from '@lh-ui/react'
+
+const members = [
+  { label: 'أحمد', value: 'ahmad' },
+  { label: 'سارة', value: 'sara' },
+]
+
+export default function Demo() {
+  const [text, setText] = useState('')
+  return <LhMentions options={members} onValueChange={setText} />
+}
+```
+
+## Mentions Props
+
+| الخاصية | الوصف | النوع | القيم | الافتراضي |
+| --- | --- | --- | --- | --- |
+| options | الأعضاء المرشحون | `MentionOption[]` | — | `[]` |
+| value | قيمة النص (متحكم) | `string` | — | — |
+| defaultValue | قيمة النص الافتراضية (غير متحكم) | `string` | — | — |
+| onValueChange | استدعاء تغيير النص | `(value: string) => void` | — | — |
+| onSelect | تم اختيار المرشح (الوسيطة الثانية هي النص الكامل بعد الإدراج) | `(option, insertText) => void` | — | — |
+| prefix | بادئة المشغل | `string` | — | `'@'` |
+| rows | صفوف الإدخال متعدد الأسطر | `number` | — | `3` |
+| disabled | معطل | `boolean` | — | `false` |
+| name | اسم النموذج الأصلي (إدخال مخفي) | `string` | — | — |
+| placeholder / ariaLabel / sx | خصائص مشتركة | — | — | — |
+
+`MentionOption`: `{ label: string; value?: string; disabled?: boolean }`. يُكتب обратно `@label` القابل للقراءة البشرية، بينما يصل `value` الآلي للتطبيق عبر `onSelect`.
+
+## Mentions الأحداث
+
+| الحدث | الوصف | _CALLBACK | مقابل Vue |
+| --- | --- | --- | --- |
+| onValueChange | تغيير النص | `(value: string) => void` | `@input` |
+| onSelect | تم اختيار المرشح | `(option, insertText) => void` | `@select` |
+
+:::tip[قواعد سياق الاستهداف]
+تنشط اللوحة عندما يجد المؤشر أقرب بادئة دون مسافة بيضاء بينها وبينه. البادئات الكاذبة الشبيهة بالبريد (`a@b.com`، يسبقها حروف/أرقام ASCII / `._%+-`) لا تعمل، بينما تعمل الحروف الصينية الملتصقة بالبادئة (`你好@张三`) بشكل طبيعي.
+:::
+
+:::tip[تفاعل لوحة المفاتيح]
+عند فتح اللوحة، ينقل `ArrowUp` / `ArrowDown` التمييز ويختار `Enter` الاقتراح (بدون سطر جديد)، ويغلق `Esc`. يُخرج حقل الإدخال سمات aria الخاصة بـ combobox.
+:::
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/mentions'
+```

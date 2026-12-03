@@ -1,0 +1,56 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import EllipsisBasic from '@site/demos/ellipsis/basic'
+
+# Ellipsis
+
+Troncature de texte : line-clamp CSS multiligne d'abord, repli JS pour position="middle" (uniforme entre ports). Toute la logique est consommée depuis @lh-ui/share/core/ellipsis.
+
+## Utilisation de base
+
+<DemoBlock title="Ellipse (1 ligne / 2 lignes / milieu / dépliable)">
+  <EllipsisBasic />
+</DemoBlock>
+
+```tsx
+import { LhEllipsis } from '@lh-ui/react'
+
+export default function Demo() {
+  const longText = 'lh-ui 是一个跨端组件库家族'
+
+  return (
+    <>
+      <LhEllipsis content={longText} />
+      <LhEllipsis content={longText} rows={2} />
+      <LhEllipsis content={longText} position="middle" />
+    </>
+  )
+}
+```
+
+## Expansion contrôlée
+
+expanded rend l'état contrôlé ; onExpandedChange se déclenche à chaque clic d'action (écriture incluse) :
+
+```tsx
+const [open, setOpen] = useState(false)
+<LhEllipsis content={longText} rows={2} expandable expanded={open} onExpandedChange={setOpen} />
+```
+
+## Ellipsis API
+
+| Propriété | Description | Type | Par défaut |
+| --- | --- | --- | --- |
+| content | string | `string` | — |
+| rows | number | `number` | `1` |
+| expandable | boolean | `boolean` | `false` |
+| expanded | boolean | `boolean` | — |
+| actionText | string | `string` | — |
+| position | 'end' \| 'middle' | `'end' \| 'middle'` | `'end'` |
+| ellipsisLabel | string | `string` | — |
+| sx | LhSxProps | `LhSxProps` | — |
+| onExpandedChange | (expanded: boolean) => void | `(expanded: boolean) => void` | — |
+| onClickAction | () => void | `() => void` | — |
+
+## Accessibilité
+
+- L'action est un élément focalisable indépendant (role="button" + tabIndex={0}, Enter / Espace activent) avec aria-expanded synchronisé.

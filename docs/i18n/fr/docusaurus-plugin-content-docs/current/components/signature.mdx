@@ -1,0 +1,89 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SignatureBasic from '@site/demos/signature/basic'
+
+# Signature
+
+Tablette de signature basée sur canvas. Les événements de pointeur (souris / tactile / stylet) sont normalisés en `LhSignaturePoint` (décalage de disposition depuis `canvas.getBoundingClientRect()`, échelle = pixels physiques / CSS), chaque segment est tracé de manière incrémentale avec `drawSmoothSegment` (lissage par point milieu en courbe de Bézier quadratique) et l’annulation travaille sur des instantanés de traits redessinés via `redrawSnapshot`. Tout le lissage, la déduplication et la logique d’état vide proviennent des fonctions pures de `@lh-ui/share/core/signature`, de sorte que la sémantique est identique sur toutes les plateforme.
+
+- La hauteur par défaut est de `200` px ; le tampon du canvas est mis à l’échelle avec `devicePixelRatio`, afin que les traits et les exports restent nets sur les écrans retina.
+- `guideline` dessine une ligne de base en pointillés aux 2/3 de la hauteur ; `backgroundColor` remplit le canvas avant de peindre (utilisé également par l’export).
+- `eraser` passe les traits en composition `destination-out` pour effacer des pixels ; chaque trait est dédupliqué (`dedupePoints`) avant d’entrer dans la pile d’annulation, afin que les tremblements ne gonflent pas la pile.
+- L’état vide affiche `lh-signature__placeholder` jusqu’à ce que le premier trait soit validé.
+
+## Utilisation de base
+
+<DemoBlock title="Signature (guide / annuler / effacer / aperçu d’export / gomme)">
+  <SignatureBasic />
+</DemoBlock>
+
+```tsx
+import { LhSignature } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhSignature guideline height={180} penColor="#1D2129" backgroundColor="#FFFFFF" />
+      <LhSignature eraser height={120} />
+    </>
+  )
+}
+```
+
+## Rappels de dessin
+
+`onStart` / `onSigning` / `onEnd` correspondent aux événements `start` / `signing` / `end` des autres plateformes. `onSigning` reçoit chaque point normalisé, ce qui est pratique pour les statistiques de traits :
+
+```tsx
+<LhSignature
+  onStart={(point) => console.log('落笔', point)}
+  onSigning={(point) => console.log('行笔', point)}
+  onEnd={() => console.log('收笔')}
+/>
+```
+
+## API impérative (ref)
+
+Les commandes sont exposées via `forwardRef` + `useImperativeHandle` et fonctionnent aussi bien en mode contrôlé que non contrôlé :
+
+```tsx
+import { useRef } from 'react'
+import { LhSignature, type LhSignatureRef } from '@lh-ui/react'
+
+const ref = useRef<LhSignatureRef>(null)
+ref.current?.toDataURL('image/png') // export the canvas (type / quality passthrough)
+ref.current?.undo() // pop the last stroke and repaint
+ref.current?.clear() // clear all strokes and repaint the base layer
+ref.current?.isEmpty() // snapshot-based blank state
+```
+
+## API de Signature
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| penColor | Couleur du trait (repli sur le noir par défaut du canvas) | `string` | noir du canvas |
+| lineWidth | Épaisseur du trait en px | `number` | `3` |
+| backgroundColor | Remplissage de l’arrière-plan du canvas | `string` | transparent |
+| disabled | Désactive le dessin (ajoute `--disabled`, bloque les pointeurs) | `boolean` | `false` |
+| guideline | Ligne de base en pointillés aux 2/3 de la hauteur | `boolean` | `false` |
+| height | Hauteur du canvas en px | `number` | `200` |
+| eraser | Mode gomme (composition `destination-out`) | `boolean` | `false` |
+| onStart | Émis au début du trait (point normalisé) | `(point: LhSignaturePoint) => void` | — |
+| onSigning | Émis pour chaque point de déplacement | `(point: LhSignaturePoint) => void` | — |
+| onEnd | Émis lorsqu’un trait est validé | `() => void` | — |
+| label | Nom accessible (aria-label) | `string` | `签名画布` |
+| sx | Props de mise en page rapides | `LhSxProps` | — |
+
+### LhSignatureRef
+
+| Method | Description | Signature |
+| --- | --- | --- |
+| toDataURL | Exporte le canvas en data URL (null lorsque aucun contexte canvas n’est disponible) | `(type?: string, quality?: number) => string \| null` |
+| clear | Efface tous les traits et repeint la couche de base | `() => void` |
+| undo | Annule le dernier trait (retrait de l’instantané + redessin) | `() => void` |
+| isEmpty | État vide (basé sur l’instantané) | `() => boolean` |
+
+## Accessibilité
+
+- La racine porte `role="img"` avec `aria-label` (la prop `label` ou le repli `签名画布`), afin que les lecteurs d’écran annoncent la tablette.
+- L’état désactivé est transmis par le modificateur `lh-signature--disabled` (blocage des pointeurs et opacité réduite) ; l’état gomme est transmis par le curseur `lh-signature--eraser`.
+- Le dessin se fait au pointeur uniquement ; si vous avez besoin d’équivalents clavier, enveloppez la tablette et proposez des boutons `undo` / `clear` (comme dans la démo ci-dessus).

@@ -1,0 +1,65 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CarouselBasic from '@site/demos/carousel/basic'
+
+# Carousel Карусель
+
+Горизонтальная карусель: перетаскивание касанием (двойной порог расстояния / скорости),
+автопроигрывание (пауза при hover и перетаскивании), режимы цикла и зажима границ,
+индикатор точек (bottom / overlay) и стрелки рабочего стола. Математика страниц целиком
+потребляет `@lh-ui/share/core/carousel`.
+
+## Базовое использование
+
+<DemoBlock title="Базовое использование">
+  <CarouselBasic />
+</DemoBlock>
+
+```tsx
+import { LhCarousel } from '@lh-ui/react'
+
+export default function Demo() {
+  return <LhCarousel items={[<div>Страница 1</div>, <div>Страница 2</div>]} autoplay={3000} height={160} />
+}
+```
+
+## Carousel Props
+
+| Свойство | Описание | Тип | Варианты | По умолчанию |
+| --- | --- | --- | --- | --- |
+| value | Текущий индекс страницы (управляемый; без него автоход) | `number` | — | — |
+| autoplay | Интервал автопроигрывания ms (0 / не задан = выкл) | `number` | — | `0` |
+| loop | Циклический возврат | `boolean` | — | `true` |
+| indicator | Форма индикатора | `'dots' \| 'none'` | — | `'dots'` |
+| indicatorPosition | Положение индикатора | `'bottom' \| 'overlay'` | — | `'bottom'` |
+| height | Высота px | `number` | — | `200` |
+| showArrow | Показывать стрелки (десктоп) | `boolean` | — | `false` |
+| disabled | Отключено | `boolean` | — | `false` |
+| ariaLabel | Доступное имя (объявление страниц при отсутствии) | `string` | — | — |
+| items | Содержимое страниц (элемент = страница) | `ReactNode[]` | — | — |
+| onChange | Страница изменена | `(value: number) => void` | — | — |
+| sx | Быстрые свойства компоновки | `SxProps` | — | — |
+
+## Ref (LhCarouselInstance)
+
+| Метод | Описание |
+| --- | --- |
+| prev() / next() | Предыдущая / следующая страница |
+| goTo(index) | Перейти к странице |
+
+:::tip[Пороги жеста]
+Перетаскивание более 20 % ширины страницы или скорость выше 0.5px/ms листает страницу;
+автопроигрывание приостанавливается при перетаскивании и hover, в нецикличном режиме
+останавливается на последней странице.
+:::
+
+:::tip[Доступность]
+Корневой элемент — `role="region"` + `aria-roledescription="carousel"`, стрелки ←/→
+листают, неактивные страницы помечены `aria-hidden`; точки — кнопки внутри
+`role="tablist"`.
+:::
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/carousel'
+```

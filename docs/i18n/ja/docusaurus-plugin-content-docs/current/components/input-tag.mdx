@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import InputTagBasic from '@site/demos/input-tag/basic'
+
+# InputTag タグ入力
+
+複数項目をタグ形式で入力：Enter / カンマ / スペースで確定、空入力の Backspace で末尾のタグを削除します。
+
+## 基本的な使い方
+
+<DemoBlock title="基本的な使い方">
+  <InputTagBasic />
+</DemoBlock>
+
+```tsx
+import { LhInputTag } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhInputTag
+      defaultValue={['水墨', '留白']}
+      placeholder="入力して Enter でタグを作成"
+    />
+  )
+}
+```
+
+## InputTag Props
+
+| プロパティ | 説明 | 型 | 選択肢 | デフォルト |
+| --- | --- | --- | --- | --- |
+| value / defaultValue | タグリスト（制御 / 非制御） | `string[]` | — | — |
+| onChange | タグリストの変化 | `(value: string[]) => void` | — | — |
+| onAdd | 単一タグの確定 | `(tag: string) => void` | — | — |
+| onRemove | 単一タグの削除 | `(tag: string) => void` | — | — |
+| trigger | タグ確定のトリガーキー | `LhInputTagTrigger` | `'enter' \| 'space' \| 'comma'` | `'enter'` |
+| placeholder | プレースホルダー（タグなし時のみ表示） | `string` | — | `''` |
+| max | タグ上限（正でない数 = 無制限） | `number` | — | `0` |
+| allowDuplicate | 重複タグを許可 | `boolean` | — | `false` |
+| readonly | 読み取り専用（タグを作成せず、削除キーに反応しない） | `boolean` | — | `false` |
+| disabled | 無効 | `boolean` | — | `false` |
+| ariaLabel | アクセシビリティ名称（未指定時は言語パック `inputTag.label`） | `string` | — | — |
+| sx | 簡易レイアウトプロパティ | `SxProps` | — | — |
+
+## Ref（LhInputTagInstance）
+
+| メソッド | 説明 |
+| --- | --- |
+| focus() | 入力にフォーカス（コンテナのクリックでも同様） |
+| commit() | 現在の入力を確定 |
+
+:::tip[確定のセマンティクス]
+空文字列は黙って無視；重複・上限超過時は入力をクリアするが onChange は発火しません。業務層は `onAdd` / `onRemove` で感知します。
+:::
+
+:::tip[アクセシビリティ]
+入力の `aria-label` は言語パック由来（`ariaLabel` で上書き可）；削除ボタンの `aria-label` は言語パック `ariaLabels.removeTag` を使います。
+:::
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/input-tag'
+```

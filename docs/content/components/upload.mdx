@@ -1,0 +1,103 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import UploadBasic from '@site/demos/upload/basic'
+
+# Upload 上传
+
+原生 `<input type="file">` 驱动 + 拖拽区。**上传请求由使用方通过 `request` prop 提供**（库零运行时依赖，不内置 HTTP 客户端）。
+
+## 基础用法
+
+<DemoBlock title="Upload 上传">
+  <UploadBasic />
+</DemoBlock>
+
+```tsx
+import { LhUpload } from '@lh-ui/react'
+
+export default function Demo() {
+  return <LhUpload maxSize={1024 * 1024} accept={['.png', '.jpg']} />
+}
+```
+
+`accept` 也支持逗号字符串写法（如 `accept=".png,.jpg"`，静态属性直接书写）。
+
+## 拖拽 + 自定义请求
+
+`request` 接收 `{ file, onProgress }` 并返回 `Promise<{ url?: string }>`：进度由 `onProgress`
+回调驱动（真实 XHR 上传时在使用方的 `onprogress` 事件里调用即可），成功时返回服务端地址、失败时抛错。
+
+```tsx
+import { LhUpload } from '@lh-ui/react'
+import type { LhUploadRequest } from '@lh-ui/react'
+
+const fakeRequest: LhUploadRequest = ({ file, onProgress }) =>
+  new Promise((resolve) => {
+    let percent = 0
+    const timer = setInterval(() => {
+      percent += 20
+      onProgress(percent)
+      if (percent >= 100) {
+        clearInterval(timer)
+        resolve({ url: `https://example.com/${file.name}` })
+      }
+    }, 200)
+  })
+
+export default function Demo() {
+  return <LhUpload drag multiple request={fakeRequest} />
+}
+```
+
+## 禁用与数量上限
+
+`disabled` 禁用上传；`maxCount` 限制最多上传的文件数。
+
+```tsx
+import { LhUpload } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhUpload disabled />
+      <LhUpload maxCount={2} />
+    </>
+  )
+}
+```
+
+## LhUpload Props
+
+| 属性 | 说明 | 类型 | 可选值 | 默认值 |
+| --- | --- | --- | --- | --- |
+| children | 触发区自定义内容（对应 plus 的 default 插槽） | `ReactNode` | — | — |
+| multiple | 允许多选 | `boolean` | — | `false` |
+| drag | 拖拽上传区 | `boolean` | — | `false` |
+| disabled | 禁用 | `boolean` | — | `false` |
+| accept | 允许的扩展名 / MIME，数组（`['.png', 'image/*']`）或逗号字符串（`'.png,.jpg'`）均可 | `string \| string[]` | — | — |
+| maxSize | 单个文件大小上限（字节） | `number` | — | `5 * 1024 * 1024`（`LH_UPLOAD_MAX_SIZE`） |
+| maxCount | 数量上限（0 为不限） | `number` | — | `0` |
+| request | 上传请求函数（不传则只做本地选择与校验） | `(options: { file: File; onProgress: (percent: number) => void }) => Promise<{ url?: string }>` | — | — |
+| onChange | 文件列表变化时触发（新增文件、上传结束、移除文件后） | `(files: LhUploadFile[]) => void` | — | — |
+| onSuccess | 单个文件上传成功后触发 | `(file: LhUploadFile) => void` | — | — |
+| onError | 单个文件上传失败后触发 | `(file: LhUploadFile, reason: string) => void` | — | — |
+| onRemove | 移除文件后触发 | `(uid: string) => void` | — | — |
+| sx | 快速布局属性 | `SxProps` | — | — |
+
+:::tip[与 Vue 版的对应]
+`multiple` / `drag` / `disabled` / `accept` / `maxSize` / `maxCount` / `request` 与 lh-ui-plus 的
+`LhUpload` 同名同义；plus 的 `@change` / `@success` / `@error` / `@remove` 四个 emit 对应
+`onChange` / `onSuccess` / `onError` / `onRemove`，default 插槽合并为 `children`。
+:::
+
+:::tip[无障碍]
+原生 `<input type="file">` 视觉隐藏但保留在无障碍树（`aria-label` 命名）；触发区 `role="button"`
++ `tabindex`，Enter / Space 打开文件选择，禁用时移出交互（`aria-disabled`）；上传中文件项内嵌
+`role="progressbar"` 与 `aria-valuenow` / `aria-valuemin` / `aria-valuemax`；校验失败信息以
+`role="alert"` 播报；每个移除按钮以「移除 + 文件名」命名。
+:::
+
+## 样式
+
+```ts
+import '@lh-ui/react/style/upload'
+```

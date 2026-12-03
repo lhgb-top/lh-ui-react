@@ -1,0 +1,92 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TreeSelectBasic from '@site/demos/tree-select/basic'
+
+# TreeSelect منتقي شجري
+
+منتقي يجمع بين مُطلِق منسدل ولوحة شجرية: التحديد المفرد يعيد `string`، والتحديد المتعدد (مربعات الاختيار) يعيد `string[]`.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="تحديد مفرد / متعدد">
+  <TreeSelectBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhTreeSelect } from '@lh-ui/react'
+import type { LhTreeNode } from '@lh-ui/react'
+
+const data: LhTreeNode[] = [
+  {
+    key: 'frontend',
+    label: 'الواجهة الأمامية',
+    children: [
+      { key: 'vue', label: 'Vue' },
+      { key: 'react', label: 'React' },
+    ],
+  },
+  {
+    key: 'backend',
+    label: 'الواجهة الخلفية',
+    children: [{ key: 'node', label: 'Node' }],
+  },
+]
+
+export default function Demo() {
+  const [value, setValue] = useState<string>()
+
+  return (
+    <LhTreeSelect
+      data={data}
+      value={value}
+      placeholder="اختر مجموعة التقنيات"
+      onChange={(next) => setValue(next as string | undefined)}
+    />
+  )
+}
+```
+
+## TreeSelect Props
+
+| الخاصية | الوصف | النوع | القيم | الافتراضي |
+| --- | --- | --- | --- | --- |
+| data | بيانات الشجرة | `LhTreeNode[]` | — | `[]` |
+| value | القيمة المتحكَّم بها (مفرد string / متعدد string[]) | `string \| string[]` | — | — |
+| defaultValue | القيمة الافتراضية غير المتحكَّم بها | `string \| string[]` | — | — |
+| multiple | تحديد متعدد (يعرض مربعات اختيار؛ القيمة هي مصفوفة المفاتيح المؤشَّرة) | `boolean` | — | `false` |
+| disabled | تعطيل | `boolean` | — | `false` |
+| placeholder | النص الإرشادي | `string` | — | احتياطي حزمة اللغة |
+| teleported | هل تُركَّب اللوحة على body (false تعرضها في مكانها) | `boolean` | — | `true` |
+| sx | خصائص التخطيط السريع | `SxProps` | — | — |
+
+### LhTreeNode
+
+| الخاصية | الوصف | النوع |
+| --- | --- | --- |
+| key | مفتاح فريد | `string` |
+| label | النص المعروض | `string` |
+| children | العقد الفرعية | `LhTreeNode[]` |
+| disabled | تعطيل هذه العقدة (الأشجار الفرعية المعطَّلة تُستثنى من التأشير المتسلسل) | `boolean` |
+| isLeaf | علامة الورقة (تُستنتج من children إن أُهملت) | `boolean` |
+
+## أحداث TreeSelect
+
+| الحدث | الوصف | توقيع الاستدعاء | المقابل في Vue |
+| --- | --- | --- | --- |
+| onChange | يُطلق عند تغيّر التحديد (مفرد `string` / متعدد `string[]`؛ `undefined` عند مسح التحديد المفرد) | `(value: string \| string[] \| undefined) => void` | `update:modelValue` / `@change` |
+
+## التفاعل مع لوحة المفاتيح
+
+المُطلِق هو `<button>` حقيقي: `aria-haspopup="tree"` و`aria-expanded` يرمزان لحالة الفتح، وEnter / Space يستخدمان تنشيط الزر الأصلي. اللوحة هي `role="listbox"` (مع `aria-multiselectable` في الوضع المتعدد) وتحوي تنقّل لوحة مفاتيح بنمط APG tree pattern من LhTree: الأسهم أعلى / أسفل تحرك التركيز، السهم الأيمن يوسّع / يدخل إلى الأبناء، السهم الأيسر يطوي / يعود إلى الأب، `Home` / `End` يقفزان للطرفين، `Enter` يحدد، و`Space` يؤشِّر في الوضع المتعدد. النقر خارج المكوّن أو `Escape` يغلق اللوحة، ويعود التركيز إلى المُطلِق بعد الإغلاق.
+
+اتفاقيات التفاعل: في التحديد المفرد، النقرة الأولى على عقدة غير ورقية توسّعها فقط (العقدة الأب الموسَّعة تُحدَّد عند النقر مرة أخرى)؛ في التحديد المتعدد تقود القيمة مربعات الاختيار فقط، وتبقى اللوحة مفتوحة للتأشير المتواصل، ويتسلسل تأشير الأب / الابن (تُستثنى الأشجار الفرعية المعطَّلة).
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— العنصر الجذر. `LhTreeSelectInstance` يكشف `open()` / `close()` / `toggle()` / `clear()` / `isOpen`.
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/tree-select'
+```

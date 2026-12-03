@@ -1,0 +1,65 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import AvatarBasic from '@site/demos/avatar/basic'
+
+# Avatar
+
+Composant d'avatar prenant en charge trois types de contenu : image, icône et texte ; lorsque l'image est absente ou échoue au chargement, il bascule automatiquement par ordre de priorité.
+
+## Utilisation de base
+
+<DemoBlock title="Utilisation de base">
+  <AvatarBasic />
+</DemoBlock>
+
+```tsx
+import { LhAvatar } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhAvatar src="/avatars/ink.png" />
+      <LhAvatar src="/avatars/ink.png" shape="square" />
+      <LhAvatar text="Encre de Chine" />
+      <LhAvatar icon="user" />
+    </>
+  )
+}
+```
+
+## Avatar Props
+
+| Prop | Description | Type | Options | Par défaut |
+| --- | --- | --- | --- | --- |
+| src | Adresse de l'image ; en cas d'absence, bascule vers l'icône, puis le texte, puis le contenu personnalisé | `string` | — | — |
+| alt | Texte alternatif en cas d'échec de chargement de l'image ; sert aussi de nom d'accessibilité aux branches icône et texte | `string` | — | — |
+| icon | Icône de repli : une chaîne désigne un nom d'icône LhIcon intégrée, ou passez n'importe quel ReactNode pour une icône personnalisée | `ReactNode` | — | — |
+| text | Contenu de l'avatar texte (le premier caractère est affiché quand `src` et `icon` sont tous deux absents) | `string` | — | — |
+| shape | Forme de l'avatar | `'circle' \| 'square'` | — | `'circle'` |
+| size | Taille de l'avatar | `'mini' \| 'small' \| 'medium' \| 'large' \| 'x-large'` | — | `'medium'` |
+| fit | Mode de remplissage de l'image | `'fill' \| 'contain' \| 'cover' \| 'none' \| 'scale-down'` | — | `'cover'` |
+| sx | Raccourci de mise en page | `SxProps` | — | — |
+
+## Événements de Avatar
+
+| Événement | Description | Signature du rappel | Équivalent Vue |
+| --- | --- | --- | --- |
+| onError | Déclenché lorsque l'image échoue au chargement | `(event: SyntheticEvent<HTMLImageElement>) => void` | `@error` |
+
+:::tip[Ordre de repli]
+Le contenu bascule dans l'ordre image `src` → icône `icon` → premier caractère de `text` → `children` : une `src` vide ou un échec de chargement passe à la branche icône, et ce n'est qu'en l'absence de tout le reste que le premier caractère de `text` est utilisé. Les avatars texte prennent le premier caractère (extrait par point de code, les emoji fonctionnent donc aussi) : « Encre » → « E ».
+:::
+
+:::tip[Équivalent Vue]
+`src` / `alt` / `text` / `shape` / `size` / `fit` / `sx` correspondent aux
+props de `LhAvatar` de lh-ui-plus ; React n'a pas de slots, le slot `#icon` et la prop `icon` de plus fusionnent donc en une seule prop ReactNode (une chaîne est interprétée comme un nom d'icône intégrée), et le slot de repli `#default` est mappé à `children`.
+:::
+
+:::tip[Accessibilité]
+La branche image est nommée par `<img alt>` lui-même (en l'absence de valeur, on prend `alt` / `text` / `'avatar'` dans cet ordre) ; les branches icône et texte émettent `role="img"` et tirent leur nom d'accessibilité de `alt` — passez un `alt` porteur de sens pour les avatars non image.
+:::
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/avatar'
+```

@@ -1,0 +1,58 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ProgressBasic from '@site/demos/progress/basic'
+
+# Progress 进度条
+
+展示任务或容量的完成进度，支持线形与圆形两种形态，可自定义颜色与文字。
+
+## 基础用法
+
+<DemoBlock title="基础用法">
+  <ProgressBasic />
+</DemoBlock>
+
+```tsx
+import { LhProgress } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhProgress percentage={60} />
+      <LhProgress percentage={80} status="warning" />
+      <LhProgress type="circle" percentage={75} />
+    </>
+  )
+}
+```
+
+## Progress Props
+
+| 属性 | 说明 | 类型 | 可选值 | 默认值 |
+| --- | --- | --- | --- | --- |
+| percentage | 进度百分比，超出 [0, 100] 自动钳制 | `number` | — | `0` |
+| type | 形态 | `'line' \| 'circle'` | — | `'line'` |
+| status | 状态，`normal` 时达到 100 自动转为 `success` | `'normal' \| 'success' \| 'warning' \| 'exception'` | — | `'normal'` |
+| color | 进度条颜色：字符串或按百分比返回颜色的函数 | `string \| ((percentage: number) => string)` | — | — |
+| strokeWidth | 线条宽度 px（line 为高度，circle 为描边宽度） | `number` | — | `6` |
+| width | 圆形模式画布宽度 px | `number` | — | `126` |
+| showText | 是否展示文字 | `boolean` | — | `true` |
+| format | 自定义文字内容（接收钳制后的百分比，返回 ReactNode） | `(percentage: number) => ReactNode` | — | — |
+| sx | 快速布局属性 | `SxProps` | — | — |
+
+:::tip[与 Vue 版的对应]
+`percentage` / `type` / `status` / `color` / `strokeWidth` / `width` / `showText` 与 lh-ui-plus 的
+`LhProgress` 同名同义；React 无插槽，plus 的 `format` prop 与 `#text` 作用域插槽合并为一个
+`format` 渲染函数（接收钳制后的百分比，返回 ReactNode）。
+:::
+
+:::tip[无障碍]
+根元素带 `role="progressbar"` 与 `aria-valuemin` / `aria-valuemax` / `aria-valuenow`，对齐 WAI-ARIA
+progressbar 模式；`aria-valuetext` 同步可见文案——默认为百分比，传 `format` 时播报格式化后的文本
+（`format` 返回非字符串时回退为百分比取整文案）。
+:::
+
+## 样式
+
+```ts
+import '@lh-ui/react/style/progress'
+```

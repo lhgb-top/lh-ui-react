@@ -1,0 +1,57 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import LinkBasic from '@site/demos/link/basic'
+
+# Link 링크
+
+페이지 간 탐색이나 동작 트리거에 사용하는 텍스트 하이퍼링크입니다.
+
+## 기본 사용법
+
+<DemoBlock title="기본 사용법">
+  <LinkBasic />
+</DemoBlock>
+
+```tsx
+import { LhLink } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhLink href="/docs">기본 링크</LhLink>
+      <LhLink href="/docs" type="primary">주요 링크</LhLink>
+      <LhLink href="/docs" underline="always">항상 밑줄</LhLink>
+      <LhLink href="/docs" disabled>비활성 링크</LhLink>
+    </>
+  )
+}
+```
+
+## Link Props
+
+| 속성 | 설명 | 타입 | 값 | 기본값 |
+| --- | --- | --- | --- | --- |
+| type | 의미 타입 | `'default' \| 'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'` | — | `'default'` |
+| underline | 밑줄 모드 | `'always' \| 'hover' \| 'none'` | — | `'hover'` |
+| disabled | 비활성화 (href 없는 a로 렌더링, 클릭과 네이티브 탐색 차단) | `boolean` | — | `false` |
+| href | 이동 주소 (비활성화 시 무시) | `string` | — | — |
+| prefixIcon | 앞 아이콘 노드 | `ReactNode` | — | — |
+| suffixIcon | 뒤 아이콘 노드 | `ReactNode` | — | — |
+| sx | sx 레이아웃 속성 | `SxProps` | — | — |
+
+나머지 네이티브 앵커 속성(`target`, `rel`, `download` 등)은 루트 `<a>`로 전달됩니다.
+
+## Link 이벤트
+
+| 이벤트 | 설명 | 콜백 | Vue 대응 |
+| --- | --- | --- | --- |
+| onClick | 클릭 시 트리거 (비활성화 시 차단) | `(event: MouseEvent) => void` | `@click` |
+
+:::tip[접근성]
+비활성화 상태는 `role="link"` 의미를 유지하고 `aria-disabled="true"`를 출력합니다. 스크린 리더는 "링크"로 읽어주며 사용 불가임을 알립니다. 포커스 링은 `focus-ring` 토큰으로 통일됩니다.
+:::
+
+## 스타일
+
+```ts
+import '@lh-ui/react/style/link'
+```

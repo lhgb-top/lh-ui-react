@@ -1,0 +1,301 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TableBasic from '@site/demos/table/basic'
+
+# Table (Tabla)
+
+Tabla configurada por columnas. Admite ordenación, columnas fijas, filas cebra, celdas personalizadas, encabezados multinivel, filtrado, redimensionado de columnas y **desplazamiento virtual** para grandes volúmenes de datos (la ventana visible se calcula con funciones puras del core, sin librerías externas). Estructuralmente idéntica al `LhTable` de lh-ui-plus: la normalización de columnas, la ordenación, el filtrado y el rango virtual provienen de las mismas funciones puras del share core; esta biblioteca solo añade el pegamento de React y el JSX. La semántica del DOM se actualiza a `table / thead / tbody / th / td` nativos, con nombres de clase BEM idénticos a plus.
+
+## Uso básico
+
+De arriba abajo, la demo de conjunto muestra: una tabla básica, ordenación + columnas fijas + cebra, celdas personalizadas (render) y paginación enlazada con `LhPagination`.
+
+<DemoBlock title="Demo de conjunto">
+  <TableBasic />
+</DemoBlock>
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const rows = [
+    { id: 1, name: '沈砚', role: 'Arquitectura', city: 'Hangzhou' },
+    { id: 2, name: '苏晚', role: 'Frontend', city: 'Suzhou' },
+    { id: 3, name: '陆离', role: 'Diseño', city: 'Pekín' },
+  ]
+  const columns = [
+    { prop: 'name', label: 'Nombre', width: 140 },
+    { prop: 'role', label: 'Rol' },
+    { prop: 'city', label: 'Ciudad', width: 120 },
+  ]
+  return <LhTable data={rows} columns={columns} />
+}
+```
+
+## Ordenación y columnas fijas
+
+Configura `sortable` en una columna para activar la ordenación: el primer clic empieza en asc, la misma columna cicla asc → desc → desactivado, y cambiar de columna reinicia en asc; `fixed` fija la columna (requiere width). Las columnas fijas se adhieren mediante CSS `position: sticky` y muestran una sombra al salir del borde.
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const columns = [
+    { prop: 'name', label: 'Nombre', width: 140, fixed: 'left' },
+    { prop: 'age', label: 'Edad', width: 100, sortable: true, align: 'center' },
+    { prop: 'role', label: 'Rol' },
+    { prop: 'city', label: 'Ciudad', width: 120 },
+  ]
+  return <LhTable data={rows} columns={columns} stripe border size="small" />
+}
+```
+
+## Desplazamiento virtual (grandes volúmenes de datos)
+
+Basta con definir `height` para activarlo: solo se renderizan las filas dentro de la ventana visible (3 filas extra de búfer arriba y abajo) y `rowHeight` debe coincidir con la altura real de las filas.
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const bigRows = Array.from({ length: 1000 }, (_, i) => ({
+    id: i + 1,
+    name: `Fila ${i + 1}`,
+    role: i % 2 === 0 ? 'Arquitectura' : 'Frontend',
+    city: 'Hangzhou',
+  }))
+  return <LhTable data={bigRows} columns={columns} height={240} rowHeight={48} />
+}
+```
+
+## Celdas personalizadas
+
+El slot con ámbito `<column.slot>` de plus se corresponde en React con la función `render` de la columna, llamada con `(row, value, index)`; las columnas sin render usan el texto formateado por `formatter`.
+
+```tsx
+import { LhTable, LhTag } from '@lh-ui/react'
+
+export default function Demo() {
+  const columns = [
+    { prop: 'name', label: 'Nombre', width: 140 },
+    {
+      prop: 'role',
+      label: 'Rol',
+      render: (row, value) => (
+        <LhTag type={row.role === 'Arquitectura' ? 'primary' : 'info'}>{String(value)}</LhTag>
+      ),
+    },
+  ]
+  return <LhTable data={rows} columns={columns} />
+}
+```
+
+## Encabezados multinivel
+
+Anidar `children` en la configuración de columnas produce encabezados multinivel, anidables sin límite; el cuerpo se alinea con las columnas hoja.
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const columns = [
+    { prop: 'name', label: 'Nombre', width: 140, fixed: 'left' },
+    {
+      label: 'Info del proyecto',
+      children: [
+        { prop: 'role', label: 'Rol' },
+        { prop: 'city', label: 'Ciudad', width: 120 },
+      ],
+    },
+    { prop: 'age', label: 'Edad', sortable: true, align: 'center' },
+  ]
+  return <LhTable data={rows} columns={columns} border />
+}
+```
+
+## Filtrado
+
+Cuando una columna define `filters`, aparece un disparador de filtrado en el encabezado; marca opciones y pulsa «Aceptar» para aplicar o «Restablecer» para limpiar. Con `filterMultiple: false` es de selección única y `filterMethod` personaliza el criterio; para uso controlado pasa `filteredValues` + `onFilteredValuesChange`.
+
+```tsx
+import { useState } from 'react'
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const [filteredValues, setFilteredValues] = useState({})
+  const columns = [
+    { prop: 'name', label: 'Nombre', width: 140 },
+    {
+      prop: 'role',
+      label: 'Rol',
+      filters: [
+        { text: 'Arquitectura', value: 'Arquitectura' },
+        { text: 'Frontend', value: 'Frontend' },
+        { text: 'Diseño', value: 'Diseño' },
+      ],
+    },
+  ]
+  return (
+    <LhTable
+      data={rows}
+      columns={columns}
+      filteredValues={filteredValues}
+      onFilteredValuesChange={setFilteredValues}
+      onFilterChange={({ prop, values }) => console.log('filterChange', prop, values)}
+    />
+  )
+}
+```
+
+## Redimensionado de columnas
+
+Activa `resizable` (interruptor general) y marca las columnas con `resizable: true` (columnas hoja con width numérico). Aparece un tirador en el borde derecho del encabezado; al enfocarlo, ←/→ ajustan ±10px por paso y el mínimo de arrastre es 40px.
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const columns = [
+    { prop: 'name', label: 'Nombre', width: 140, resizable: true, fixed: 'left' },
+    { prop: 'role', label: 'Rol' },
+    { prop: 'city', label: 'Ciudad', width: 120, resizable: true },
+  ]
+  return (
+    <LhTable
+      data={rows}
+      columns={columns}
+      resizable
+      border
+      onColumnResize={({ prop, width }) => console.log(`${prop} → ${width}px`)}
+    />
+  )
+}
+```
+
+## Clave de fila, altura máxima y ordenación predeterminada
+
+`rowKey` especifica la clave única de fila (recomendado); `maxHeight` limita la altura de modo que el encabezado se adhiere arriba y el cuerpo se desplaza; `sorter` aporta una función de comparación personalizada; `defaultSortProp` / `defaultSortOrder` fijan la ordenación inicial; `defaultFilteredValues` fija el filtrado inicial.
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const columns = [
+    { prop: 'name', label: 'Nombre', width: 140 },
+    { prop: 'age', label: 'Edad', sortable: true, sorter: (a, b) => a.age - b.age },
+    { prop: 'role', label: 'Rol' },
+  ]
+  return (
+    <LhTable
+      data={rows}
+      columns={columns}
+      rowKey="name"
+      maxHeight={200}
+      defaultSortProp="age"
+      defaultSortOrder="desc"
+    />
+  )
+}
+```
+
+## Enlace con la paginación
+
+`LhTable` no incorpora paginación: el paginado lo impulsa `LhPagination`, que rebanada localmente el conjunto de datos completo al cambiar de página; cada pieza mantiene su propia responsabilidad (como en la demo de conjunto de arriba).
+
+```tsx
+import { useState } from 'react'
+import { LhPagination, LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const [current, setCurrent] = useState(1)
+  const pageSize = 2
+  const pagedRows = rows.slice((current - 1) * pageSize, current * pageSize)
+  return (
+    <>
+      <LhTable data={pagedRows} columns={columns} />
+      <LhPagination total={rows.length} pageSize={pageSize} current={current} onChange={setCurrent} />
+    </>
+  )
+}
+```
+
+## Correspondencia de API con plus
+
+Los slots con nombre y el v-model de plus se unifican en props / callbacks en React:
+
+| plus | React |
+| --- | --- |
+| El slot con ámbito `<column.slot>` (`{ row, column, index, value }`) | La función `render(row, value, index)` de la columna |
+| El slot con nombre `#empty` | La prop `empty` (`ReactNode`) |
+| `update:filteredValues` (v-model) | El callback `onFilteredValuesChange` (controlado vía `filteredValues`) |
+| `@sort-change` / `@row-click` / `@filter-change` / `@column-resize` | `onSortChange` / `onRowClick` / `onFilterChange` / `onColumnResize` |
+
+## LhTable Props
+
+| Prop | Descripción | Tipo | Predeterminado |
+| --- | --- | --- | --- |
+| data | Datos de fila | `LhTableRow[]` | — |
+| columns | Configuración de columnas | `LhTableColumn[]` | — |
+| height | Altura del cuerpo (activa el desplazamiento virtual; número = px) | `string \| number` | — |
+| maxHeight | Altura máxima en modo no virtual | `string \| number` | — |
+| rowHeight | Altura de fila del desplazamiento virtual (debe coincidir con la real) | `number` | `48` |
+| stripe | Filas cebra | `boolean` | `false` |
+| border | Bordes de celda | `boolean` | `false` |
+| size | Tamaño | `'small' \| 'default' \| 'large'` | `'default'` |
+| rowKey | Nombre del campo clave de fila | `string` | `'id'` |
+| defaultSortProp | Columna de ordenación predeterminada | `string` | — |
+| defaultSortOrder | Sentido de ordenación predeterminado | `'asc' \| 'desc'` | — |
+| sorter | Función de comparación personalizada | `(a, b) => number` | — |
+| resizable | Activar redimensionado (la columna también necesita resizable) | `boolean` | `false` |
+| defaultFilteredValues | Estado de filtrado predeterminado (no controlado, clave = prop de columna) | `Record<string, (string \| number)[]>` | `{}` |
+| filteredValues | Estado de filtrado controlado (clave = prop de columna) | `Record<string, (string \| number)[]>` | — |
+| empty | Estado vacío personalizado (equivale al slot `#empty` de plus) | `ReactNode` | — |
+| sx | Props de diseño rápido | `SxProps` | — |
+
+### LhTableColumn
+
+| Campo | Descripción | Tipo |
+| --- | --- | --- |
+| prop | Nombre del campo de datos | `string` |
+| label | Título de la columna | `string` |
+| width | Ancho de columna (número = px; sin definir se reparte) | `number \| string` |
+| align | Alineación | `'left' \| 'center' \| 'right'` |
+| fixed | Columna fija (requiere width) | `'left' \| 'right'` |
+| sortable | Ordenable | `boolean` |
+| render | Renderizador de celda personalizado (equivale al slot con ámbito de plus) | `(row, value, index) => ReactNode` |
+| formatter | Formateador del valor (efectivo sin render) | `(row, value) => string` |
+| children | Subcolumnas (su presencia crea encabezados multinivel) | `LhTableColumn[]` |
+| filters | Opciones de filtro de columna (solo columnas hoja) | `LhTableFilterOption[]` |
+| filterMethod | Criterio de filtrado personalizado (comparación estricta de prop por defecto) | `(value, row) => boolean` |
+| filterMultiple | Si el panel de filtrado es de selección múltiple | `boolean` |
+| resizable | Si la columna puede redimensionarse (columnas hoja con width numérico) | `boolean` |
+
+## Eventos
+
+| Evento | Descripción | Firma del callback |
+| --- | --- | --- |
+| onSortChange | Se dispara al cambiar la ordenación (cambiar de columna reinicia en asc; la misma columna cicla asc → desc → desactivado) | `({ prop, order }) => void` |
+| onRowClick | Se dispara al hacer clic en una fila (también con activación por Enter / Space) | `(row, index) => void` |
+| onFilterChange | Se dispara tras confirmar el filtro con «Aceptar» o «Restablecer» | `({ prop, values }) => void` |
+| onFilteredValuesChange | Se dispara cuando cambia el estado de filtrado | `(values) => void` |
+| onColumnResize | Se dispara al completarse un redimensionado (fin de arrastre o ←/→) | `({ prop, width }) => void` |
+
+## Accesibilidad
+
+- El elemento raíz es una `<table>` nativa, con semántica de fila / encabezado / celda incorporada, más `aria-rowcount` / `aria-colcount` (el desplazamiento virtual solo renderiza las filas de la ventana; los lectores de pantalla conocen el total por estos atributos)
+- Los encabezados ordenables son `<th>` + `aria-sort` (`none` / `ascending` / `descending`) con disparadores reales `<button>`; los encabezados de grupo de los multinivel se expresan con `colspan` / `rowspan` y `scope="colgroup"`
+- Las columnas fijas se adhieren con CSS `position: sticky` (sin cálculos propios)
+- El disparador de filtrado tiene `aria-haspopup` + `aria-expanded`, y el panel es un `role="group"`
+- El tirador de redimensionado es un `role="separator"`, enfocable, que ajusta ±10px con las teclas ←/→
+- Las filas son enfocables (`tabindex="0"`); Enter / Space las activan y disparan `onRowClick`
+- Las filas espaciadoras del desplazamiento virtual llevan `aria-hidden="true"` y salen del árbol del lector de pantalla
+
+## ref
+
+`forwardRef<HTMLTableElement>` — el elemento `<table>` raíz.
+
+## Estilos
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/table'
+```

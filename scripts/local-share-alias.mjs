@@ -76,12 +76,19 @@ export function createLocalShareWebpackAliases(repoRoot) {
 
   // ① 样式：扫描 share/styles 下全部组件目录，逐条映射到 <name>/index.scss
   // （对齐 exports "./styles/*" → "./styles/*/index.scss" 的语义；
-  //   webpack 对无后缀请求按 extensions 补后缀时取不到目录内的 index 文件，
+  //   webpack 对无后缀请求按 resolve.extensions 补后缀时取不到 index 文件，
   //   故显式映射到文件级别。新增组件自动覆盖，无需手改本表）
+  //
+  //   注意：theme 必须排除——它是主题目录而非组件目录，若生成
+  //   `@lh-ui/share/styles/theme` 这一前缀键，会遮蔽下方更长的
+  //   `@lh-ui/share/styles/theme/common/var` 精确键，令 var.scss 解析到
+  //   theme/index.scss/common/var 这条无效路径，最终回落到 node_modules 的
+  //   已发版旧包，share 新增令牌（如 chart 系列）在 docs 站整体缺失
   const styleNames = readdirSync(resolve(shareRoot, 'styles')).filter(
     (name) =>
       !name.endsWith('.scss') &&
       !name.startsWith('.') &&
+      name !== 'theme' &&
       existsSync(resolve(shareRoot, 'styles', name, 'index.scss')),
   )
   const styleAliases = Object.fromEntries(

@@ -1,6 +1,7 @@
 import DemoBlock from '@site/src/components/DemoBlock'
 import InputBasic from '@site/demos/input/basic'
 import InputFeatures from '@site/demos/input/features'
+import InputLabelPosition from '@site/demos/input/label-position'
 
 # Поле ввода
 
@@ -48,6 +49,37 @@ export default function Demo() {
 }
 ```
 
+## Положение метки
+
+`labelPosition` предлагает пять положений: float / top / bottom / left / right. float (по
+умолчанию) — плавающая метка: при фокусе или при наличии значения она поднимается в выемку в
+левом верхнем углу и не опускается, пока значение не пусто; top / bottom размещают её статично
+сверху / снизу; left / right оставляют её в одной строке с элементом управления, а `labelWidth`
+задаёт фиксированную ширину для выравнивания.
+
+<DemoBlock title="Пять положений метки">
+  <InputLabelPosition />
+</DemoBlock>
+
+```tsx
+import { LhInput } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      {/* float (по умолчанию): плавающая метка */}
+      <LhInput label="Имя пользователя" />
+      {/* top / bottom: статично сверху / снизу */}
+      <LhInput label="Метка сверху" labelPosition="top" />
+      <LhInput label="Метка снизу" labelPosition="bottom" />
+      {/* left / right: в одной строке с элементом управления, выравнивание через labelWidth */}
+      <LhInput label="Метка слева" labelPosition="left" labelWidth={80} />
+      <LhInput label="Метка справа" labelPosition="right" labelWidth={80} />
+    </>
+  )
+}
+```
+
 ## Props компонента Input
 
 | Проп | Описание | Тип | Допустимые значения | По умолчанию |
@@ -64,6 +96,8 @@ export default function Demo() {
 | showPassword | Показ / скрытие пароля (при type `password` в суффиксе выводится кнопка с глазом; нововведение React) | `boolean` | — | `false` |
 | autosize | Авторегулировка высоты многострочного поля | `boolean \| { minRows?: number; maxRows?: number }` | — | `false` |
 | label | Плавающая метка | `string` | — | — |
+| labelPosition | Положение метки: float = плавающая метка (поднимается в выемку в левом верхнем углу при фокусе / при наличии значения и не опускается, пока значение не пусто); top / bottom = статично сверху / снизу; left / right = в одной строке с элементом управления | `'float' \| 'top' \| 'left' \| 'right' \| 'bottom'` | — | `'float'` |
+| labelWidth | Фиксированная ширина метки (действует только для left / right; числа трактуются как px, строки подставляются как есть) | `string \| number` | — | — |
 | prefixIcon / suffixIcon | Значки в префиксе / суффиксе | `LhIconName` | — | — |
 | size | Размер | `'large' \| 'middle' \| 'small'` | — | Из ConfigProvider |
 | name | Нативный атрибут name | `string` | — | — |

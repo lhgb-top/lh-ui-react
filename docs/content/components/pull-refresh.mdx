@@ -1,0 +1,92 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import PullRefreshBasic from '@site/demos/pull-refresh/basic'
+
+# PullRefresh
+
+下拉刷新：手势状态机 pulling → loosing → loading → success，位移阻尼换算
+（`dampenPull`）与顶判定（`canPull`）全部消费 `@lh-ui/share/core/pull-refresh`
+纯函数；成功提示停留 500ms 后自动复位。
+
+## 基础用法
+
+<DemoBlock title="下拉刷新（松手触发 + 成功提示）">
+  <PullRefreshBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhPullRefresh } from '@lh-ui/react'
+
+export default function Demo() {
+  const [refreshing, setRefreshing] = useState(false)
+  const [items, setItems] = useState([1, 2, 3])
+
+  const onRefresh = () => {
+    setTimeout(() => {
+      setItems([1, 2, 3].map((i) => i + 3))
+      setRefreshing(false) // 拉完置 false，进入成功提示后自动复位
+    }, 800)
+  }
+
+  return (
+    <LhPullRefresh modelValue={refreshing} onChange={setRefreshing} onRefresh={onRefresh}>
+      {items.map((item) => (
+        <div key={item}>条目 {item}</div>
+      ))}
+    </LhPullRefresh>
+  )
+}
+```
+
+## 自定义头部
+
+`headSlot` 替换默认文案提示：
+
+```tsx
+<LhPullRefresh modelValue={refreshing} onChange={setRefreshing}
+  headSlot={<span>{refreshing ? '加载中…' : '下拉刷新'}</span>}
+>
+  <div>内容</div>
+</LhPullRefresh>
+```
+
+## 禁用
+
+```tsx
+<LhPullRefresh modelValue={false} disabled />
+```
+
+## PullRefresh API
+
+### Props
+
+| 属性 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| modelValue | 刷新中（受控） | `boolean` | `false` |
+| headHeight | 头部高度 / 触发阈值 px | `number` | `50` |
+| pullingText | 下拉提示（未传走语言包 pullRefresh.pulling） | `string` | — |
+| loosingText | 释放提示（未传走语言包 pullRefresh.loosing） | `string` | — |
+| loadingText | 刷新中提示（未传走语言包 pullRefresh.loading） | `string` | — |
+| successText | 成功提示（未传走语言包 pullRefresh.success） | `string` | — |
+| disabled | 禁用下拉 | `boolean` | `false` |
+| sx | sx 快速布局属性 | `LhSxProps` | — |
+| children | 页面内容（plus default 插槽） | `ReactNode` | — |
+| headSlot | 自定义头部（plus #head 插槽） | `ReactNode` | — |
+
+### Events
+
+| 属性 | 说明 | 类型 |
+| --- | --- | --- |
+| onChange | 刷新态变化（触发 / 结束刷新回写；modelValue 回写路径） | `(value: boolean) => void` |
+| onRefresh | 到顶下拉过阈值后释放：使用方拉数据后置 modelValue=false | `() => void` |
+
+### Accessibility
+
+- 根元素 `aria-busy` 反映刷新中
+
+### Differences across platforms
+
+- plus / vue2: v-model 回写 + touch 手势，head 为具名插槽
+- React: v-model 拆为 `modelValue` + `onChange`，head 为 `headSlot` ReactNode prop
+- uniapp / wxapp: scroll-view 的 refresher 事件映射（不手写手势）；alipay
+  页面级 onPullDownRefresh（登记页面级用法，见各端文档）

@@ -1,0 +1,103 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ImageBasic from '@site/demos/image/basic'
+
+# Image 图片
+
+带加载失败占位的图片，可选全屏预览（缩放 / 旋转 / 多图切换）。原生 `loading="lazy"` + `decoding="async"`。
+
+## 基础用法
+
+<DemoBlock title="基础用法">
+  <ImageBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhImage, LhImageViewer } from '@lh-ui/react'
+
+export default function Demo() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      {/* 基础用法：sx 控制盒子尺寸 */}
+      <LhImage src="/images/ink.png" alt="示例图片" sx={{ w: 240, h: 140 }} />
+      {/* 加载失败：切换为失败占位（error prop 可自定义） */}
+      <LhImage src="/missing.png" alt="示例图片" />
+      {/* fit 裁切模式（原生 object-fit） */}
+      <LhImage src="/images/ink.png" alt="示例图片" fit="contain" sx={{ w: 110, h: 80 }} />
+      {/* 原生懒加载（loading="lazy"） */}
+      <LhImage src="/images/ink.png" alt="示例图片" lazy />
+      {/* 点击预览：多图切换 */}
+      <LhImage
+        src="/images/thumb.png"
+        alt="可预览图片"
+        preview
+        previewSrcList={['/images/a.png', '/images/b.png']}
+      />
+      {/* 独立预览器：渲染即打开，显隐由外层条件渲染控制 */}
+      {open && (
+        <LhImageViewer
+          images={['/images/a.png', '/images/b.png']}
+          initialIndex={1}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  )
+}
+```
+
+## LhImage Props
+
+| 属性 | 说明 | 类型 | 可选值 | 默认值 |
+| --- | --- | --- | --- | --- |
+| src | 图片地址 | `string` | — | — |
+| alt | 替代文本（a11y 强约束，TS 层必填） | `string` | — | — |
+| fit | 裁切模式（原生 object-fit） | `'contain' \| 'cover' \| 'fill' \| 'none' \| 'scale-down'` | — | `'cover'` |
+| preview | 是否可点击预览 | `boolean` | — | `false` |
+| previewSrcList | 预览图列表（未传时退化为 `[src]`） | `string[]` | — | — |
+| lazy | 原生懒加载（进入视口才加载） | `boolean` | — | `false` |
+| error | 加载失败占位内容（对应 plus 的 `#error` 插槽） | `ReactNode` | — | 语言包「加载失败」 |
+| sx | 快速布局属性 | `SxProps` | — | — |
+
+## LhImageViewer Props
+
+全屏图片预览器独立导出：**渲染即打开**（plus 的 `teleport` + `v-if` 同构），显隐由外层条件渲染控制。
+
+| 属性 | 说明 | 类型 | 可选值 | 默认值 |
+| --- | --- | --- | --- | --- |
+| images | 预览图列表 | `string[]` | — | — |
+| initialIndex | 初始预览的图片下标 | `number` | — | `0` |
+| sx | 快速布局属性（作用于预览图） | `SxProps` | — | — |
+
+## LhImage 事件
+
+| 事件 | 说明 | 回调签名 | Vue 对照 |
+| --- | --- | --- | --- |
+| onLoad | 图片加载成功时触发 | `(event: SyntheticEvent<HTMLImageElement>) => void` | `@load` |
+| onError | 图片加载失败时触发（切换为失败占位） | `(event: SyntheticEvent<HTMLImageElement>) => void` | `@error` |
+
+## LhImageViewer 事件
+
+| 事件 | 说明 | 回调签名 | Vue 对照 |
+| --- | --- | --- | --- |
+| onClose | 关闭预览时触发（关闭按钮 / Esc） | `() => void` | `@close` |
+| onSwitch | 切换图片时触发（含方向键） | `(index: number) => void` | `@switch` |
+
+:::tip[失败占位与重置]
+图片加载失败后整体替换为失败占位（`error` prop 优先，缺省取语言包「加载失败」）；`src` 变化时失败标记自动重置，换图后重新走图片分支（plus 无此重置，React 版与 avatar 的失败重置纪律对齐）。
+:::
+
+:::tip[与 Vue 版的对应]
+`src` / `alt` / `fit` / `preview` / `previewSrcList` / `lazy` / `sx` 与 lh-ui-plus 的 `LhImage` 同名同义；React 无插槽，plus 的 `#error` 兜底插槽映射为 `error` prop，`load` / `error` 事件映射为 `onLoad` / `onError`。预览器 `LhImageViewer` 同构（`teleport` → `createPortal`），React 版不持有内部显隐态，渲染即打开——独立使用时请用条件渲染控制，plus 文档的「包裹按钮打开」写法在 React 中请改为 state 驱动。
+:::
+
+:::tip[无障碍]
+`alt` 在 TS 层必填，杜绝无替代文本的图片；预览器 `role="dialog"` + `aria-modal="true"`、焦点圈、Esc 关闭、方向键切图，工具按钮全部命名（放大 / 缩小 / 旋转 / 上一张 / 下一张 / 关闭）；缩放旋转过渡尊重 `prefers-reduced-motion`。
+:::
+
+## 样式
+
+```ts
+import '@lh-ui/react/style/image'
+```

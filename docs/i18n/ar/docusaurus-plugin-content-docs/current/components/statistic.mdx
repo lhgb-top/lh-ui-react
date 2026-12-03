@@ -1,0 +1,61 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import StatisticBasic from '@site/demos/statistic/basic'
+
+# Statistic إحصائية
+
+مكوّن لعرض الأرقام الإحصائية، يدقّة الأرقام العشرية وفاصل الآلاف والبادئات واللواحق.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي">
+  <StatisticBasic />
+</DemoBlock>
+
+```tsx
+import { LhStatistic } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhStatistic title="المستخدمون النشطون" value={98800} />
+      <LhStatistic title="مبلغ المعاملات" value={12600.5} precision={2} prefix="¥" />
+      <LhStatistic title="إجمالي المشاهدات" value="99999999999999999999" separator=" " />
+      <LhStatistic title="معدل الإنجاز" value={87} suffix="%" />
+    </>
+  )
+}
+```
+
+## Statistic Props
+
+| الخاصية | الوصف | النوع | القيم | الافتراضي |
+| --- | --- | --- | --- | --- |
+| title | تعليق الرقم (يُعرض فوق القيمة) | `ReactNode` | — | — |
+| value | الرقم الإحصائي؛ السلسلة النصية قد تحمل أرقامًا ضخمة جدًا أو نصًا بإشارة | `string \| number` | — | — |
+| precision | عدد المنازل العشرية (يُنقّى داخليًا، فالقيم السيئة لا تسبّب أخطاءً) | `number` | — | `0` |
+| separator | فاصل الآلاف؛ السلسلة الفارغة تُلغي التجميع | `string` | — | `','` |
+| prefix | بادئة القيمة، كرمز عملة | `ReactNode` | — | — |
+| suffix | لاحقة القيمة، كوحدة | `ReactNode` | — | — |
+| sx | خصائص التخطيط السريعة | `SxProps` | — | — |
+
+:::tip[المقابل في Vue]
+`value` / `precision` / `separator` تطابق props الخاصية `LhStatistic` في lh-ui-plus؛
+ولأن React لا يملك slots، فإن slots التي هي `#title` / `#prefix` / `#suffix` في plus
+تصبح props بنفس الاسم من نوع ReactNode.
+:::
+
+:::tip[الأرقام الضخمة والقيم غير المنتهية]
+مرّر `value` كسلسلة نصية لحمل أرقام تتجاوز `Number.MAX_SAFE_INTEGER`: تتم التنسيقة
+بالكامل على السلسلة، فلا تُفقد الدقة ولا تجميع الآلاف. الأرقام غير المنتهية مثل
+`NaN` / `Infinity` تُعرض كما هي.
+:::
+
+:::tip[إمكانية الوصول]
+عنصر القيمة يحمل `aria-live="polite"`، فيعلن قارئ الشاشة تحديثات القيمة تلقائيًا.
+:::
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/statistic'
+```

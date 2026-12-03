@@ -1,0 +1,93 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import PullRefreshBasic from '@site/demos/pull-refresh/basic'
+
+# PullRefresh
+
+ pull-to-refresh：ジェスチャー状態機械 pulling → loosing → loading → success，
+変位ダンピング（`dampenPull`）と先頭判定（`canPull`）はすべて
+`@lh-ui/share/core/pull-refresh` の純粋関数を消費します；成功ヒントは
+500ms 後に自動復帰します。
+
+## 基本的な使い方
+
+<DemoBlock title="pull-to-refresh（離して送信 + 成功ヒント）">
+  <PullRefreshBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhPullRefresh } from '@lh-ui/react'
+
+export default function Demo() {
+  const [refreshing, setRefreshing] = useState(false)
+  const [items, setItems] = useState([1, 2, 3])
+
+  const onRefresh = () => {
+    setTimeout(() => {
+      setItems([1, 2, 3].map((i) => i + 3))
+      setRefreshing(false)
+    }, 800)
+  }
+
+  return (
+    <LhPullRefresh modelValue={refreshing} onChange={setRefreshing} onRefresh={onRefresh}>
+      {items.map((item) => (
+        <div key={item}>項目 {item}</div>
+      ))}
+    </LhPullRefresh>
+  )
+}
+```
+
+## カスタムヘッダー
+
+`headSlot` がデフォルトのテキストヒントを置き換えます：
+
+```tsx
+<LhPullRefresh modelValue={refreshing} onChange={setRefreshing}
+  headSlot={<span>{refreshing ? '読み込み中…' : '下に引いて更新'}</span>}
+>
+  <div>コンテンツ</div>
+</LhPullRefresh>
+```
+
+## 無効化
+
+```tsx
+<LhPullRefresh modelValue={false} disabled />
+```
+
+## PullRefresh API
+
+### Props
+
+| 名前 | 説明 | 型 | デフォルト |
+| --- | --- | --- | --- |
+| modelValue | 更新中（制御） | `boolean` | `false` |
+| headHeight | ヘッダー高さ / 発火閾値 px | `number` | `50` |
+| pullingText | 引き中ヒント（未指定時は言語包 pullRefresh.pulling） | `string` | — |
+| loosingText | 離すヒント（未指定時は言語包 pullRefresh.loosing） | `string` | — |
+| loadingText | 更新中ヒント（未指定時は言語包 pullRefresh.loading） | `string` | — |
+| successText | 成功ヒント（未指定時は言語包 pullRefresh.success） | `string` | — |
+| disabled | 無効化 | `boolean` | `false` |
+| sx | クイックレイアウト props | `LhSxProps` | — |
+| children | ページコンテンツ（plus default スロット） | `ReactNode` | — |
+| headSlot | カスタムヘッダー（plus #head スロット） | `ReactNode` | — |
+
+### Events
+
+| 名前 | 説明 | 型 |
+| --- | --- | --- |
+| onChange | 更新状態変化（書き戻しパス） | `(value: boolean) => void` |
+| onRefresh | 閾値超えで離した後：データ取得後に modelValue=false を設定 | `() => void` |
+
+### アクセシビリティ
+
+- ルート要素の `aria-busy` が更新中を反映します
+
+### プラットフォーム間の差異
+
+- plus / vue2: v-model 書き戻し + touch ジェスチャー、head は名前付きスロット
+- React: v-model は `modelValue` + `onChange` に分割、head は `headSlot` ReactNode prop
+- uniapp / wxapp: scroll-view refresher イベントマッピング；alipay は
+  ページレベル onPullDownRefresh（各プラットフォームのドキュメントを参照）

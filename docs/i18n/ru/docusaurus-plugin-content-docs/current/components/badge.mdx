@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import BadgeBasic from '@site/demos/badge/basic'
+
+# Badge
+
+Значок счётчика или состояния, плавающий в правом верхнем углу дочернего элемента.
+
+## Базовое использование
+
+<DemoBlock title="Базовое использование">
+  <BadgeBasic />
+</DemoBlock>
+
+```tsx
+import { LhBadge, LhButton } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhBadge value={5}>
+        <LhButton>Сообщения</LhButton>
+      </LhBadge>
+      <LhBadge value={120} max={99}>
+        <LhButton>Ответы</LhButton>
+      </LhBadge>
+      <LhBadge isDot>
+        <LhButton>Уведомления</LhButton>
+      </LhBadge>
+    </>
+  )
+}
+```
+
+## Badge Props
+
+| Prop | Описание | Тип | Значения | По умолчанию |
+| --- | --- | --- | --- | --- |
+| type | Тип значка (цвет) | `'primary' \| 'success' \| 'warning' \| 'danger' \| 'info' \| 'default'` | — | `'danger'` |
+| value | Отображаемое значение; числа выше `max` показываются как `max+`, нечисловые строки — как есть | `string \| number` | — | — |
+| size | Размер | `'mini' \| 'small' \| 'medium' \| 'large' \| 'x-large'` | — | `'medium'` |
+| max | Верхний предел числового `value` | `number` | — | `99` |
+| isDot | Рендерить только точку (без содержимого; точка скрыта от скринридеров) | `boolean` | — | `false` |
+| hidden | Скрыт ли значок | `boolean` | — | `false` |
+| offset | Смещение значка `[x, y]` (пиксели относительно позиции по умолчанию) | `[number, number]` | — | — |
+| showZero | Показывать ли `value` равный 0 | `boolean` | — | `false` |
+| content | Пользовательское содержимое (приоритет над `value`) | `string` | — | — |
+| sx | Сокращения раскладки | `SxProps` | — | — |
+
+:::tip[Соответствие с Vue]
+`value` / `max` / `isDot` / `hidden` / `showZero` / `content` / `offset` совпадают с props
+`LhBadge` из lh-ui-plus; в React нет слотов, оборачиваемый элемент передаётся через `children`.
+:::
+
+:::tip[Доступность]
+В режиме `isDot` точка чисто декоративная и выводит `aria-hidden`, скринридеры её пропускают;
+текстовые значки читаются вслух — держите `value` / `content` осмысленными.
+:::
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/badge'
+```

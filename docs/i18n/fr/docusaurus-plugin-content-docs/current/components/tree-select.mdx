@@ -1,0 +1,92 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TreeSelectBasic from '@site/demos/tree-select/basic'
+
+# TreeSelect Sélecteur arborescent
+
+Sélecteur combinant un déclencheur déroulant et un panneau arborescent : la sélection simple renvoie `string`, la sélection multiple (cases à cocher) renvoie `string[]`.
+
+## Utilisation de base
+
+<DemoBlock title="Sélection simple / multiple">
+  <TreeSelectBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhTreeSelect } from '@lh-ui/react'
+import type { LhTreeNode } from '@lh-ui/react'
+
+const data: LhTreeNode[] = [
+  {
+    key: 'frontend',
+    label: 'Frontend',
+    children: [
+      { key: 'vue', label: 'Vue' },
+      { key: 'react', label: 'React' },
+    ],
+  },
+  {
+    key: 'backend',
+    label: 'Backend',
+    children: [{ key: 'node', label: 'Node' }],
+  },
+]
+
+export default function Demo() {
+  const [value, setValue] = useState<string>()
+
+  return (
+    <LhTreeSelect
+      data={data}
+      value={value}
+      placeholder="Sélectionnez une stack technique"
+      onChange={(next) => setValue(next as string | undefined)}
+    />
+  )
+}
+```
+
+## TreeSelect Props
+
+| Propriété | Description | Type | Valeurs | Défaut |
+| --- | --- | --- | --- | --- |
+| data | Données de l'arbre | `LhTreeNode[]` | — | `[]` |
+| value | Valeur contrôlée (simple string / multiple string[]) | `string \| string[]` | — | — |
+| defaultValue | Valeur par défaut non contrôlée | `string \| string[]` | — | — |
+| multiple | Sélection multiple (affiche des cases à cocher ; la valeur est le tableau des clés cochées) | `boolean` | — | `false` |
+| disabled | Désactiver | `boolean` | — | `false` |
+| placeholder | Texte indicatif | `string` | — | Repli du pack de langue |
+| teleported | Si le panneau est monté sur body (false le rend sur place) | `boolean` | — | `true` |
+| sx | Propriétés de mise en page rapide | `SxProps` | — | — |
+
+### LhTreeNode
+
+| Propriété | Description | Type |
+| --- | --- | --- |
+| key | Clé unique | `string` |
+| label | Texte affiché | `string` |
+| children | Nœuds enfants | `LhTreeNode[]` |
+| disabled | Désactiver ce nœud (les sous-arbres désactivés sont ignorés dans la coche en cascade) | `boolean` |
+| isLeaf | Marqueur de feuille (déduit de children si omis) | `boolean` |
+
+## Événements de TreeSelect
+
+| Événement | Description | Signature du callback | Équivalent Vue |
+| --- | --- | --- | --- |
+| onChange | Déclenché au changement de sélection (simple `string` / multiple `string[]` ; `undefined` lors de l'effacement d'une sélection simple) | `(value: string \| string[] \| undefined) => void` | `update:modelValue` / `@change` |
+
+## Interaction clavier
+
+Le déclencheur est un véritable `<button>` : `aria-haspopup="tree"` et `aria-expanded` marquent l'état ouvert, et Entrée / Espace utilisent l'activation native du bouton. Le panneau est `role="listbox"` (avec `aria-multiselectable` en mode multiple) et contient la navigation clavier APG tree pattern de LhTree : les flèches haut / bas déplacent le focus, la flèche droite développe / entre dans les enfants, la flèche gauche replie / remonte au parent, `Home` / `End` sautent aux extrémités, `Entrée` sélectionne et `Espace` coche en mode multiple. Un clic à l'extérieur du composant ou `Échap` ferme le panneau, et le focus revient au déclencheur.
+
+Conventions d'interaction : en mode simple, le premier clic sur un nœud non feuille ne fait que le déployer (un parent déjà déployé est sélectionné au clic suivant) ; en mode multiple, la valeur est pilotée uniquement par les cases à cocher, le panneau reste ouvert pour cocher en continu et les coches parent / enfant se cascadent (les sous-arbres désactivés sont ignorés).
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— l'élément racine. `LhTreeSelectInstance` expose `open()` / `close()` / `toggle()` / `clear()` / `isOpen`.
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/tree-select'
+```

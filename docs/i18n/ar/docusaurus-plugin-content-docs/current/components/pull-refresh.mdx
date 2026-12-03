@@ -1,0 +1,92 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import PullRefreshBasic from '@site/demos/pull-refresh/basic'
+
+# PullRefresh
+
+اسحب للتحديث: آلة حالة الإيماءة pulling → loosing → loading → success.
+مُخمّد المسافة (`dampenPull`) وكشف القمة (`canPull`) دوال صرفة تُستهلك من
+`@lh-ui/share/core/pull-refresh`؛ ويُعاد مؤشر النجاح تلقائيًا بعد 500ms.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="اسحب للتحديث (اترك للإرسال + مؤشر النجاح)">
+  <PullRefreshBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhPullRefresh } from '@lh-ui/react'
+
+export default function Demo() {
+  const [refreshing, setRefreshing] = useState(false)
+  const [items, setItems] = useState([1, 2, 3])
+
+  const onRefresh = () => {
+    setTimeout(() => {
+      setItems([1, 2, 3].map((i) => i + 3))
+      setRefreshing(false)
+    }, 800)
+  }
+
+  return (
+    <LhPullRefresh modelValue={refreshing} onChange={setRefreshing} onRefresh={onRefresh}>
+      {items.map((item) => (
+        <div key={item}>عنصر {item}</div>
+      ))}
+    </LhPullRefresh>
+  )
+}
+```
+
+## رأس مخصص
+
+يستبدل `headSlot` مؤشر النص الافتراضي:
+
+```tsx
+<LhPullRefresh modelValue={refreshing} onChange={setRefreshing}
+  headSlot={<span>{refreshing ? 'جارٍ التحميل…' : 'اسحب للتحديث'}</span>}
+>
+  <div>المحتوى</div>
+</LhPullRefresh>
+```
+
+## التعطيل
+
+```tsx
+<LhPullRefresh modelValue={false} disabled />
+```
+
+## PullRefresh API
+
+### Props
+
+| الاسم | الوصف | النوع | الافتراضي |
+| --- | --- | --- | --- |
+| modelValue | قيد التحديث (متحكم به) | `boolean` | `false` |
+| headHeight | ارتفاع الرأس / عتبة الإطلاق px | `number` | `50` |
+| pullingText | مؤشر السحب (افتراضي locale pullRefresh.pulling) | `string` | — |
+| loosingText | مؤشر الترك (افتراضي locale pullRefresh.loosing) | `string` | — |
+| loadingText | مؤشر التحميل (افتراضي locale pullRefresh.loading) | `string` | — |
+| successText | مؤشر النجاح (افتراضي locale pullRefresh.success) | `string` | — |
+| disabled | تعطيل السحب | `boolean` | `false` |
+| sx | props تخطيط سريعة | `LhSxProps` | — |
+| children | محتوى الصفحة (فتحة default في plus) | `ReactNode` | — |
+| headSlot | رأس مخصص (فتحة #head في plus) | `ReactNode` | — |
+
+### الأحداث
+
+| الاسم | الوصف | النوع |
+| --- | --- | --- |
+| onChange | تغيير حالة التحديث (مسار الكتابة) | `(value: boolean) => void` |
+| onRefresh | الترك بعد تجاوز العتبة: اضبط modelValue=false بعد الطلب | `() => void` |
+
+### إمكانية الوصول
+
+- يعكس العنصر الجذري التحميل عبر `aria-busy`
+
+### الاختلافات بين المنصات
+
+- plus / vue2: كتابة v-model + إيماءات اللمس، والرأس فتحة مسماة
+- React: ينقسم v-model إلى `modelValue` + `onChange`، والرأس prop من نوع ReactNode `headSlot`
+- uniapp / wxapp: تعيين أحداث refresher للـ scroll-view؛ وalipay يستخدم
+  onPullDownRefresh على مستوى الصفحة (راجع وثائق كل منصة)

@@ -1,0 +1,71 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import FloatingPanelBasic from '@site/demos/floating-panel/basic'
+
+# FloatingPanel
+
+Panel inferior fijo con anclas de ajuste. Las anclas son números (px) o cadenas de porcentaje (`'40%'`) resueltas contra la altura de la ventana mediante `normalizeAnchors` (ordenadas ascendentemente y sin duplicados). La cabecera (o toda el área de contenido cuando `contentDraggable`) sigue al puntero durante el arrastre mediante `computeDragHeight` (el modificador `--dragging` desactiva la transición de altura) y, al soltar, el panel se ajusta a la ancla más cercana vía `resolveSnapIndex`. Toda la geometría, el ajuste de rango y la atracción de anclas se consumen de las funciones puras de `@lh-ui/share/core/floating-panel`, por lo que la semántica es idéntica en todas las plataformas.
+
+- Las anclas por defecto son `[60, '40%']`; el índice de ajuste por defecto es `0` (la ancla más baja).
+- `modelValue` controla el índice de ajuste. Cuando no se proporciona, el componente mantiene su propio estado; `onIndexChange` se dispara solo cuando el índice cambia realmente, mientras que `onHeightChange` informa cada altura (valores del arrastre más el valor final de ajuste).
+- Las anclas en porcentaje se vuelven a resolver al cambiar el tamaño de la ventana, de modo que el panel acompaña la rotación / redimensionado.
+- `safeAreaInsetBottom` añade relleno al área segura inferior (activado por defecto).
+
+## Uso básico
+
+<DemoBlock title="FloatingPanel (anclas por defecto / índice controlado / arrastrar para ajustar)">
+  <FloatingPanelBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhFloatingPanel } from '@lh-ui/react'
+
+export default function Demo() {
+  const [index, setIndex] = useState(0)
+  return (
+    <LhFloatingPanel
+      anchors={[60, '40%']}
+      modelValue={index}
+      onIndexChange={setIndex}
+    >
+      <div style={{ padding: '4px 16px 12px' }}>面板内容</div>
+    </LhFloatingPanel>
+  )
+}
+```
+
+## Anclas y control
+
+Las anclas aceptan números en px y cadenas de porcentaje mezcladas; la altura final de un índice proviene de la lista ascendente de px resuelta, de modo que `anchors={[300, 100]}` significa que el índice `0` son `100px`:
+
+```tsx
+<LhFloatingPanel anchors={[100, 200, 400]} contentDraggable={false} />
+```
+
+Use `renderHeader` para sustituir la barra de agarre por defecto (alineado con el slot de cabecera de las demás plataformas):
+
+```tsx
+<LhFloatingPanel renderHeader={() => <strong>拖我</strong>} />
+```
+
+## API de FloatingPanel
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| anchors | Alturas de ajuste (números en px o cadenas de porcentaje) | `(number \| string)[]` | `[60, '40%']` |
+| modelValue | Índice de ajuste actual (controlado; el estado interno comienza en 0) | `number` | `0` |
+| contentDraggable | Hace arrastrable también el área de contenido | `boolean` | `true` |
+| safeAreaInsetBottom | Relleno del área segura inferior (añade `--safe-area`) | `boolean` | `true` |
+| disabled | Deshabilita el arrastre (añade `--disabled`, bloquea los punteros) | `boolean` | `false` |
+| onIndexChange | Se dispara cuando el índice de ajuste cambia realmente | `(index: number) => void` | — |
+| onHeightChange | Se dispara en cada cambio de altura (arrastre + valor final) | `(height: number) => void` | — |
+| renderHeader | Contenido personalizado de la cabecera (slot de cabecera) | `() => ReactNode` | barra de agarre |
+| label | Nombre accesible (aria-label) | `string` | `悬浮面板 第 i / N 档` |
+| children | Contenido del panel (slot por defecto) | `ReactNode` | — |
+| sx | Props rápidas de layout | `LhSxProps` | — |
+
+## Accesibilidad
+
+- La raíz lleva `role="region"` con `aria-label` (la prop `label` o el valor por defecto `悬浮面板 第 i / N 档`), de modo que los lectores de pantalla anuncian el escalón actual.
+- El estado deshabilitado se transmite con el modificador `lh-floating-panel--disabled` (bloqueo de puntero más opacidad reducida); el arrastre en curso se transmite con `lh-floating-panel--dragging`.
+- El panel se maneja con puntero; la cabecera es un asa de arrastre simple (no un botón), por lo que debe acompañarse de controles externos si se necesita cambio de escalón por teclado.

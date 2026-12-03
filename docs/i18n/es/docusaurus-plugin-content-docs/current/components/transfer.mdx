@@ -1,0 +1,69 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TransferBasic from '@site/demos/transfer/basic'
+
+# Transfer
+
+Lista de dos paneles con marcado para mover; la partición de datos y la lógica de movimiento se realizan de forma inmutable en la capa core. Ambos paneles son `role="listbox"` (patrón listbox de las APG).
+
+La semántica del valor coincide con lh-ui-plus: el valor controlado es la lista de claves **conservadas en el panel izquierdo (origen)**; una clave presente en el valor se queda en el panel izquierdo y, si no, en el derecho.
+
+## Uso básico
+
+<DemoBlock title="Marcar y mover">
+  <TransferBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhTransfer } from '@lh-ui/react'
+import type { LhTransferItem } from '@lh-ui/react'
+
+const data: LhTransferItem[] = [
+  { key: 'ink', label: 'Tinta china' },
+  { key: 'danqing', label: 'Danqing' },
+  { key: 'gongbi', label: 'Gongbi' },
+  { key: 'blank', label: 'Espacio en blanco' },
+  { key: 'xieyi', label: 'Xieyi (pincelada libre)' },
+  { key: 'seal', label: 'Sello (desactivado)', disabled: true },
+]
+
+export default function Demo() {
+  const [value, setValue] = useState<(string | number)[]>([])
+
+  return <LhTransfer data={data} value={value} onChange={(next) => setValue(next)} />
+}
+```
+
+## Transfer Props
+
+| Propiedad | Descripción | Tipo | Valores | Por defecto |
+| --- | --- | --- | --- | --- |
+| data | Conjunto completo de datos | `LhTransferItem[]` | — | — |
+| value | Valor controlado (claves conservadas en el panel izquierdo; equivale al `modelValue` de plus) | `(string \| number)[]` | — | — |
+| defaultValue | Valor por defecto no controlado (por defecto un array vacío, es decir, todo a la derecha) | `(string \| number)[]` | — | `[]` |
+| disabled | Desactivar todo el transfer | `boolean` | — | `false` |
+| sx | Propiedades de maquetación abreviadas | `SxProps` | — | — |
+
+### LhTransferItem
+
+| Propiedad | Descripción | Tipo |
+| --- | --- | --- |
+| key | Clave única | `string \| number` |
+| label | Texto mostrado (si falta, se usa la clave) | `string` |
+| disabled | Desactivado (no se puede marcar ni mover) | `boolean` |
+
+## Eventos de Transfer
+
+| Evento | Descripción | Firma del callback | Equivalente en Vue |
+| --- | --- | --- | --- |
+| onChange | Se emite tras mover elementos marcados (nueva lista de claves del origen y la dirección) | `(keys: (string \| number)[], direction: 'left-to-right' \| 'right-to-left') => void` | `@change` |
+
+## Interacción con el teclado
+
+Cada panel es un `role="listbox"` con `aria-multiselectable` y usa roving tabindex: un único punto de tabulación por panel, anclado al elemento marcado más recientemente (si el ancla está desactivada, se recurre al primer elemento disponible). `ArrowUp` / `ArrowDown` se mueven dentro de la lista filtrada (omitendo los desactivados, sin salir de los extremos), `Enter` / `Space` marcan el elemento actual, `ArrowRight` en el panel izquierdo / `ArrowLeft` en el derecho saltan el foco entre paneles y `Escape` devuelve el foco al ancla. La casilla «marcar todo» de la cabecera admite el estado `indeterminate`.
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/transfer'
+```

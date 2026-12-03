@@ -1,0 +1,65 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import AvatarBasic from '@site/demos/avatar/basic'
+
+# Avatar アバター
+
+画像・アイコン・テキストの 3 種類のコンテンツをサポートするアバターコンポーネント。画像が空または読み込み失敗時に、順次自動でフォールバックします。
+
+## 基本的な使い方
+
+<DemoBlock title="基本的な使い方">
+  <AvatarBasic />
+</DemoBlock>
+
+```tsx
+import { LhAvatar } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhAvatar src="/avatars/ink.png" />
+      <LhAvatar src="/avatars/ink.png" shape="square" />
+      <LhAvatar text="水墨" />
+      <LhAvatar icon="user" />
+    </>
+  )
+}
+```
+
+## Avatar Props
+
+| Prop | 説明 | 型 | 指定可能値 | デフォルト |
+| --- | --- | --- | --- | --- |
+| src | 画像アドレス；空の場合はアイコン、テキスト、カスタムコンテンツへ順にフォールバック | `string` | — | — |
+| alt | 画像読み込み失敗時の代替テキスト；アイコン/テキスト分支のアクセシビリティ名も兼ねる | `string` | — | — |
+| icon | アイコンホールバック：文字列は内蔵 LhIcon アイコン名となり、任意の ReactNode でカスタムアイコンも指定可能 | `ReactNode` | — | — |
+| text | テキストアバターの内容（`src` と `icon` がともに未指定時に先頭 1 文字を表示） | `string` | — | — |
+| shape | アバターの形状 | `'circle' \| 'square'` | — | `'circle'` |
+| size | アバターのサイズ | `'mini' \| 'small' \| 'medium' \| 'large' \| 'x-large'` | — | `'medium'` |
+| fit | 画像のフィットモード | `'fill' \| 'contain' \| 'cover' \| 'none' \| 'scale-down'` | — | `'cover'` |
+| sx | レイアウトのショートハンド | `SxProps` | — | — |
+
+## Avatar イベント
+
+| イベント | 説明 | コールバックシグネチャ | Vue 対応 |
+| --- | --- | --- | --- |
+| onError | 画像の読み込み失敗時に発火 | `(event: SyntheticEvent<HTMLImageElement>) => void` | `@error` |
+
+:::tip[フォールバック順序]
+コンテンツは `src` 画像 → `icon` アイコン → `text` 先頭 1 文字 → `children` の順にフォールバックします：`src` が空または画像の読み込みに失敗するとアイコン分支へ進み、いずれもなければ `text` の先頭 1 文字が使われます。テキストアバターは最初の 1 文字を取り出します（コードポイント単位で抽出するため絵文字も対応）：「水墨」→「水」、「Alice」→「A」。
+:::
+
+:::tip[Vue 版との対応]
+`src` / `alt` / `text` / `shape` / `size` / `fit` / `sx` は lh-ui-plus の
+`LhAvatar` と同名同義です；React にスロットはなく、plus の `#icon` と `icon` prop は 1 つの ReactNode prop に統合され（文字列は内蔵アイコン名として解析）、`#default` フォールバックスロットは `children` に映射されます。
+:::
+
+:::tip[アクセシビリティ]
+画像分支は `<img alt>` 自身が名前を持ちます（未指定時は `alt` / `text` / `'avatar'` の順）；アイコンとテキストの分支は `role="img"` を出力し、アクセシビリティ名を `alt` から取ります——画像以外のアバターには意味のある `alt` を渡してください。
+:::
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/avatar'
+```

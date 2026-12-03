@@ -1,0 +1,82 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TextBasic from '@site/demos/text/basic'
+import TextFeatures from '@site/demos/text/features'
+
+# Text 排版文本
+
+包装标题、段落与富文本修饰，排版规格统一由令牌驱动。
+
+## 基础用法
+
+<DemoBlock title="基础用法">
+  <TextBasic />
+</DemoBlock>
+
+```tsx
+import { LhText } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhText level="h2">标题文字</LhText>
+      <LhText>正文段落</LhText>
+      <LhText type="secondary">次要说明</LhText>
+    </>
+  )
+}
+```
+
+## 富文本 / 省略 / 复制
+
+<DemoBlock title="富文本与省略">
+  <TextFeatures />
+</DemoBlock>
+
+```tsx
+import { LhText } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhText>
+        <LhText mark>标记</LhText> 与 <LhText code>const ink = '水墨'</LhText>
+      </LhText>
+      <LhText ellipsis>超出容器宽度时单行省略</LhText>
+      <LhText ellipsis={2}>超出两行时省略，保留前两行完整内容</LhText>
+      <LhText copyable>这段文字可以一键复制</LhText>
+    </>
+  )
+}
+```
+
+## Text Props
+
+| 属性 | 说明 | 类型 | 可选值 | 默认值 |
+| --- | --- | --- | --- | --- |
+| level | 排版级别 | `'h1' \| 'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6' \| 'p' \| 'caption'` | — | `'p'` |
+| type | 语义颜色 | `'default' \| 'secondary' \| 'success' \| 'warning' \| 'danger'` | — | `'default'` |
+| strong | 加粗 | `boolean` | — | `false` |
+| italic | 斜体 | `boolean` | — | `false` |
+| underline | 下划线 | `boolean` | — | `false` |
+| mark | 标记高亮（浅色底） | `boolean` | — | `false` |
+| code | 行内代码样式 | `boolean` | — | `false` |
+| ellipsis | 省略：`true` 单行，数值为多行行数（上限 10） | `boolean \| number` | — | `false` |
+| copyable | 可复制（渲染复制按钮） | `boolean` | — | `false` |
+| disabled | 禁用态（降色 + 不可复制） | `boolean` | — | `false` |
+| sx | 快速布局属性 | `SxProps` | — | — |
+
+:::tip[省略规则]
+`ellipsis={1}` 与 `ellipsis` 等价（单行省略走类名 `lh-text--ellipsis`）；
+多行省略输出 `line-clamp` 内联样式（`-webkit-box` 方案），行数自动钳制到 `[1, 10]`。
+:::
+
+:::tip[复制降级]
+复制优先走 `navigator.clipboard`，非 HTTPS / 旧 webview 环境自动降级到
+`execCommand('copy')`；复制成功后按钮文案切换为「已复制」，2 秒后回切。
+:::
+
+## 样式
+
+```ts
+import '@lh-ui/react/style/text'
+```

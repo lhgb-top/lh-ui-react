@@ -1,0 +1,60 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import StatisticBasic from '@site/demos/statistic/basic'
+
+# Statistic 통계 수치
+
+통계 수치를 표시하는 컴포넌트로, 소수 정밀도, 천 단위 구분 기호 및 접두·접미사 장식을 지원합니다.
+
+## 기본 사용
+
+<DemoBlock title="기본 사용">
+  <StatisticBasic />
+</DemoBlock>
+
+```tsx
+import { LhStatistic } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhStatistic title="활성 사용자" value={98800} />
+      <LhStatistic title="거래 금액" value={12600.5} precision={2} prefix="¥" />
+      <LhStatistic title="누적 조회수" value="99999999999999999999" separator=" " />
+      <LhStatistic title="완료율" value={87} suffix="%" />
+    </>
+  )
+}
+```
+
+## Statistic Props
+
+| Prop | 설명 | 타입 | 옵션 | 기본값 |
+| --- | --- | --- | --- | --- |
+| title | 수치 캡션(수치 위에 표시) | `ReactNode` | — | — |
+| value | 통계 수치. 문자열은 초대수나 부호가 있는 텍스트를 담을 수 있습니다 | `string \| number` | — | — |
+| precision | 소수 자릿수(내부적으로 정제되어 잘못된 값이어도 오류가 나지 않습니다) | `number` | — | `0` |
+| separator | 천 단위 구분 기호. 빈 문자열이면 그룹화를 끕니다 | `string` | — | `','` |
+| prefix | 수치 접두사(예: 통화 기호) | `ReactNode` | — | — |
+| suffix | 수치 접미사(예: 단위) | `ReactNode` | — | — |
+| sx | 레이아웃 약식 표기 | `SxProps` | — | — |
+
+:::tip[Vue 버전 대응]
+`value` / `precision` / `separator`는 lh-ui-plus의 `LhStatistic` prop과 이름과 의미가 같습니다.
+React에는 슬롯이 없어 plus의 `#title` / `#prefix` / `#suffix` 슬롯은 같은 이름의 ReactNode prop이 됩니다.
+:::
+
+:::tip[초대수와 비유한 값]
+`value`에 문자열을 전달하면 `Number.MAX_SAFE_INTEGER`를 넘는 초대수를 다룰 수 있습니다.
+내부 처리가 완전히 문자열 기반이므로 정밀도와 천 단위 구분 모두 손실되지 않습니다.
+`NaN` / `Infinity` 같은 비유한 숫자는 그대로 표시됩니다.
+:::
+
+:::tip[접근성]
+수치 요소는 `aria-live="polite"`를 가지며, 수치가 바뀌면 스크린 리더가 자동으로 읽어 줍니다.
+:::
+
+## 스타일
+
+```ts
+import '@lh-ui/react/style/statistic'
+```

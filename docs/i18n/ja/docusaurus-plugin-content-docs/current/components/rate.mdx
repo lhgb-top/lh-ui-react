@@ -1,0 +1,56 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import RateBasic from '@site/demos/rate/basic'
+
+# Rate 評価
+
+星評価：読み取り専用表示 / インタラクティブな評価 / 半星 / カスタム文字と数。
+
+## 基本的な使い方
+
+<DemoBlock title="基本的な使い方">
+  <RateBasic />
+</DemoBlock>
+
+1 行目はインタラクティブな評価です。2 行目は `allowHalf` で半星を有効化（左半分クリックで 0.5）、`readonly` で読み取り専用表示になり、`showScore` と組み合わせてスコアテキストを出力します。3 行目は `max` で星の総数、`disabled` で操作無効、`character` で評価記号をカスタマイズします。
+
+```tsx
+import { useState } from 'react'
+import { LhRate } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState(3)
+
+  return <LhRate value={value} onChange={setValue} />
+}
+```
+
+## LhRate Props
+
+| プロパティ | 説明 | 型 | 選択肢 | デフォルト |
+| --- | --- | --- | --- | --- |
+| value | 制御された評価値 | `number` | — | — |
+| defaultValue | 非制御のデフォルト評価値 | `number` | — | `0` |
+| max | 星数の上限 | `number` | — | `5` |
+| allowHalf | 半星を許可 | `boolean` | — | `false` |
+| readonly | 読み取り専用（スクリーンリーダー向けに星テキストを出力） | `boolean` | — | `false` |
+| disabled | 無効 | `boolean` | — | `false` |
+| character | カスタム文字 | `string` | — | `★` |
+| showScore | スコアテキストを表示 | `boolean` | — | `false` |
+| scoreTemplate | スコアテンプレート（`{n}` プレースホルダー） | `string` | — | locale の `rate.stars` |
+| sx | 簡易レイアウトプロパティ | `SxProps` | — | — |
+
+## LhRate イベント
+
+| イベント | 説明 | コールバックシグネチャ | Vue 対応 |
+| --- | --- | --- | --- |
+| onChange | 評価値の変化（クリックとキーボード操作の両方で発火） | `(value: number) => void` | `@update:modelValue` / `@change` |
+
+:::tip[アクセシビリティ]
+インタラクティブモードは `role="radiogroup"` で、各星は実際にフォーカス可能なボタンです（roving tabindex）：矢印キーで評価を調整（半星モードは 0.5 刻み）、Home で 0、End で最大値。読み取り専用モードは `role="img"` + `aria-label`（例：「4.5 星」）をスクリーンリーダー向けに出力します。
+:::
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/rate'
+```

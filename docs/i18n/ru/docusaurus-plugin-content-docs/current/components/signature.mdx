@@ -1,0 +1,89 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SignatureBasic from '@site/demos/signature/basic'
+
+# Signature
+
+Планшет для подписи на основе canvas. События указателя (мышь / касание / перо) нормализуются в `LhSignaturePoint` (смещение макета из `canvas.getBoundingClientRect()`, масштаб = физические / CSS-пиксели), каждый сегмент рисуется инкрементально через `drawSmoothSegment` (сглаживание средней точкой квадратичной кривой Безье), а отмена работает со снимками штрихов, перерисовываемыми через `redrawSnapshot`. Всё сглаживание, дедупликация и логика пустого состояния берутся из чистых функций `@lh-ui/share/core/signature`, поэтому семантика одинакова на всех платформах.
+
+- Высота по умолчанию — `200` px; буфер canvas масштабируется с `devicePixelRatio`, поэтому штрихи и экспорт остаются чёткими на retina-экранах.
+- `guideline` рисует пунктирную базовую линию на высоте 2/3; `backgroundColor` заливает canvas перед рисованием (используется и при экспорте).
+- `eraser` переключает штрихи на композицию `destination-out` для стирания пикселей; каждый штрих дедуплицируется (`dedupePoints`) перед попаданием в стек отмены, поэтому дрожание не раздувает стек.
+- В пустом состоянии рендерится `lh-signature__placeholder`, пока не зафиксирован первый штрих.
+
+## Базовое использование
+
+<DemoBlock title="Signature (направляющая / отмена / очистка / предпросмотр экспорта / ластик)">
+  <SignatureBasic />
+</DemoBlock>
+
+```tsx
+import { LhSignature } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhSignature guideline height={180} penColor="#1D2129" backgroundColor="#FFFFFF" />
+      <LhSignature eraser height={120} />
+    </>
+  )
+}
+```
+
+## Колбэги рисования
+
+`onStart` / `onSigning` / `onEnd` соответствуют событиям `start` / `signing` / `end` других платформ. `onSigning` получает каждую нормализованную точку, что удобно для статистики штрихов:
+
+```tsx
+<LhSignature
+  onStart={(point) => console.log('落笔', point)}
+  onSigning={(point) => console.log('行笔', point)}
+  onEnd={() => console.log('收笔')}
+/>
+```
+
+## Императивный API (ref)
+
+Команды открываются через `forwardRef` + `useImperativeHandle` и работают как в управляемом, так и в неуправляемом виде:
+
+```tsx
+import { useRef } from 'react'
+import { LhSignature, type LhSignatureRef } from '@lh-ui/react'
+
+const ref = useRef<LhSignatureRef>(null)
+ref.current?.toDataURL('image/png') // export the canvas (type / quality passthrough)
+ref.current?.undo() // pop the last stroke and repaint
+ref.current?.clear() // clear all strokes and repaint the base layer
+ref.current?.isEmpty() // snapshot-based blank state
+```
+
+## API Signature
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| penColor | Цвет штриха (по умолчанию чёрный canvas) | `string` | чёрный canvas |
+| lineWidth | Толщина штриха в px | `number` | `3` |
+| backgroundColor | Заливка фона canvas | `string` | прозрачный |
+| disabled | Отключить рисование (добавляет `--disabled`, блокирует указатели) | `boolean` | `false` |
+| guideline | Пунктирная базовая линия на высоте 2/3 | `boolean` | `false` |
+| height | Высота canvas в px | `number` | `200` |
+| eraser | Режим ластика (композиция `destination-out`) | `boolean` | `false` |
+| onStart | Срабатывает в начале штриха (нормализованная точка) | `(point: LhSignaturePoint) => void` | — |
+| onSigning | Срабатывает для каждой точки перемещения | `(point: LhSignaturePoint) => void` | — |
+| onEnd | Срабатывает при фиксации штриха | `() => void` | — |
+| label | Доступное имя (aria-label) | `string` | `签名画布` |
+| sx | Быстрые props раскладки | `LhSxProps` | — |
+
+### LhSignatureRef
+
+| Method | Description | Signature |
+| --- | --- | --- |
+| toDataURL | Экспорт canvas как data URL (null, если нет контекста canvas) | `(type?: string, quality?: number) => string \| null` |
+| clear | Очистить все штрихи и перерисовать базовый слой | `() => void` |
+| undo | Отменить последний штрих (извлечение из снимка + перерисовка) | `() => void` |
+| isEmpty | Пустое состояние (на основе снимка) | `() => boolean` |
+
+## Доступность
+
+- Корень несёт `role="img"` с `aria-label` (prop `label` или запасной `签名画布`), поэтому скринридеры озвучивают планшет.
+- Отключённое состояние передаётся модификатором `lh-signature--disabled` (блокировка указателя и сниженная непрозрачность); состояние ластика — курсором `lh-signature--eraser`.
+- Рисование работает только с указателем; если нужны клавиатурные эквиваленты, оберните планшет и добавьте кнопки `undo` / `clear` (как в демо выше).

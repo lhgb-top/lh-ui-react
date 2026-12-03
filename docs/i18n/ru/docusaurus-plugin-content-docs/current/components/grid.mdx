@@ -1,0 +1,68 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import GridBasic from '@site/demos/grid/basic'
+
+# Сетка
+
+24-колоночная сетка на основе CSS Grid (`grid-template-columns: repeat(24, 1fr)`); span / offset отображаются напрямую в `grid-column`, без процентных расчётов flex.
+
+## Базовое использование
+
+<DemoBlock title="Базовое использование">
+  <GridBasic />
+</DemoBlock>
+
+```tsx
+import { LhRow, LhCol } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhRow gutter={12}>
+      <LhCol span={12}>span 12</LhCol>
+      <LhCol span={12}>span 12</LhCol>
+      <LhCol span={8}>span 8</LhCol>
+      <LhCol span={8}>span 8</LhCol>
+      <LhCol span={8}>span 8</LhCol>
+    </LhRow>
+  )
+}
+```
+
+## Row Props
+
+| Свойство | Описание | Тип | Варианты | По умолчанию |
+| --- | --- | --- | --- | --- |
+| justify | Расположение по главной оси | `'start' \| 'center' \| 'end' \| 'space-between' \| 'space-around'` | — | `'start'` |
+| align | Выравнивание по поперечной оси | `'top' \| 'middle' \| 'bottom'` | — | `'top'` |
+| gutter | Интервал между колонками (px или [горизонтальный, вертикальный]) | `number \| [number, number]` | — | `0` |
+| wrap | Переносить ли строки | `boolean` | — | `true` |
+| sx | Быстрые свойства компоновки | `SxProps` | — | — |
+
+## Col Props
+
+| Свойство | Описание | Тип | Варианты | По умолчанию |
+| --- | --- | --- | --- | --- |
+| span | Число занимаемых колонок (сетка из 24) | `number` | — | — |
+| offset | Число колонок смещения влево | `number` | — | — |
+| push | Число колонок сдвига вправо | `number` | — | — |
+| pull | Число колонок сдвига влево | `number` | — | — |
+| xs | Действует ниже 640px (при отсутствии откатывается на меньшие уровни) | `LhColSize` | — | — |
+| sm | Действует от 640px | `LhColSize` | — | — |
+| md | Действует от 768px | `LhColSize` | — | — |
+| lg | Действует от 1024px | `LhColSize` | — | — |
+| xl | Действует от 1280px | `LhColSize` | — | — |
+| sizes | Адаптивные размеры, объявленные по брейкпоинтам (эквивалентно xs~xl, выберите один вариант) | `Partial<Record<LhGridBreakpoint, LhColSize>>` | — | — |
+| sx | Быстрые свойства компоновки | `SxProps` | — | — |
+
+:::tip[Адаптивные брейкпоинты]
+xs / sm / md / lg / xl следуют порогам Tailwind (640 / 768 / 1024 / 1280); необъявленные уровни откатываются на меньшие (xs — всегда последний запасной вариант), а если не объявлен ни один брейкпоинт, применяется `span`. `offset / push / pull` тоже работают на уровнях брейкпоинтов (объявляйте размеры объектами). Изменяйте размер окна браузера, чтобы увидеть изменения.
+:::
+
+## Доступность
+
+- Чисто компоновочные компоненты без интерактивной семантики; не используйте сетку для списков, требующих семантической структуры (используйте List / Table)
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/grid'
+```

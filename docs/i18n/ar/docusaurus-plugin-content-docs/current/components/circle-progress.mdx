@@ -1,0 +1,68 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CircleProgressBasic from '@site/demos/circle-progress/basic'
+
+# CircleProgress
+
+مؤشر تقدم دائري: يرسم SVG مضمّن (`viewBox 0 0 size size`) يحتوي على دائرة المسار (`lh-circle-progress__track`) ودائرة القوس (`lh-circle-progress__arc`) حيث يتحكم `stroke-dasharray` في نسبة الملء. تُستهلك كل الحسابات الهندسية والتقييد وتطبيع الألوان وتنسيق النص من الدوال النقية في `@lh-ui/share/core/circle-progress`، لذا الدلالات متطابقة عبر جميع المنصات.
+
+- يُقيَّد `modelValue` إلى `[0, 100]` (بدون أخطاء للقيم خارج النطاق).
+- يتبع `startAngle` اصطلاح الساعة: `0` = الساعة 12، واتجاه عقارب الساعة موجب. نقطة بداية SVG الافتراضية (الساعة 3) تُعوَّض بتحويل مضمّن `rotate(startAngle - 90deg)` على عنصر svg.
+- القيمة الافتراضية لـ `clockwise` هي `true`؛ عند `false` يُضاف `scaleX(-1)` إلى نفس التحويل المضمّن لرسم القوس عكس عقارب الساعة من نفس نقطة الأصل.
+- يقبل `color` لوناً واحداً أو مصفوفة؛ المصفوفات التي تحوي عنصرين أو أكثر ترسم `defs > linearGradient` (المعرّف يُولَّد عبر `React.useId()` وفريد لكل نسخة)، ويشير إليها القوس عبر `stroke="url(#id)"`.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="CircleProgress (افتراضي / تدرّج / عكس عقارب الساعة / زاوية البداية / تنسيق مخصص / بدون نص)">
+  <CircleProgressBasic />
+</DemoBlock>
+
+```tsx
+import { LhCircleProgress } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhCircleProgress modelValue={70} />
+      <LhCircleProgress modelValue={100} color="#E4007E" />
+      <LhCircleProgress modelValue={60} color={['#2B4C7C', '#E4007E']} size={80} />
+      <LhCircleProgress modelValue={50} clockwise={false} startAngle={90} />
+      <LhCircleProgress modelValue={88} format={(v) => `${v} 分`} />
+      <LhCircleProgress modelValue={40} showText={false} />
+    </>
+  )
+}
+```
+
+## نص مخصص
+
+افتراضياً يُعرض في المركز النسبة المئوية التقريبية (عبر `formatCircleText`). يستبدل `format` محتوى النص، بينما يتجاوز `children` النص الافتراضي بالكامل (بما يتوافق مع دلالات الفتحة الافتراضية في المنصات الأخرى):
+
+```tsx
+<LhCircleProgress modelValue={42} format={(v) => `${v} / 100 分`} />
+<LhCircleProgress modelValue={50}>
+  <em className="my-text">自定义</em>
+</LhCircleProgress>
+```
+
+## CircleProgress API
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| modelValue | نسبة التقدم 0-100 (مُقيَّدة؛ افتراضي 0) | `number` | `0` |
+| size | قطر الحلقة بالبكسل | `number` | `120` |
+| strokeWidth | سماكة الخط بالبكسل | `number` | `6` |
+| color | لون التقدم: لون واحد أو مصفوفة (عنصران أو أكثر = تدرّج) | `string | string[]` | رمز السمة |
+| trackColor | لون المسار (افتراضياً رمز المسار) | `string` | رمز السمة |
+| clockwise | اتجاه عقارب الساعة (false يضيف `scaleX(-1)` لتحويل svg) | `boolean` | `true` |
+| startAngle | زاوية البداية بالدرجات (0 = الساعة 12، عقارب الساعة موجبة) | `number` | `0` |
+| showText | إظهار نص النسبة الافتراضي | `boolean` | `true` |
+| format | منسّق النص (يستقبل النسبة بعد التقييد) | `(percentage: number) => string` | مُقرَّب `%` |
+| linecap | شكل طرف الخط | `'butt' | 'round' | 'square'` | `'round'` |
+| label | اسم الوصول (aria-label) | `string` | — |
+| children | يتجاوز النص الافتراضي (دلالة الفتحة الافتراضية) | `ReactNode` | — |
+| sx | خصائص التخطيط السريعة | `LhSxProps` | — |
+
+## إمكانية الوصول
+
+- يحمل العنصر الجذري `role="progressbar"` مع `aria-valuemin` / `aria-valuemax` / `aria-valuenow` (النسبة المئوية بعد التقييد)، بالإضافة إلى `aria-valuetext` (النص الظاهر) بحيث تعلن قارئات الشاشة قيمة ذات معنى.
+- مرِّر `label` عندما لا يصف السياق المحيط المهمة.

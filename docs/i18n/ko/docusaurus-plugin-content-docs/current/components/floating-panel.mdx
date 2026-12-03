@@ -1,0 +1,71 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import FloatingPanelBasic from '@site/demos/floating-panel/basic'
+
+# FloatingPanel
+
+스냥 앵커를 갖춘 하단 고정 패널입니다. 앵커는 숫자(px) 또는 백분율 문자열(`'40%'`)이며 `normalizeAnchors`를 통해 뷰포트 높이를 기준으로 해결됩니다(오름차순 정렬 및 중복 제거). 헤더(`contentDraggable`일 때는 콘텐츠 영역 전체)는 드래그 중 `computeDragHeight`로 포인터를 따라가고(`--dragging` 수정자가 높이 트랜지션을 비활성화), 손을 떼면 `resolveSnapIndex`로 가장 가까운 앵커에 스냅됩니다. 모든 앵커 기하·클램프·스냅은 `@lh-ui/share/core/floating-panel` 순수 함수에서 소비하므로 모든 플랫폼에서 의미가 동일합니다.
+
+- 기본 앵커는 `[60, '40%']`이고, 기본 스냅 인덱스는 `0`(가장 낮은 앵커)입니다.
+- `modelValue`가 스냅 인덱스를 제어합니다. 제공하지 않으면 컴포넌트가 자체 상태를 유지하며, `onIndexChange`는 인덱스가 실제로 변경될 때만 발생합니다. 반면 `onHeightChange`는 모든 높이(드래그 추종 값과 최종 스냅 값)를 알려줍니다.
+- 백분율 앵커는 뷰포트 크기 변경 시 다시 계산되어 회전 / 리사이즈를 따라갑니다.
+- `safeAreaInsetBottom`이 하단 안전 영역 여백을 채웁니다(기본 활성화).
+
+## 기본 사용법
+
+<DemoBlock title="FloatingPanel(기본 앵커 / 제어 인덱스 / 드래그하여 스냅)">
+  <FloatingPanelBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhFloatingPanel } from '@lh-ui/react'
+
+export default function Demo() {
+  const [index, setIndex] = useState(0)
+  return (
+    <LhFloatingPanel
+      anchors={[60, '40%']}
+      modelValue={index}
+      onIndexChange={setIndex}
+    >
+      <div style={{ padding: '4px 16px 12px' }}>面板内容</div>
+    </LhFloatingPanel>
+  )
+}
+```
+
+## 앵커와 제어
+
+앵커에는 px 숫자와 백분율 문자열을 섞어 쓸 수 있습니다. 어떤 인덱스의 최종 높이는 해결된 오름차순 px 목록에서 나오므로, `anchors={[300, 100]}`은 인덱스 `0`이 `100px`임을 뜻합니다:
+
+```tsx
+<LhFloatingPanel anchors={[100, 200, 400]} contentDraggable={false} />
+```
+
+`renderHeader`를 사용해 기본 손잡이 바를 교체할 수 있습니다(다른 플랫폼의 header 슬롯에 대응):
+
+```tsx
+<LhFloatingPanel renderHeader={() => <strong>拖我</strong>} />
+```
+
+## FloatingPanel API
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| anchors | 스냅 높이(px 숫자 또는 백분율 문자열) | `(number \| string)[]` | `[60, '40%']` |
+| modelValue | 현재 스냅 인덱스(제어; 내부 상태는 0부터 시작) | `number` | `0` |
+| contentDraggable | 콘텐츠 영역도 드래그 가능하게 만들기 | `boolean` | `true` |
+| safeAreaInsetBottom | 하단 안전 영역 여백(`--safe-area` 추가) | `boolean` | `true` |
+| disabled | 드래그 비활성화(`--disabled` 추가, 포인터 차단) | `boolean` | `false` |
+| onIndexChange | 스냅 인덱스가 실제로 변경될 때 발생 | `(index: number) => void` | — |
+| onHeightChange | 모든 높이 변경 시 발생(드래그 추종 + 스냅 확정값) | `(height: number) => void` | — |
+| renderHeader | 커스텀 헤더 콘텐츠(header 슬롯) | `() => ReactNode` | 손잡이 바 |
+| label | 접근성 이름(aria-label) | `string` | `悬浮面板 第 i / N 档` |
+| children | 패널 콘텐츠(default 슬롯) | `ReactNode` | — |
+| sx | 레이아웃 바로가기 props | `LhSxProps` | — |
+
+## 접근성
+
+- 루트 요소는 `role="region"`과 `aria-label`(`label` prop 또는 `悬浮面板 第 i / N 档` 폴백)을 가져 스크린 리더가 현재 스냅 단계를 안내합니다.
+- 비활성 상태는 `lh-floating-panel--disabled` 수정자(포인터 차단 및 불투명도 감소)로, 드래그 중 상태는 `lh-floating-panel--dragging`으로 전달됩니다.
+- 패널은 포인터 구동입니다. 헤더는 단순 드래그 핸들(버튼이 아님)이므로 키보드로 단계를 전환하려면 외부 컨트롤을 함께 사용하세요.

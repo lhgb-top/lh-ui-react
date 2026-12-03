@@ -1,0 +1,89 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SignatureBasic from '@site/demos/signature/basic'
+
+# Signature
+
+Tableta de firma basada en canvas. Los eventos de puntero (ratón / toque / lápiz) se normalizan a `LhSignaturePoint` (desplazamiento de diseño desde `canvas.getBoundingClientRect()`, escala = píxeles físicos / CSS), cada segmento se dibuja de forma incremental con `drawSmoothSegment` (suavizado de punto medio con curva de Bézier cuadrática) y el deshacer trabaja sobre instantáneas de trazos redibujadas con `redrawSnapshot`. Todo el suavizado, la desduplicación y la lógica de estado vacío se consumen de las funciones puras de `@lh-ui/share/core/signature`, por lo que la semántica es idéntica en todas las plataformas.
+
+- La altura por defecto es `200` px; el búfer del canvas se escala con `devicePixelRatio`, de modo que los trazos y las exportaciones se ven nítidos en pantallas retina.
+- `guideline` dibuja una línea base discontinua a 2/3 de la altura; `backgroundColor` rellena el canvas antes de pintar (también lo usa la exportación).
+- `eraser` cambia los trazos a la composición `destination-out` para borrar píxeles; cada trazo se desduplica (`dedupePoints`) antes de entrar en la pila de deshacer, de modo que las vibraciones no la inflan.
+- El estado vacío renderiza `lh-signature__placeholder` hasta que se confirma el primer trazo.
+
+## Uso básico
+
+<DemoBlock title="Signature (guía / deshacer / limpiar / vista previa de exportación / borrador)">
+  <SignatureBasic />
+</DemoBlock>
+
+```tsx
+import { LhSignature } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhSignature guideline height={180} penColor="#1D2129" backgroundColor="#FFFFFF" />
+      <LhSignature eraser height={120} />
+    </>
+  )
+}
+```
+
+## Devoluciones de llamada de dibujo
+
+`onStart` / `onSigning` / `onEnd` se alinean con los eventos `start` / `signing` / `end` de las demás plataformas. `onSigning` recibe cada punto normalizado, lo que resulta útil para estadísticas de trazos:
+
+```tsx
+<LhSignature
+  onStart={(point) => console.log('落笔', point)}
+  onSigning={(point) => console.log('行笔', point)}
+  onEnd={() => console.log('收笔')}
+/>
+```
+
+## API imperativa (ref)
+
+Los comandos se exponen mediante `forwardRef` + `useImperativeHandle` y funcionan tanto en forma controlada como no controlada:
+
+```tsx
+import { useRef } from 'react'
+import { LhSignature, type LhSignatureRef } from '@lh-ui/react'
+
+const ref = useRef<LhSignatureRef>(null)
+ref.current?.toDataURL('image/png') // export the canvas (type / quality passthrough)
+ref.current?.undo() // pop the last stroke and repaint
+ref.current?.clear() // clear all strokes and repaint the base layer
+ref.current?.isEmpty() // snapshot-based blank state
+```
+
+## API de Signature
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| penColor | Color del trazo (por defecto el negro del canvas) | `string` | negro del canvas |
+| lineWidth | Grosor del trazo en px | `number` | `3` |
+| backgroundColor | Relleno de fondo del canvas | `string` | transparente |
+| disabled | Deshabilita el dibujo (añade `--disabled`, bloquea los punteros) | `boolean` | `false` |
+| guideline | Línea base discontinua a 2/3 de la altura | `boolean` | `false` |
+| height | Altura del canvas en px | `number` | `200` |
+| eraser | Modo borrador (composición `destination-out`) | `boolean` | `false` |
+| onStart | Se dispara al iniciar el trazo (punto normalizado) | `(point: LhSignaturePoint) => void` | — |
+| onSigning | Se dispara por cada punto de movimiento | `(point: LhSignaturePoint) => void` | — |
+| onEnd | Se dispara cuando se confirma un trazo | `() => void` | — |
+| label | Nombre accesible (aria-label) | `string` | `签名画布` |
+| sx | Props rápidas de layout | `LhSxProps` | — |
+
+### LhSignatureRef
+
+| Method | Description | Signature |
+| --- | --- | --- |
+| toDataURL | Exporta el canvas como data URL (null cuando no hay contexto de canvas) | `(type?: string, quality?: number) => string \| null` |
+| clear | Borra todos los trazos y repinta la capa base | `() => void` |
+| undo | Deshace el último trazo (sacar de la instantánea + repintar) | `() => void` |
+| isEmpty | Estado vacío (basado en la instantánea) | `() => boolean` |
+
+## Accesibilidad
+
+- La raíz lleva `role="img"` con `aria-label` (la prop `label` o el valor por defecto `签名画布`), de modo que los lectores de pantalla anuncian la tableta.
+- El estado deshabilitado se transmite con el modificador `lh-signature--disabled` (bloqueo de puntero más opacidad reducida); el estado de borrador se transmite con el cursor `lh-signature--eraser`.
+- El dibujo es solo de puntero; si necesita equivalentes de teclado, envuelva la tableta y ofrezca botones de `undo` / `clear` (como en la demo de arriba).

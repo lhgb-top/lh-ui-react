@@ -1,0 +1,77 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import AutoCompleteBasic from '@site/demos/autocomplete/basic'
+import AutoCompleteFeatures from '@site/demos/autocomplete/features'
+
+# AutoComplete 자동 완성
+
+입력창 + 제안 드롭다운. 입력 시 후보를 필터링하고 선택 시 입력창을 채웁니다.
+
+## 기본 사용법
+
+<DemoBlock title="기본 사용법">
+  <AutoCompleteBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhAutoComplete } from '@lh-ui/react'
+
+const options = [
+  { label: '수묵', value: 'ink' },
+  { label: '공필', value: 'fine-brush' },
+]
+
+export default function Demo() {
+  const [selected, setSelected] = useState('')
+  return (
+    <LhAutoComplete
+      options={options}
+      placeholder="화풍 입력"
+      onSelect={(option) => setSelected(option.label)}
+    />
+  )
+}
+```
+
+## 트리거와 지우기
+
+<DemoBlock title="트리거와 지우기">
+  <AutoCompleteFeatures />
+</DemoBlock>
+
+## AutoComplete Props
+
+| 속성 | 설명 | 타입 | 값 | 기본값 |
+| --- | --- | --- | --- | --- |
+| options | 제안 옵션 | `AutocompleteOption[]` | — | `[]` |
+| value | 입력값 (제어) | `string` | — | — |
+| defaultValue | 기본 입력값 (비제어) | `string` | — | — |
+| onValueChange | 입력값 변화 콜백 | `(value: string) => void` | — | — |
+| onSelect | 제안 선택 콜백 | `(option: AutocompleteOption) => void` | — | — |
+| filter | 필터 동작 사용자 정의 (대소문자 / trim / 커스텀 matcher) | `AutocompleteFilterOptions` | — | 包含匹配，大小写不敏感 |
+| trigger | 열기 트리거 | `'input' \| 'focus'` | — | `'input'` |
+| clearable | 지우기 버튼 | `boolean` | — | `false` |
+| disabled | 비활성화 | `boolean` | — | `false` |
+| size | 크기 | `'large' \| 'middle' \| 'small'` | — | 跟随 ConfigProvider |
+| placement | 드롭다운 위치 | `'bottom-start' \| 'bottom-end' \| 'top-start' \| 'top-end'` | — | `'bottom-start'` |
+| name | 네이티브 폼 이름 (숨겨진 input) | `string` | — | — |
+| placeholder / ariaLabel / prefixIcon / sx | 공통 속성 | — | — | — |
+
+`AutocompleteOption`: `{ label: string; value?: string | number; disabled?: boolean }`. `value`가 없으면 `label`로 대체됩니다.
+
+## AutoComplete 이벤트
+
+| 이벤트 | 설명 | 콜백 | Vue 대응 |
+| --- | --- | --- | --- |
+| onValueChange | 입력값 변화 | `(value: string) => void` | `@input` |
+| onSelect | 제안 선택 | `(option: AutocompleteOption) => void` | `@select` |
+
+:::tip[키보드 인터랙션]
+`ArrowUp` / `ArrowDown`으로 하이라이트 이동(비활성 항목 건너뜀), `Enter`로 선택, `Esc`로 닫습니다. 트리거는 APG combobox 패턴에 따라 `role="combobox"` + `aria-expanded` + `aria-controls` + `aria-activedescendant`를 출력합니다.
+:::
+
+## 스타일
+
+```ts
+import '@lh-ui/react/style/autocomplete'
+```

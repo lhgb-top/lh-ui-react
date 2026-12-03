@@ -1,0 +1,68 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CircleProgressBasic from '@site/demos/circle-progress/basic'
+
+# CircleProgress
+
+環形プログレスインジケーター：インライン SVG（`viewBox 0 0 size size`）を描画し、トラック円（`lh-circle-progress__track`）と進度円（`lh-circle-progress__arc`）の `stroke-dasharray` で充填率を表します。幾何計算・クランプ・色の正規化・テキスト整形はすべて `@lh-ui/share/core/circle-progress` の純関数を消費するため、全端でセマンティクスが完全に一致します。
+
+- `modelValue` は `[0, 100]` にクランプされます（範囲外でもエラーになりません）。
+- `startAngle` は時計の考え方を採用：`0` = 12 時方向、時計回りを正とします。SVG のデフォルト起筆点（3 時方向）は、svg 要素のインライン `rotate(startAngle - 90deg)` 変換で補正されます。
+- `clockwise` はデフォルト `true`。`false` の場合は同じインライン変換に `scaleX(-1)` を追加し、同一の原点から反時計回りに描画します。
+- `color` は単色または配列を受け取ります。要素数 2 以上の配列は `defs > linearGradient` を描画し（id は `React.useId()` で生成・インスタンスごとに一意）、進度円は `stroke="url(#id)"` で参照します。
+
+## 基本的な使い方
+
+<DemoBlock title="CircleProgress（デフォルト / グラデーション / 反時計回り / 開始角度 / カスタム書式 / テキストなし）">
+  <CircleProgressBasic />
+</DemoBlock>
+
+```tsx
+import { LhCircleProgress } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhCircleProgress modelValue={70} />
+      <LhCircleProgress modelValue={100} color="#E4007E" />
+      <LhCircleProgress modelValue={60} color={['#2B4C7C', '#E4007E']} size={80} />
+      <LhCircleProgress modelValue={50} clockwise={false} startAngle={90} />
+      <LhCircleProgress modelValue={88} format={(v) => `${v} 分`} />
+      <LhCircleProgress modelValue={40} showText={false} />
+    </>
+  )
+}
+```
+
+## カスタムテキスト
+
+デフォルトでは中心に四捨五入されたパーセントを表示します（`formatCircleText` 経由）。`format` がテキスト内容を置き換え、`children` はデフォルトテキストを完全に上書きします（他端のデフォルトスロット意味論と整合）:
+
+```tsx
+<LhCircleProgress modelValue={42} format={(v) => `${v} / 100 分`} />
+<LhCircleProgress modelValue={50}>
+  <em className="my-text">自定义</em>
+</LhCircleProgress>
+```
+
+## CircleProgress API
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| modelValue | 進度パーセント 0-100（クランプ付き、デフォルト 0） | `number` | `0` |
+| size | 環の直径 px | `number` | `120` |
+| strokeWidth | 線の太さ px | `number` | `6` |
+| color | 進度色: 単色または配列（要素 2 以上でグラデーション） | `string | string[]` | テーマトークン |
+| trackColor | トラック色（未指定時はトークン） | `string` | テーマトークン |
+| clockwise | 時計回り（false は svg 変換に scaleX(-1) を追加） | `boolean` | `true` |
+| startAngle | 開始角度（度、0 = 12 時方向、時計回りを正） | `number` | `0` |
+| showText | デフォルトのパーセントテキストを表示 | `boolean` | `true` |
+| format | テキスト整形（クランプ後のパーセントを受取） | `(percentage: number) => string` | 四捨五入 `%` |
+| linecap | 線の端の形状 | `'butt' | 'round' | 'square'` | `'round'` |
+| label | アクセシビリティ名（aria-label） | `string` | — |
+| children | デフォルトテキストを上書き（デフォルトスロット意味論） | `ReactNode` | — |
+| sx | レイアウト用ショートハンド props | `LhSxProps` | — |
+
+## アクセシビリティ
+
+- ルート要素は `role="progressbar"` と `aria-valuemin` / `aria-valuemax` / `aria-valuenow`（クランプ後のパーセント）を持ち、さらに `aria-valuetext`（描画テキスト）を付加するため、スクリーンリーダーが意味のある値を読み上げます。
+- 周辺の文脈でタスクが説明されていない場合は `label` を指定してください。

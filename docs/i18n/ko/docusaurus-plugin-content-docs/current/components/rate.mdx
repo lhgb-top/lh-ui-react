@@ -1,0 +1,56 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import RateBasic from '@site/demos/rate/basic'
+
+# Rate 별점
+
+별점 평가: 읽기 전용 표시 / 대화형 평가 / 반 별 / 사용자 지정 문자와 개수.
+
+## 기본 사용법
+
+<DemoBlock title="기본 사용법">
+  <RateBasic />
+</DemoBlock>
+
+첫 번째 줄은 대화형 평가입니다. 두 번째 줄은 `allowHalf`로 반 별을 활성화(왼쪽 반 클릭 시 0.5)하고, `readonly`로 읽기 전용 표시와 함께 `showScore`로 점수 텍스트를 출력합니다. 세 번째 줄은 `max`로 별 개수, `disabled`로 상호작용 비활성화, `character`로 평가 기호를 사용자 지정합니다.
+
+```tsx
+import { useState } from 'react'
+import { LhRate } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState(3)
+
+  return <LhRate value={value} onChange={setValue} />
+}
+```
+
+## LhRate Props
+
+| 속성 | 설명 | 타입 | 선택 값 | 기본값 |
+| --- | --- | --- | --- | --- |
+| value | 제어되는 평가 값 | `number` | — | — |
+| defaultValue | 비제어 기본 평가 값 | `number` | — | `0` |
+| max | 별 개수 상한 | `number` | — | `5` |
+| allowHalf | 반 별 허용 | `boolean` | — | `false` |
+| readonly | 읽기 전용(스크린 리더용 별 텍스트 출력) | `boolean` | — | `false` |
+| disabled | 비활성화 | `boolean` | — | `false` |
+| character | 사용자 지정 문자 | `string` | — | `★` |
+| showScore | 점수 텍스트 표시 | `boolean` | — | `false` |
+| scoreTemplate | 점수 템플릿(`{n}` 플레이스홀더) | `string` | — | locale의 `rate.stars` |
+| sx | 빠른 레이아웃 속성 | `SxProps` | — | — |
+
+## LhRate 이벤트
+
+| 이벤트 | 설명 | 콜백 시그니처 | Vue 대응 |
+| --- | --- | --- | --- |
+| onChange | 평가 값 변화(클릭과 키보드 작동 모두에서 발생) | `(value: number) => void` | `@update:modelValue` / `@change` |
+
+:::tip[접근성]
+대화형 모드는 `role="radiogroup"`이며 각 별은 실제로 포커스 가능한 버튼입니다(roving tabindex): 방향키로 평가 조정(반 별 모드는 0.5 단위), Home으로 0, End로 최댓값. 읽기 전용 모드는 `role="img"` + `aria-label`(예: 「4.5 별」)을 스크린 리더용으로 출력합니다.
+:::
+
+## 스타일
+
+```ts
+import '@lh-ui/react/style/rate'
+```

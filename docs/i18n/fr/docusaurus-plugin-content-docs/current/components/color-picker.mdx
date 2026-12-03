@@ -1,0 +1,65 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ColorPickerBasic from '@site/demos/color-picker/basic'
+
+# ColorPicker Sélecteur de couleurs
+
+Sélecteur de couleurs à panneau HSV : planche saturation / valeur + curseurs teinte / alpha + saisie hex / rgb + palette prédéfinie.
+
+## Utilisation de base
+
+<DemoBlock title="Utilisation de base">
+  <ColorPickerBasic />
+</DemoBlock>
+
+```tsx
+import { LhColorPicker } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhColorPicker
+      defaultValue="#2B4C7C"
+      predefine={['#2B4C7C', '#8C2F3B', '#3B6E4F']}
+      showAlpha
+      clearable
+    />
+  )
+}
+```
+
+## ColorPicker Props
+
+| Propriété | Description | Type | Options | Défaut |
+| --- | --- | --- | --- | --- |
+| value / defaultValue | Valeur de couleur (contrôlée / non contrôlée, chaîne hex ou rgb()) | `string` | — | — |
+| onChange | Changement de couleur (la sortie suit `format`) | `(value: string) => void` | — | — |
+| onClear | Bouton Effacer cliqué (déclenché à la vidange) | `() => void` | — | — |
+| format | Format de sortie | `LhColorFormat` | `'hex' \| 'rgb'` | `'hex'` |
+| showAlpha | Canal alpha (sortie hex sur 8 chiffres / rgba()) | `boolean` | — | `false` |
+| predefine | Palette prédéfinie | `string[]` | — | — |
+| size | Taille | `LhComponentSize` | `'small' \| 'medium' \| 'large'` | `'medium'` |
+| disabled | Désactivé | `boolean` | — | `false` |
+| clearable | Bouton Effacer (vider) | `boolean` | — | `false` |
+| placeholder | Texte indicatif (valeur vide) | `string` | — | `''` |
+| ariaLabel | Nom accessible (repli sur le pack de langue `colorPicker.label`) | `string` | — | — |
+| sx | Propriétés de mise en page rapide | `SxProps` | — | — |
+
+## Ref (LhColorPickerInstance)
+
+| Méthode | Description |
+| --- | --- |
+| open() | Ouvre le panneau |
+| close() | Ferme le panneau |
+
+:::tip[Détails d'interaction]
+Le déclencheur s'ouvre et se ferme avec Entrée / Space, et se ferme avec Échap ; les curseurs suivent la sémantique APG slider (flèches pour les pas, Shift pour les grands pas) ; le panneau est porté vers le body et positionné par useLhPopper (retournement / recadrage), et les événements clavier du panneau ne remontent pas au déclencheur.
+:::
+
+:::tip[Normalisation du format]
+Les valeurs de sortie sont normalisées en hex / rgba() minuscules ; en cas d'échec d'analyse, la saisie revient à la valeur affichée actuelle et aucune valeur invalide n'est jamais émise.
+:::
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/color-picker'
+```

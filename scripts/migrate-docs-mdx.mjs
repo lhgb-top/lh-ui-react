@@ -10,7 +10,7 @@
  * 迁移完成后即可删除本脚本。
  */
 import { readFileSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs'
-import { resolve, dirname, join } from 'node:path'
+import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))

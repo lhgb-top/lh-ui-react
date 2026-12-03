@@ -1,0 +1,60 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import StatisticBasic from '@site/demos/statistic/basic'
+
+# Statistic 統計数値
+
+統計数値を表示するコンポーネント。小数精度・千位区切り・前後修飾に対応します。
+
+## 基本的な使い方
+
+<DemoBlock title="基本的な使い方">
+  <StatisticBasic />
+</DemoBlock>
+
+```tsx
+import { LhStatistic } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhStatistic title="アクティブユーザー" value={98800} />
+      <LhStatistic title="成約金額" value={12600.5} precision={2} prefix="¥" />
+      <LhStatistic title="累計閲覧数" value="99999999999999999999" separator=" " />
+      <LhStatistic title="達成率" value={87} suffix="%" />
+    </>
+  )
+}
+```
+
+## Statistic Props
+
+| Prop | 説明 | 型 | 指定可能値 | デフォルト |
+| --- | --- | --- | --- | --- |
+| title | 数値のキャプション（数値の上に表示） | `ReactNode` | — | — |
+| value | 統計数値。文字列なら超大数や符号付きテキストを扱える | `string \| number` | — | — |
+| precision | 小数の桁数（内部で浄化されるため、不正な値でもエラーにならない） | `number` | — | `0` |
+| separator | 千位区切り文字。空文字で区切りを無効化 | `string` | — | `','` |
+| prefix | 数値の接頭辞（通貨記号など） | `ReactNode` | — | — |
+| suffix | 数値の接尾辞（単位など） | `ReactNode` | — | — |
+| sx | レイアウト省略記法 | `SxProps` | — | — |
+
+:::tip[Vue 版との対応]
+`value` / `precision` / `separator` は lh-ui-plus の `LhStatistic` と同名同義です。React には
+スロットがないため、plus の `#title` / `#prefix` / `#suffix` スロットは同名の ReactNode props になります。
+:::
+
+:::tip[超大数と非有限値]
+`value` に文字列を渡すと `Number.MAX_SAFE_INTEGER` を超える超大数を扱えます。内部は
+完全に文字列ベースのフォーマット処理なので、精度も千位区切りも失われません。
+`NaN` / `Infinity` などの非有限数はそのまま表示されます。
+:::
+
+:::tip[アクセシビリティ]
+数値要素は `aria-live="polite"` を持ち、数値の更新時にスクリーンリーダーが自動的に読み上げます。
+:::
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/statistic'
+```

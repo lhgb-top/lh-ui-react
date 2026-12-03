@@ -1,0 +1,59 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ResultBasic from '@site/demos/result/basic'
+
+# Result 結果ページ
+
+操作結果のフィードバックページ：ステータスがアイコンと配色を決め、サブタイトルとアクション領域を付けられます。
+
+## 基本的な使い方
+
+<DemoBlock title="基本的な使い方">
+  <ResultBasic />
+</DemoBlock>
+
+```tsx
+import { LhResult, LhButton } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhResult
+        status="success"
+        title="送信しました"
+        subTitle="予定どおりに納品され、重要ファイルをアーカイブしました。"
+      />
+      <LhResult
+        status="warning"
+        title="警告"
+        extra={<LhButton type="primary">再読み込み</LhButton>}
+      />
+    </>
+  )
+}
+```
+
+## Result Props
+
+| プロパティ | 説明 | 型 | 選択肢 | デフォルト |
+| --- | --- | --- | --- | --- |
+| status | 結果ステータス（アイコンと配色を決定） | `LhResultStatus` | `'success' \| 'warning' \| 'info' \| 'error'` | `'info'` |
+| icon | カスタムアイコン名（既定アイコンを上書き；空文字列=アイコンなし） | `string` | LhIcon セット | — |
+| iconSize | アイコンサイズ（LhIcon に渡す） | `string \| number` | — | `64` |
+| title | タイトル | `ReactNode` | — | — |
+| subTitle | サブタイトル（指定時のみ描画） | `ReactNode` | — | — |
+| extra | 下部アクション領域（ボタンなど） | `ReactNode` | — | — |
+| sx | 簡易レイアウトプロパティ | `SxProps` | — | — |
+
+:::tip[不正ステータスのフォールバック]
+`status` が不正な場合は core のホワイトリストにより `info` に収められ、未知の `--xxx` 修飾クラスは出力されません。
+:::
+
+:::tip[アクセシビリティ]
+ルート要素は `role="status"`（控えめなアナウンスでスクリーンリーダーを妨げません）；アイコン領域は LhIcon 自身のアクセシビリティ意味論に従います。
+:::
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/result'
+```

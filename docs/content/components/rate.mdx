@@ -1,0 +1,56 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import RateBasic from '@site/demos/rate/basic'
+
+# Rate 评分
+
+星级评分：只读展示 / 交互打分 / 半星 / 自定义字符与数量。
+
+## 基础用法
+
+<DemoBlock title="基础用法">
+  <RateBasic />
+</DemoBlock>
+
+第一行为交互打分；第二行 `allowHalf` 开启半星（点击左半区计 0.5），`readonly` 只读展示并配合 `showScore` 输出分数文本；第三行 `max` 自定义星级总数、`disabled` 禁用交互、`character` 自定义评分符号。
+
+```tsx
+import { useState } from 'react'
+import { LhRate } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState(3)
+
+  return <LhRate value={value} onChange={setValue} />
+}
+```
+
+## LhRate Props
+
+| 属性 | 说明 | 类型 | 可选值 | 默认值 |
+| --- | --- | --- | --- | --- |
+| value | 受控评分 | `number` | — | — |
+| defaultValue | 非受控默认评分 | `number` | — | `0` |
+| max | 星数上限 | `number` | — | `5` |
+| allowHalf | 允许半星 | `boolean` | — | `false` |
+| readonly | 只读（输出星级文本供屏读） | `boolean` | — | `false` |
+| disabled | 禁用 | `boolean` | — | `false` |
+| character | 自定义字符 | `string` | — | `★` |
+| showScore | 显示分数文本 | `boolean` | — | `false` |
+| scoreTemplate | 分数模板（`{n}` 占位） | `string` | — | locale 的 `rate.stars` |
+| sx | 快速布局属性 | `SxProps` | — | — |
+
+## LhRate 事件
+
+| 事件 | 说明 | 回调签名 | Vue 对照 |
+| --- | --- | --- | --- |
+| onChange | 评分变化（点击与键盘操作均触发） | `(value: number) => void` | `@update:modelValue` / `@change` |
+
+:::tip[无障碍]
+交互态为 `role="radiogroup"`，每颗星是真实可聚焦按钮（roving tabindex）：方向键调分（半星模式按 0.5 步进）、Home 归零、End 打满。只读态输出 `role="img"` + `aria-label`（如「4.5 星」）供屏读。
+:::
+
+## 样式
+
+```ts
+import '@lh-ui/react/style/rate'
+```

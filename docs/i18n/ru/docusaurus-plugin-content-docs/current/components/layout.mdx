@@ -1,0 +1,80 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import LayoutBasic from '@site/demos/layout/basic'
+
+# Layout
+
+Каркас страницы: `LhLayout` плюс `LhLayoutHeader` / `LhLayoutAside` / `LhLayoutMain` / `LhLayoutFooter`. Все используют семантические теги (`header` / `aside` / `main` / `footer`), поэтому роли landmark получаются естественным образом.
+
+## Базовое использование
+
+<DemoBlock title="Верх · контент · низ">
+  <LayoutBasic />
+</DemoBlock>
+
+```tsx
+import { LhLayout, LhLayoutHeader, LhLayoutMain, LhLayoutFooter } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhLayout direction="vertical">
+      <LhLayoutHeader>Шапка</LhLayoutHeader>
+      <LhLayoutMain>Область контента</LhLayoutMain>
+      <LhLayoutFooter>Подвал</LhLayoutFooter>
+    </LhLayout>
+  )
+}
+```
+
+## Макет с боковой панелью
+
+`direction` явно управляет направлением компоновки дочерних элементов: `horizontal` в ряд (по умолчанию) или `vertical` стопкой. При наличии `LhLayoutAside` родитель автоматически переключается на вертикальное направление (шапка сверху, боковая панель и контент в ряд).
+
+```tsx
+import {
+  LhLayout,
+  LhLayoutHeader,
+  LhLayoutAside,
+  LhLayoutMain,
+  LhLayoutFooter,
+} from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhLayout direction="vertical">
+      <LhLayoutHeader>Шапка</LhLayoutHeader>
+      <LhLayout>
+        <LhLayoutAside width={140} ariaLabel="Боковая навигация">
+          Боковая панель
+        </LhLayoutAside>
+        <LhLayoutMain>Область контента</LhLayoutMain>
+      </LhLayout>
+      <LhLayoutFooter>Подвал</LhLayoutFooter>
+    </LhLayout>
+  )
+}
+```
+
+## LhLayout Props
+
+| Свойство | Описание | Тип | Варианты | По умолчанию |
+| --- | --- | --- | --- | --- |
+| direction | Направление компоновки (с Aside — автоматически vertical) | `'horizontal' \| 'vertical'` | — | `'horizontal'` |
+| sx | Быстрые свойства компоновки | `SxProps` | — | — |
+
+## LhLayoutAside Props
+
+| Свойство | Описание | Тип | Варианты | По умолчанию |
+| --- | --- | --- | --- | --- |
+| width | Ширина боковой панели | `number \| string` | — | — |
+| ariaLabel | Имя для доступности (именование landmark) | `string` | — | — |
+| sx | Быстрые свойства компоновки | `SxProps` | — | — |
+
+:::tip[Доступность]
+Семантические теги напрямую соответствуют ролям landmark (`header` / `main` / `footer` / `aside`) без дополнительного ARIA; при нескольких `aside` рекомендуется различать их через `ariaLabel` (например, «Боковая навигация», «Похожие ссылки»).
+:::
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/layout'
+```

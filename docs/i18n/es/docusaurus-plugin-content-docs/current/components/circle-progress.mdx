@@ -1,0 +1,68 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CircleProgressBasic from '@site/demos/circle-progress/basic'
+
+# CircleProgress
+
+Indicador de progreso circular: renderiza un SVG en línea (`viewBox 0 0 size size`) con un círculo de pista (`lh-circle-progress__track`) y un círculo de arco (`lh-circle-progress__arc`) cuyo `stroke-dasharray` controla la proporción rellenada. Toda la geometría, el limitado, la normalización de colores y el formato del texto se consumen de las funciones puras de `@lh-ui/share/core/circle-progress`, por lo que la semántica es idéntica en todas las plataformas.
+
+- `modelValue` se limita a `[0, 100]` (sin errores para valores fuera de rango).
+- `startAngle` usa la convención del reloj: `0` = las 12 en punto, positivo en sentido horario. El punto de partida por defecto de SVG (las 3 en punto) se compensa con una transformación en línea `rotate(startAngle - 90deg)` en el elemento svg.
+- `clockwise` por defecto es `true`; con `false` se añade `scaleX(-1)` a la misma transformación en línea para que el arco se trace en sentido antihorario desde el mismo origen.
+- `color` acepta un solo color o un arreglo; los arreglos con 2 o más entradas renderizan un `defs > linearGradient` (id generado con `React.useId()`, único por instancia) y el arco lo referencia mediante `stroke="url(#id)"`.
+
+## Uso básico
+
+<DemoBlock title="CircleProgress (predeterminado / degradado / antihorario / ángulo inicial / formato personalizado / sin texto)">
+  <CircleProgressBasic />
+</DemoBlock>
+
+```tsx
+import { LhCircleProgress } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhCircleProgress modelValue={70} />
+      <LhCircleProgress modelValue={100} color="#E4007E" />
+      <LhCircleProgress modelValue={60} color={['#2B4C7C', '#E4007E']} size={80} />
+      <LhCircleProgress modelValue={50} clockwise={false} startAngle={90} />
+      <LhCircleProgress modelValue={88} format={(v) => `${v} 分`} />
+      <LhCircleProgress modelValue={40} showText={false} />
+    </>
+  )
+}
+```
+
+## Texto personalizado
+
+Por defecto, el centro muestra el porcentaje redondeado (vía `formatCircleText`). `format` sustituye el contenido del texto, y `children` anula por completo el texto predeterminado (alineado con la semántica del slot por defecto de otras plataformas):
+
+```tsx
+<LhCircleProgress modelValue={42} format={(v) => `${v} / 100 分`} />
+<LhCircleProgress modelValue={50}>
+  <em className="my-text">自定义</em>
+</LhCircleProgress>
+```
+
+## CircleProgress API
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| modelValue | Porcentaje de progreso 0-100 (limitado; por defecto 0) | `number` | `0` |
+| size | Diámetro del anillo en px | `number` | `120` |
+| strokeWidth | Ancho del trazo en px | `number` | `6` |
+| color | Color de progreso: un color o un arreglo (2+ entradas renderizan un degradado) | `string | string[]` | token del tema |
+| trackColor | Color de la pista (por defecto el token de pista) | `string` | token del tema |
+| clockwise | Sentido horario (false añade `scaleX(-1)` a la transformación del svg) | `boolean` | `true` |
+| startAngle | Ángulo inicial en grados (0 = 12 en punto, horario positivo) | `number` | `0` |
+| showText | Muestra el texto de porcentaje predeterminado | `boolean` | `true` |
+| format | Formateador del texto (recibe el porcentaje limitado) | `(percentage: number) => string` | redondeado `%` |
+| linecap | Forma del extremo del trazo | `'butt' | 'round' | 'square'` | `'round'` |
+| label | Nombre accesible (aria-label) | `string` | — |
+| children | Anula el texto predeterminado (semántica del slot por defecto) | `ReactNode` | — |
+| sx | Props rápidas de diseño | `LhSxProps` | — |
+
+## Accesibilidad
+
+- La raíz lleva `role="progressbar"` con `aria-valuemin` / `aria-valuemax` / `aria-valuenow` (el porcentaje limitado), además de `aria-valuetext` (el texto renderizado) para que los lectores de pantalla anuncien un valor con sentido.
+- Proporciona `label` cuando el contexto circundante no describe la tarea.

@@ -71,7 +71,7 @@ export default function Demo() {
 | model | Objet de données du formulaire (requis) | `Record<string, unknown>` | — |
 | rules | Règles de validation, indexées par nom de champ | `Record<string, LhFormRule[]>` | — |
 | labelWidth | Largeur des libellés | `string \| number` | — |
-| labelPosition | Position des libellés | `'left' \| 'right' \| 'top'` | `'right'` |
+| labelPosition | Position des libellés (left / right = alignement du texte du libellé placé à gauche du contrôle ; top = au-dessus ; bottom = libellé sous le contrôle) | `'left' \| 'right' \| 'top' \| 'bottom'` | `'right'` |
 | inline | Mise en page en ligne | `boolean` | `false` |
 | disabled | Désactive tous les enfants | `boolean` | `false` |
 | size | Taille des enfants | `'large' \| 'middle' \| 'small'` | Selon ConfigProvider |

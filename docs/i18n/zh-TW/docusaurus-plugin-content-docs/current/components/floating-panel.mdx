@@ -1,0 +1,71 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import FloatingPanelBasic from '@site/demos/floating-panel/basic'
+
+# FloatingPanel
+
+固定底部的懸浮面板，具備吸附錨點。錨點為數值（px）或百分比字串（`'40%'`），經 `normalizeAnchors` 依視口高度換算（升序排序並去重）。頭部（或 `contentDraggable` 時的整個內容區）拖曳期間以 `computeDragHeight` 跟手（`--dragging` 修飾關閉高度過渡），鬆手後經 `resolveSnapIndex` 吸附到最近錨點。所有錨點幾何、鉗制與吸附邏輯皆消費 `@lh-ui/share/core/floating-panel` 純函式，因此各端語意完全一致。
+
+- 預設錨點為 `[60, '40%']`；預設吸附檔位為 `0`（最低錨點）。
+- `modelValue` 控制吸附檔位。未傳時元件維持自身內部狀態；`onIndexChange` 僅在檔位實際變化時觸發，而 `onHeightChange` 回報每個高度（拖曳跟手值與最終吸附值）。
+- 百分比錨點在視口變化時重新換算，面板跟隨旋轉 / 調整尺寸。
+- `safeAreaInsetBottom` 為底部安全區留白（預設開啟）。
+
+## 基本用法
+
+<DemoBlock title="FloatingPanel（預設錨點 / 受控檔位 / 拖曳吸附）">
+  <FloatingPanelBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhFloatingPanel } from '@lh-ui/react'
+
+export default function Demo() {
+  const [index, setIndex] = useState(0)
+  return (
+    <LhFloatingPanel
+      anchors={[60, '40%']}
+      modelValue={index}
+      onIndexChange={setIndex}
+    >
+      <div style={{ padding: '4px 16px 12px' }}>面板内容</div>
+    </LhFloatingPanel>
+  )
+}
+```
+
+## 錨點與控制
+
+錨點可混合 px 數值與百分比字串；某檄位的最終高度取自換算後的升序 px 清單，因此 `anchors={[300, 100]}` 表示檔位 `0` 為 `100px`：
+
+```tsx
+<LhFloatingPanel anchors={[100, 200, 400]} contentDraggable={false} />
+```
+
+使用 `renderHeader` 取代預設把手條（對齊其他端的 header 插槽）：
+
+```tsx
+<LhFloatingPanel renderHeader={() => <strong>拖我</strong>} />
+```
+
+## FloatingPanel API
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| anchors | 吸附高度（px 數值或百分比字串） | `(number \| string)[]` | `[60, '40%']` |
+| modelValue | 當前吸附檔位（受控；內部狀態從 0 起步） | `number` | `0` |
+| contentDraggable | 內容區是否可一併拖曳 | `boolean` | `true` |
+| safeAreaInsetBottom | 底部安全區留白（加 `--safe-area`） | `boolean` | `true` |
+| disabled | 停用拖曳（加 `--disabled`，阻擋指標） | `boolean` | `false` |
+| onIndexChange | 吸附檔位實際變化時觸發 | `(index: number) => void` | — |
+| onHeightChange | 每次高度變化時觸發（拖曳跟手 + 吸附終值） | `(height: number) => void` | — |
+| renderHeader | 自訂頭部內容（header 插槽） | `() => ReactNode` | 把手條 |
+| label | 無障礙名稱（aria-label） | `string` | `悬浮面板 第 i / N 档` |
+| children | 面板內容（default 插槽） | `ReactNode` | — |
+| sx | 快速版面屬性 | `LhSxProps` | — |
+
+## 無障礙
+
+- 根節點帶有 `role="region"` 與 `aria-label`（`label` 屬性或 `悬浮面板 第 i / N 档` 兜底），螢幕閱讀器可朗讀當前吸附檔位。
+- 停用態由 `lh-floating-panel--disabled` 修飾傳達（阻擋指標並降低不透明度）；拖曳中由 `lh-floating-panel--dragging` 傳達。
+- 面板由指標驅動；頭部僅為拖曳把手（非按鈕），若需鍵盤切換檔位請搭配外部控制項。

@@ -1,0 +1,62 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import HighlightBasic from '@site/demos/highlight/basic'
+
+# Highlight
+
+Resaltado de palabras clave: divide el contenido en segmentos plano / coincidente mediante `splitByKeywords` de `@lh-ui/share/core/highlight` (insensible a mayúsculas por defecto, la coincidencia más larga gana para palabras solapadas, caracteres regex escapados) y renderiza los aciertos como `<mark class="lh-highlight__mark">`. Toda la lógica se consume desde `@lh-ui/share/core/highlight`, por lo que la semántica de segmentación es idéntica en todas las plataformas.
+
+## Uso básico
+
+<DemoBlock title="Highlight (una palabra clave / varias / sensible a mayúsculas / truncamiento)">
+  <HighlightBasic />
+</DemoBlock>
+
+```tsx
+import { LhHighlight } from '@lh-ui/react'
+
+const content = 'lh-ui 是一个跨端组件库家族，双血脉架构，八仓齐发'
+
+export default function Demo() {
+  return (
+    <>
+      <LhHighlight content={content} keywords="跨端" />
+      <LhHighlight content={content} keywords={['lh-ui', '家族', '不存在']} />
+      <LhHighlight content={content} keywords="LH-UI" caseSensitive />
+      <LhHighlight content={content} keywords="双血脉" maxLength={16} />
+    </>
+  )
+}
+```
+
+## Renderizado personalizado de aciertos
+
+`renderMark` toma el control de los segmentos coincidentes (el `<mark>` por defecto no se renderiza para esos segmentos) y recibe el `LhHighlightSegment` agnóstico de framework (`text` / `hit` / `keyword` / `index`):
+
+```tsx
+<LhHighlight
+  content={content}
+  keywords="跨端"
+  renderMark={(segment) => <em className="my-hit">{segment.text}</em>}
+/>
+```
+
+`highlightClass` / `highlightStyle` añaden una clase / cadena de estilo en línea al `<mark>` por defecto en lugar de reemplazarlo.
+
+## API de Highlight
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| content | Contenido de texto (obligatorio) | `string` | — |
+| keywords | Palabra(s) clave a resaltar; la coincidencia más larga gana para solapamientos | `string | string[]` | — |
+| caseSensitive | Coincidencia sensible a mayúsculas (por defecto: insensible) | `boolean` | — |
+| highlightClass | Clase extra añadida al elemento mark | `string` | — |
+| highlightStyle | Cadena de estilo en línea para el elemento mark | `string` | — |
+| maxLength | Trunca el contenido a esta longitud (añade `…`) antes de dividir | `number` | — |
+| highlightLabel | Nombre de accesibilidad (por defecto: resumen de 40 caracteres del contenido) | `string` | — |
+| renderMark | Renderizador personalizado de segmentos coincidentes (reemplaza el mark por defecto) | `(segment: LhHighlightSegment) => ReactNode` | — |
+| sx | Props de diseño rápido | `LhSxProps` | — |
+
+## Accesibilidad
+
+- La raíz lleva `aria-label` (`highlightLabel` si se proporciona; de lo contrario, los primeros 40 caracteres del contenido).
+- Los segmentos coincidentes usan el elemento nativo `<mark>`, por lo que los lectores de pantalla los anuncian como resaltados.

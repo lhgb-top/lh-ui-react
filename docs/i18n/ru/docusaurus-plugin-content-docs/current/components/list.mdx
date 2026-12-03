@@ -1,0 +1,99 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ListBasic from '@site/demos/list/basic'
+
+# List
+
+Бесконечный список с загрузкой при достижении низа: обнаружение низа
+(scrollTop + clientHeight ≥ scrollHeight - offset) и конечный автомат
+(idle → loading → finished / error) полностью потребляются из
+`@lh-ui/share/core/list`; ближайший прокручиваемый предок определяется
+автоматически (с откатом на окно), по одной проверке на кадр через rAF.
+Индикатор загрузки переиспользует компонент Spinner; повторная попытка в
+нижнем колонтитуле ошибки выполняет обратную запись через onErrorChange(false)
+и повторно запускает onLoad.
+
+## Базовое использование
+
+<DemoBlock title="Загрузка при достижении низа (с повтором при ошибке)">
+  <ListBasic />
+</DemoBlock>
+
+```tsx
+import { useCallback, useState } from 'react'
+import { LhList } from '@lh-ui/react'
+
+export default function Demo() {
+  const [items, setItems] = useState<number[]>([])
+  const [loading, setLoading] = useState(false)
+  const [finished, setFinished] = useState(false)
+  const [error, setError] = useState(false)
+
+  const fetchPage = useCallback(() => {
+    setLoading(true)
+    setTimeout(() => {
+      setLoading(false)
+      setError(false)
+      setItems((prev) => {
+        const next = Array.from({ length: 8 }, (_, i) => prev.length + i + 1)
+        if (prev.length + next.length >= 20) setFinished(true)
+        return [...prev, ...next]
+      })
+    }, 600)
+  }, [])
+
+  return (
+    <div style={{ maxHeight: 240, overflowY: 'auto' }}>
+      <LhList
+        loading={loading}
+        finished={finished}
+        error={error}
+        emptyText="Заказов пока нет"
+        onLoad={fetchPage}
+        onErrorChange={setError}
+      >
+        {items.map((item) => (
+          <div key={item} style={{ padding: '10px 0' }}>{`Заказ ${item}`}</div>
+        ))}
+      </LhList>
+    </div>
+  )
+}
+```
+
+## API List
+
+### Props
+
+| Имя | Описание | Тип | По умолчанию |
+| --- | --- | --- | --- |
+| loading | Загрузка (true перед запросом, false по завершении) | `boolean` | `false` |
+| finished | Больше нет данных (подвал выводит текст локали или finishedSlot) | `boolean` | `false` |
+| error | Ошибка загрузки (подвал выводит точку повторной попытки) | `boolean` | `false` |
+| offset | Расстояние до низа, запускающее загрузку (px) | `number` | `100` |
+| immediateCheck | Выполнить одну проверку низа сразу после монтирования | `boolean` | `true` |
+| emptyText | Текст пустого состояния (выводится при завершении без содержимого) | `string` | — |
+| ariaLabel | Доступное имя | `string` | — |
+| children | Содержимое списка (слот по умолчанию в plus) | `ReactNode` | — |
+| loadingSlot | Индикатор загрузки (по умолчанию Spinner; слот #loading в plus) | `ReactNode` | — |
+| finishedSlot | Зона «больше нет» (слот #finished в plus) | `ReactNode` | — |
+| errorSlot | Зона ошибки (слот #error в plus) | `ReactNode` | — |
+| emptySlot | Пустое состояние (слот #empty в plus) | `ReactNode` | — |
+| sx | Быстрые props раскладки | `LhSxProps` | — |
+
+### События
+
+| Имя | Описание | Тип |
+| --- | --- | --- |
+| onLoad | Достижение низа (обновите loading / finished после запроса; @load в plus) | `() => void` |
+| onErrorChange | Обратная запись по нажатию повтора (снимает управляемую ошибку; @update:error в plus) | `(value: boolean) => void` |
+
+### Доступность
+
+- Корневой элемент отражает загрузку через `aria-busy`; доступное имя берётся из ariaLabel
+
+### Отличия между платформами
+
+- plus / vue2: прослушивание контейнера прокрутки (ближайший прокручиваемый предок определяется автоматически), именованные слоты доступны
+- React: именованные слоты сопоставляются с props ReactNode `loadingSlot` / `finishedSlot` / `errorSlot` / `emptySlot`
+  (loading / finished / error — булевы props, с суффиксом Slot во избежание конфликтов имён)
+- uniapp / wxapp / alipay: деградация до scroll-view scrolltolower (см. документацию по каждой платформе)

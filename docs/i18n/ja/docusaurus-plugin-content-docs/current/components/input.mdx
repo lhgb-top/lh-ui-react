@@ -1,6 +1,7 @@
 import DemoBlock from '@site/src/components/DemoBlock'
 import InputBasic from '@site/demos/input/basic'
 import InputFeatures from '@site/demos/input/features'
+import InputLabelPosition from '@site/demos/input/label-position'
 
 # Input 入力フィールド
 
@@ -48,6 +49,36 @@ export default function Demo() {
 }
 ```
 
+## ラベルの位置
+
+`labelPosition` は float / top / bottom / left / right の 5 段階の位置を提供します。float（デフォルト）は
+浮動ラベルで、フォーカス時または値の入力時に左上の欠口へ浮き、値が残っている間はフォーカスを外しても
+戻りません。top / bottom は静的な上下配置、left / right はコントロールと同じ行にインライン配置され、
+`labelWidth` で固定幅を揃えられます。
+
+<DemoBlock title="ラベルの 5 段階の位置">
+  <InputLabelPosition />
+</DemoBlock>
+
+```tsx
+import { LhInput } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      {/* float（デフォルト）：浮動ラベル */}
+      <LhInput label="ユーザー名" />
+      {/* top / bottom：静的な上下 */}
+      <LhInput label="上部ラベル" labelPosition="top" />
+      <LhInput label="下部ラベル" labelPosition="bottom" />
+      {/* left / right：コントロールと同じ行にインライン、labelWidth で固定幅 */}
+      <LhInput label="左側ラベル" labelPosition="left" labelWidth={80} />
+      <LhInput label="右側ラベル" labelPosition="right" labelWidth={80} />
+    </>
+  )
+}
+```
+
 ## Input Props
 
 | プロパティ | 説明 | 型 | 使用可能な値 | デフォルト値 |
@@ -64,6 +95,8 @@ export default function Demo() {
 | showPassword | パスワードの表示切替（type が `password` の時、接尾部に目のボタンを描画。React による初出） | `boolean` | — | `false` |
 | autosize | 複数行の高さ自适应 | `boolean \| { minRows?: number; maxRows?: number }` | — | `false` |
 | label | 浮動ラベル | `string` | — | — |
+| labelPosition | ラベルの位置：float=浮動ラベル（フォーカス時 / 値がある時に左上の欠口へ浮き、値が残っている間は失焦しても戻らない）；top / bottom=静的な上下；left / right=コントロールと同じ行にインライン | `'float' \| 'top' \| 'left' \| 'right' \| 'bottom'` | — | `'float'` |
+| labelWidth | ラベルの固定幅（left / right のみ有効。数値は px、文字列はそのまま） | `string \| number` | — | — |
 | prefixIcon / suffixIcon | 前後の接頭 / 接尾アイコン | `LhIconName` | — | — |
 | size | サイズ | `'large' \| 'middle' \| 'small'` | — | ConfigProvider に準拠 |
 | name | ネイティブ name 属性 | `string` | — | — |

@@ -15,6 +15,7 @@
  */
 import Link from '@docusaurus/Link'
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext'
+import useBaseUrl from '@docusaurus/useBaseUrl'
 import { translate } from '@docusaurus/Translate'
 import Layout from '@theme/Layout'
 
@@ -79,6 +80,12 @@ function Hero() {
   return (
     <header className={styles.heroBanner}>
       <div className="container">
+        {/* 家族统一横幅（logo-banner.png，static 根，useBaseUrl 自动补 baseUrl） */}
+        <img
+          className={styles.heroBannerImage}
+          src={useBaseUrl('/logo-banner.png')}
+          alt="lh-ui 品牌横幅"
+        />
         <h1 className={styles.heroTitle}>{siteConfig.title}</h1>
         <p className={styles.heroTagline}>
           {translate({ id: 'homepage.hero.tagline', message: '企业级 React 国风组件库' })}

@@ -1,0 +1,115 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CollapseBasic from '@site/demos/collapse/basic'
+
+# Collapse 折りたたみパネル
+
+アコーディオン単一展開、制御 / 非制御、無効項目に対応したコンテンツ折りたたみグループ。APG accordion pattern に厳密に準拠します。
+
+## 基本的な使い方
+
+<DemoBlock title="基本的な使い方">
+  <CollapseBasic />
+</DemoBlock>
+
+```tsx
+import { LhCollapse, LhCollapseItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhCollapse>
+      <LhCollapseItem name="a" title="一貫性と多様性">
+        ページ全体のビジュアルとインタラクションの一貫性を保つ。
+      </LhCollapseItem>
+      <LhCollapseItem name="b" title="フィードバック">
+        操作後は明確で迅速な状態フィードバックを返す。
+      </LhCollapseItem>
+    </LhCollapse>
+  )
+}
+```
+
+## アコーディオン
+
+`accordion` で単一展開モードを有効化：同時に展開できるのは一項目のみで、もう一度クリックすると折りたたまれます（すべて閉じることも許可）。
+
+```tsx
+import { LhCollapse, LhCollapseItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhCollapse accordion>
+      <LhCollapseItem name="a" title="一つだけ開く">同時に展開できるのは一項目のみ。</LhCollapseItem>
+      <LhCollapseItem name="b" title="もう一度クリックで折りたたむ">すべて閉じることも許可。</LhCollapseItem>
+    </LhCollapse>
+  )
+}
+```
+
+## 制御展開と無効項目
+
+`value` を渡すと制御モードになります（通常モードは配列、アコーディオンモードは単一値）。`disabled` で個別のパネルを無効化します。
+
+```tsx
+import { useState } from 'react'
+import { LhCollapse, LhCollapseItem } from '@lh-ui/react'
+import type { LhCollapseKey } from '@lh-ui/react'
+
+export default function Demo() {
+  const [activeKeys, setActiveKeys] = useState<LhCollapseKey[]>(['a'])
+
+  return (
+    <LhCollapse value={activeKeys} onChange={setActiveKeys}>
+      <LhCollapseItem name="a" title="パネル A">制御コンテンツ A</LhCollapseItem>
+      <LhCollapseItem name="b" title="パネル B（無効）" disabled>無効なコンテンツ</LhCollapseItem>
+      <LhCollapseItem name="c" title="パネル C">制御コンテンツ C</LhCollapseItem>
+    </LhCollapse>
+  )
+}
+```
+
+## Collapse Props
+
+| プロパティ | 説明 | 型 | デフォルト |
+| --- | --- | --- | --- |
+| value | 現在展開中のパネル（制御；単一値または配列） | `LhCollapseKey \| LhCollapseKey[]` | — |
+| defaultValue | 現在展開中のパネル（非制御のデフォルト値） | `LhCollapseKey \| LhCollapseKey[]` | — |
+| accordion | アコーディオンモード：同時に一つだけ展開 | `boolean` | `false` |
+| sx | 簡易レイアウトプロパティ | `SxProps` | — |
+
+### CollapseItem Props
+
+| プロパティ | 説明 | 型 | デフォルト |
+| --- | --- | --- | --- |
+| name | パネルの一意識別子（展開状態のキー） | `string \| number` | — |
+| title | タイトル（ReactNode、plus の `#title` スロットを統合） | `ReactNode` | — |
+| disabled | 無効にするか | `boolean` | `false` |
+| children | パネルの内容 | `ReactNode` | — |
+
+## イベント
+
+| イベント | 説明 | コールバックシグネチャ | Vue 対応 |
+| --- | --- | --- | --- |
+| onChange | 展開パネルが変化したときに発火（通常モードはキー配列全体、アコーディオンモードは単一値、全閉時は `undefined`） | `(value: LhCollapseKey \| LhCollapseKey[]) => void` | `@change` / `v-model` |
+
+:::tip[制御 / 非制御]
+`value` を渡すと制御モード、`defaultValue` を渡すと非制御の内部状態になります。どちらのモードでも `onChange` は発火します。plus の `modelValue` v-model は React 流の `value` / `defaultValue` / `onChange` の 3 点セットに対応し、意味論は一致します。
+:::
+
+## 展開アニメーション
+
+高さのトランジションはスタイルソースの `grid-template-rows: 0fr / 1fr` 技巧で駆動されます（`lh-collapse__wrap` が `lh-collapse__item--active` に応じて行高を切替、JS による高さ計測は不要）。`prefers-reduced-motion` を尊重します。React 層はクラス名の切替のみ担当し、追加のトランジション状態機械は不要です。
+
+## アクセシビリティ
+
+APG accordion pattern に準拠：ヘッダーは実際の `<button aria-expanded aria-controls>`（`<h3>` の見出しセマンティクス内）、コンテンツ領域は `role="region"` と `aria-labelledby` を持ち、閉じた内容は `aria-hidden` でスクリーンリーダーのツリーから外れます。Enter / Space はネイティブボタンセマンティクスで切替でき、無効項目はネイティブ `disabled` でインタラクションから外れます。
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— ルート要素。`LhCollapseItem` は ref を転送しません（plus の tab-pane 形態に準拠）。
+
+## スタイル
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/collapse'
+```

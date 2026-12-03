@@ -1,0 +1,52 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SpinnerBasic from '@site/demos/spinner/basic'
+
+# Spinner 회전 그래픽
+
+진행 중인 상태를 나타내는 기본 회전 그래픽입니다. 로딩 오버레이(Loading 서비스) 내부에도 동일하게 표시됩니다.
+
+## 기본 사용법
+
+<DemoBlock title="기본 사용법">
+  <SpinnerBasic />
+</DemoBlock>
+
+```tsx
+import { LhSpinner } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhSpinner size="small" />
+      <LhSpinner size="medium" />
+      <LhSpinner size="large" />
+      <LhSpinner color="#8f9779" />
+    </>
+  )
+}
+```
+
+## Spinner Props
+
+| 속성 | 설명 | 타입 | 선택 값 | 기본값 |
+| --- | --- | --- | --- | --- |
+| size | 크기 | `'mini' \| 'small' \| 'medium' \| 'large' \| 'x-large'` | — | `'medium'` |
+| color | 회전 색상(CSS color 값, 미지정 시 currentColor 상속) | `string` | — | — |
+| sx | 빠른 레이아웃 속성 | `SxProps` | — | — |
+
+:::tip[Vue 버전과의 대응]
+`size` / `color` / `sx`는 lh-ui-plus의 `LhSpinner`와 이름·의미가 동일합니다. 그래픽 구조도
+plus 템플릿과 같습니다(svg 링 + 스트로크 애니메이션).
+:::
+
+:::tip[접근성]
+그래픽은 순수 장식이며 루트 요소에 `aria-hidden="true"`를 출력해 접근성 트리에서 제외합니다.
+진행 중 상태의 의미는 외부 컨테이너(예: `role="status"`)가 담당합니다. 회전 애니메이션은
+`prefers-reduced-motion`을 존중하여 정적인 반원으로 강등됩니다.
+:::
+
+## 스타일
+
+```ts
+import '@lh-ui/react/style/spinner'
+```

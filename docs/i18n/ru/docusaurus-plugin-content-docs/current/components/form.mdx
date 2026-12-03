@@ -71,7 +71,7 @@ export default function Demo() {
 | model | Объект данных формы (обязательный) | `Record<string, unknown>` | — |
 | rules | Правила валидации; ключи — имена полей | `Record<string, LhFormRule[]>` | — |
 | labelWidth | Ширина меток | `string \| number` | — |
-| labelPosition | Положение меток | `'left' \| 'right' \| 'top'` | `'right'` |
+| labelPosition | Положение меток (left / right = выравнивание текста метки, расположенной слева от элемента управления; top = сверху; bottom = метка под элементом управления) | `'left' \| 'right' \| 'top' \| 'bottom'` | `'right'` |
 | inline | Строчное (inline) расположение | `boolean` | `false` |
 | disabled | Отключить все дочерние элементы | `boolean` | `false` |
 | size | Размер дочерних элементов | `'large' \| 'middle' \| 'small'` | Из ConfigProvider |

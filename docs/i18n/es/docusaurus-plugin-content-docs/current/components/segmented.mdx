@@ -1,0 +1,52 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SegmentedBasic from '@site/demos/segmented/basic'
+
+# Segmented
+
+Selector segmentado para opciones mutuamente excluyentes, ideal para cambiadores de vista.
+
+## Uso básico
+
+<DemoBlock title="Uso básico">
+  <SegmentedBasic />
+</DemoBlock>
+
+La primera fila es un uso controlado que muestra el valor actual; la segunda fila usa `block` para llenar el contenedor, y `disabled: true` dentro de un objeto de opción desactiva esa opción; la tercera fila usa `disabled` para desactivar todo el grupo. Las opciones también aceptan la forma abreviada de cadena:
+
+```tsx
+import { useState } from 'react'
+import { LhSegmented } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState('list')
+
+  return <LhSegmented value={value} onChange={setValue} options={['Lista', 'Tarjeta', 'Tabla']} />
+}
+```
+
+## LhSegmented Props
+
+| Propiedad | Descripción | Tipo | Opciones | Por defecto |
+| --- | --- | --- | --- | --- |
+| value | Valor actual controlado (equivalente a modelValue de plus) | `string \| number` | — | — |
+| defaultValue | Valor por defecto no controlado | `string \| number` | — | — |
+| options | Opciones (cadena abreviada u objeto) | `LhSegmentedInput[]` | — | — |
+| disabled | Desactivar todo el grupo | `boolean` | — | `false` |
+| block | Llenar el contenedor | `boolean` | — | `false` |
+| sx | Propiedades de diseño abreviadas | `SxProps` | — | — |
+
+## Eventos de LhSegmented
+
+| Evento | Descripción | Firma del callback | Equivalente en Vue |
+| --- | --- | --- | --- |
+| onChange | Cambio de opción seleccionada (se activa por clic y por teclas de flecha) | `(value: string \| number) => void` | `@update:modelValue` / `@change` |
+
+:::tip[Accesibilidad]
+El elemento raíz es un `role="radiogroup"` y cada opción es un botón real enfocable (`role="radio"` + `aria-checked`). Con roving tabindex solo la posición con foco es alcanzable con Tab; las teclas de flecha se mueven en cuatro direcciones, saltando las opciones desactivadas y volviendo al inicio al llegar al final.
+:::
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/segmented'
+```

@@ -1,0 +1,115 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CollapseBasic from '@site/demos/collapse/basic'
+
+# Collapse Panel plegable
+
+Grupo de contenido plegable con modo acordeón de apertura única, uso controlado / no controlado y elementos desactivados, alineado estrictamente con el patrón accordion de APG.
+
+## Uso básico
+
+<DemoBlock title="Uso básico">
+  <CollapseBasic />
+</DemoBlock>
+
+```tsx
+import { LhCollapse, LhCollapseItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhCollapse>
+      <LhCollapseItem name="a" title="Coherencia y variedad">
+        Mantén la coherencia visual y de interacción con el conjunto de la página.
+      </LhCollapseItem>
+      <LhCollapseItem name="b" title="Comentarios">
+        Proporciona una respuesta de estado clara y oportuna tras cada acción.
+      </LhCollapseItem>
+    </LhCollapse>
+  )
+}
+```
+
+## Acordeón
+
+Activa el modo de apertura única con `accordion`: como máximo hay un panel expandido a la vez, y al pulsar de nuevo se pliega (se permite plegar todos).
+
+```tsx
+import { LhCollapse, LhCollapseItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhCollapse accordion>
+      <LhCollapseItem name="a" title="Solo uno abierto">Como máximo hay un panel expandido a la vez.</LhCollapseItem>
+      <LhCollapseItem name="b" title="Pulsa de nuevo para plegar">Se permite plegar todos.</LhCollapseItem>
+    </LhCollapse>
+  )
+}
+```
+
+## Expansión controlada y elementos desactivados
+
+Pasar `value` activa el modo controlado (un array en modo normal, un valor único en modo acordeón); `disabled` desactiva un panel individual.
+
+```tsx
+import { useState } from 'react'
+import { LhCollapse, LhCollapseItem } from '@lh-ui/react'
+import type { LhCollapseKey } from '@lh-ui/react'
+
+export default function Demo() {
+  const [activeKeys, setActiveKeys] = useState<LhCollapseKey[]>(['a'])
+
+  return (
+    <LhCollapse value={activeKeys} onChange={setActiveKeys}>
+      <LhCollapseItem name="a" title="Panel A">Contenido controlado A</LhCollapseItem>
+      <LhCollapseItem name="b" title="Panel B (desactivado)" disabled>Contenido desactivado</LhCollapseItem>
+      <LhCollapseItem name="c" title="Panel C">Contenido controlado C</LhCollapseItem>
+    </LhCollapse>
+  )
+}
+```
+
+## Collapse Props
+
+| Propiedad | Descripción | Tipo | Por defecto |
+| --- | --- | --- | --- |
+| value | Paneles expandidos actualmente (controlado; un valor único o un array) | `LhCollapseKey \| LhCollapseKey[]` | — |
+| defaultValue | Paneles expandidos actualmente (valor por defecto no controlado) | `LhCollapseKey \| LhCollapseKey[]` | — |
+| accordion | Modo acordeón: solo un panel expandido a la vez | `boolean` | `false` |
+| sx | Propiedades de diseño abreviadas | `SxProps` | — |
+
+### CollapseItem Props
+
+| Propiedad | Descripción | Tipo | Por defecto |
+| --- | --- | --- | --- |
+| name | Identificador único del panel (clave del estado de expansión) | `string \| number` | — |
+| title | Título (ReactNode, fusiona el slot `#title` de plus) | `ReactNode` | — |
+| disabled | Si se desactiva | `boolean` | `false` |
+| children | Contenido del panel | `ReactNode` | — |
+
+## Eventos
+
+| Evento | Descripción | Firma del callback | Equivalente en Vue |
+| --- | --- | --- | --- |
+| onChange | Se emite cuando cambian los paneles expandidos (el modo normal devuelve el array completo de claves; el modo acordeón devuelve un valor único, `undefined` cuando todo está plegado) | `(value: LhCollapseKey \| LhCollapseKey[]) => void` | `@change` / `v-model` |
+
+:::tip[Controlado / no controlado]
+Pasar `value` hace el componente controlado; pasar `defaultValue` usa el estado interno no controlado. `onChange` se dispara en ambos modos. El v-model `modelValue` de plus se mapea al trío React `value` / `defaultValue` / `onChange` con la misma semántica.
+:::
+
+## Animación de expansión
+
+La transición de altura la impulsa la técnica `grid-template-rows: 0fr / 1fr` del origen de estilos (`lh-collapse__wrap` alterna la altura de fila con `lh-collapse__item--active`, sin medición de altura por JS) y respeta `prefers-reduced-motion`. La capa React solo alterna nombres de clase; no se necesita una máquina de estados de transición adicional.
+
+## Accesibilidad
+
+Alineado con el patrón accordion de APG: el encabezado es un `<button aria-expanded aria-controls>` real (dentro de la semántica de encabezado `<h3>`) y el área de contenido es `role="region"` con `aria-labelledby`; el contenido plegado se retira del árbol del lector de pantalla con `aria-hidden`. Enter / Espacio alternan mediante la semántica nativa de botón; los elementos desactivados salen de la interacción con `disabled` nativo.
+
+## ref
+
+`forwardRef<HTMLDivElement>` — el elemento raíz. `LhCollapseItem` no reenvía ref (siguiendo la forma del tab-pane de plus).
+
+## Estilos
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/collapse'
+```

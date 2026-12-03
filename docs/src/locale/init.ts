@@ -14,6 +14,7 @@
  * 本模块由 src/theme/Root.tsx 顶层 import，其副作用先于任何页面/demo 执行。
  */
 import { lhlocale } from '@lh-ui/react'
+import type { LhLocaleType } from '@lh-ui/react'
 import {
   DEMO_ZH,
   DEMO_EN,
@@ -52,5 +53,5 @@ lhlocale.add('ar', DEMO_AR)
 lhlocale.add('fr-FR', DEMO_FR)
 lhlocale.add('ru', DEMO_RU)
 lhlocale.setLocale(
-  DOCS_LOCALE_MAP[__LH_DOCS_LOCALE__] ?? __LH_DOCS_LOCALE__ ?? 'zh-CN',
+  (DOCS_LOCALE_MAP[__LH_DOCS_LOCALE__] ?? __LH_DOCS_LOCALE__ ?? 'zh-CN') as LhLocaleType,
 )

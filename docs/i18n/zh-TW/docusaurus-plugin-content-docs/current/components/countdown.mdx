@@ -1,0 +1,60 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CountdownBasic from '@site/demos/countdown/basic'
+
+# Countdown 倒數計時
+
+即時倒數：牆鐘差值驅動（切換後台不漂移），受控直顯與非受控自走兩種模式，
+格式化令牌 `DD / HH / mm / ss / S`。
+
+## 基礎用法
+
+<DemoBlock title="基礎用法">
+  <CountdownBasic />
+</DemoBlock>
+
+```tsx
+import { LhCountdown } from '@lh-ui/react'
+
+export default function Demo() {
+  return <LhCountdown time={2 * 3600 * 1000} />
+}
+```
+
+## Countdown Props
+
+| 屬性 | 說明 | 類型 | 可選值 | 預設值 |
+| --- | --- | --- | --- | --- |
+| value | 剩餘毫秒（受控直顯：組件不自驅動） | `number` | — | — |
+| time | 非受控總時長 ms（掛載後 autoStart 自走） | `number` | — | — |
+| format | 格式化串（令牌 `DD/HH/mm/ss/S`；無 DD 時 HH 承載總小時數） | `string` | — | `'HH:mm:ss'` |
+| autoStart | 非受控模式掛載後自動開始 | `boolean` | — | `true` |
+| millisecond | 逐幀刷新（毫秒位顯示時建議開啟） | `boolean` | — | `false` |
+| disabled | 停用（灰化並暫停計時） | `boolean` | — | `false` |
+| ariaLabel | 無障礙名稱（未傳取格式化文案） | `string` | — | — |
+| onChange | 剩餘毫秒變化（非受控每步回呼） | `(value: number) => void` | — | — |
+| onFinish | 倒數歸零 | `() => void` | — | — |
+| sx | 快速版面屬性 | `SxProps` | — | — |
+
+## Ref（LhCountdownInstance）
+
+| 方法 | 說明 |
+| --- | --- |
+| start() | 開始 / 恢復（暫停點續走） |
+| pause() | 暫停（記住剩餘） |
+| reset() | 重置回 time 總時長（autoStart 時立即重啟） |
+
+:::tip[時鐘語義]
+剩餘時間由「牆鐘差值」換算（目標牆鐘 − now），不用累減——切換後台、計時器節流
+都不會漂移；顯示毫秒位建議開啟 `millisecond`（16ms 步進）。
+:::
+
+:::tip[無障礙]
+根元素為 `role="timer"`，可達名稱取 `ariaLabel` 或格式化文案；數字為等寬字體
+（tabular-nums），跳動不抖版。
+:::
+
+## 樣式
+
+```ts
+import '@lh-ui/react/style/countdown'
+```

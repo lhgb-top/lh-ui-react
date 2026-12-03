@@ -1,0 +1,72 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TimelineBasic from '@site/demos/timeline/basic'
+
+# Timeline 타임라인
+
+세로 이벤트 흐름입니다. 시맨틱 `<ol>` 목록이며, 시간 순서가 문서 순서와 같습니다.
+
+## 기본 사용법
+
+<DemoBlock title="기본 사용법">
+  <TimelineBasic />
+</DemoBlock>
+
+```tsx
+import { LhTimeline, LhTimelineItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhTimeline>
+      <LhTimelineItem timestamp="2026-09-01">프로젝트 심사</LhTimelineItem>
+      <LhTimelineItem timestamp="2026-09-15" type="success">
+        1차 납품
+      </LhTimelineItem>
+      <LhTimelineItem timestamp="2026-09-25" type="warning">
+        검수 진행 중
+      </LhTimelineItem>
+    </LhTimeline>
+  )
+}
+```
+
+`mode="alternate"`로 좌우 교대 레이아웃을 켭니다. `hollow`는 노드를 빈 원점으로 표시하며, 완료되지 않은 상태에 자주 사용합니다.
+
+## Timeline Props
+
+| 속성 | 설명 | 타입 | 기본값 |
+| --- | --- | --- | --- |
+| mode | 레이아웃 모드(alternate는 좌우 교대) | `'left' \| 'alternate'` | `'left'` |
+| sx | 빠른 레이아웃 속성 | `SxProps` | — |
+
+### TimelineItem Props
+
+| 속성 | 설명 | 타입 | 기본값 |
+| --- | --- | --- | --- |
+| timestamp | 타임스탬프 | `ReactNode` | — |
+| type | 노드 시맨틱 타입(원점 색상) | `'primary' \| 'success' \| 'warning' \| 'danger'` | — |
+| hollow | 빈 노드 | `boolean` | `false` |
+| dot | 사용자 정의 원점 내용 | `ReactNode` | — |
+| sx | 빠른 레이아웃 속성 | `SxProps` | — |
+
+:::tip[슬롯 대응]
+plus의 3가지 슬롯은 React 버전에서 props로 통합되었습니다: #default → `children`, #timestamp → `timestamp`, #dot → `dot`.
+:::
+
+:::warning[자식 노드 제한]
+`children`은 직접 `LhTimelineItem`이어야 합니다(`.map`으로 렌더링 가능). 커스텀 컴포넌트로 감싸면 안 됩니다 —— 부모 컴포넌트는 `Children.toArray`로 자식 요소의 타입을 걸러 index / isLast를 주입하며, 감싸면 마지막 항목의 연결선과 alternate 교대 측 계산이 어긋납니다.
+:::
+
+## 접근성
+
+- 시맨틱 `<ol>` 목록으로 시간 순서가 문서 순서와 같으며, 스크린 리더가 순서대로 음성으로 안내합니다
+- 노드 원점은 순수 장식(`aria-hidden="true"`)이며, 사용자 정의 원점도 접근성 트리에 포함되지 않습니다
+
+## ref
+
+`forwardRef<HTMLOListElement>` —— `<ol>` 루트 요소입니다. `LhTimelineItem`은 `HTMLLIElement`를 전달합니다.
+
+## 스타일
+
+```ts
+import '@lh-ui/react/style/timeline'
+```

@@ -1,0 +1,69 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TransferBasic from '@site/demos/transfer/basic'
+
+# Transfer
+
+قائمة بلوحتين مع مربعات اختيار للنقل؛ تتم عملية تقسيم البيانات ومنطق النقل بطريقة غير قابلة للتغيير في طبقة core. كلتا اللوحتين هما `role="listbox"` (نمط listbox من APG).
+
+دلالات القيمة مطابقة لـ lh-ui-plus: القيمة المتحكَّم بها هي قائمة المفاتيح **المحفوظة في اللوحة اليسرى (المصدر)** — المفتاح الموجود في القيمة يبقى في اللوحة اليسرى، وإلا فهو في اليمنى.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="تحديد ونقل">
+  <TransferBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhTransfer } from '@lh-ui/react'
+import type { LhTransferItem } from '@lh-ui/react'
+
+const data: LhTransferItem[] = [
+  { key: 'ink', label: 'رسم الحبر' },
+  { key: 'danqing', label: 'دانتشينغ' },
+  { key: 'gongbi', label: 'غونغبي' },
+  { key: 'blank', label: 'المساحة الفارغة' },
+  { key: 'xieyi', label: 'شيه إي (رسم حر)' },
+  { key: 'seal', label: 'ختم (معطّل)', disabled: true },
+]
+
+export default function Demo() {
+  const [value, setValue] = useState<(string | number)[]>([])
+
+  return <LhTransfer data={data} value={value} onChange={(next) => setValue(next)} />
+}
+```
+
+## Transfer Props
+
+| الخاصية | الوصف | النوع | القيم | الافتراضي |
+| --- | --- | --- | --- | --- |
+| data | مجموعة البيانات الكاملة | `LhTransferItem[]` | — | — |
+| value | القيمة المتحكَّم بها (المفاتيح المحفوظة في اللوحة اليسرى؛ يقابل `modelValue` في plus) | `(string \| number)[]` | — | — |
+| defaultValue | القيمة الافتراضية غير المتحكَّم بها (افتراضيًا مصفوفة فارغة، أي كل شيء في اليمين) | `(string \| number)[]` | — | `[]` |
+| disabled | تعطيل شريط النقل بالكامل | `boolean` | — | `false` |
+| sx | خصائص التخطيط المختصرة | `SxProps` | — | — |
+
+### LhTransferItem
+
+| الخاصية | الوصف | النوع |
+| --- | --- | --- |
+| key | مفتاح فريد | `string \| number` |
+| label | النص المعروض (يُعتمد على المفتاح عند غيابه) | `string` |
+| disabled | معطّل (لا يمكن تحديده ولا نقله) | `boolean` |
+
+## أحداث Transfer
+
+| الحدث | الوصف | توقيع الاستدعاء | المقابل في Vue |
+| --- | --- | --- | --- |
+| onChange | يُطلق بعد نقل العناصر المحددة (قائمة مفاتيح المصدر الجديدة + الاتجاه) | `(keys: (string \| number)[], direction: 'left-to-right' \| 'right-to-left') => void` | `@change` |
+
+## التفاعل مع لوحة المفاتيح
+
+كل لوحة هي `role="listbox"` مع `aria-multiselectable` وتستخدم roving tabindex: نقطة جدولة واحدة لكل لوحة، مثبَّتة على أحدث عنصر محدد (وإذا كان المرساة معطلًا فتنتقل إلى أول عنصر متاح). `ArrowUp` / `ArrowDown` يتحركان داخل القائمة المصفاة (متخطيين المعطلين، مع التوقف عند الطرفين)، `Enter` / `Space` يحدد العنصر الحالي، `ArrowRight` في اللوحة اليسرى / `ArrowLeft` في اليمنى ينقلان التركيز بين اللوحتين، و`Escape` يعيد التركيز إلى المرساة. مربع «تحديد الكل» في الترويسة يدعم حالة `indeterminate`.
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/transfer'
+```

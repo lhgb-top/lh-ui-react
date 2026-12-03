@@ -1,0 +1,85 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TimePickerBasic from '@site/demos/time-picker/basic'
+
+# TimePicker Selector de hora
+
+Selector de hora con tres columnas desplazables de hora / minuto / segundo, uso controlado / no controlado, restricciones de paso y de rango horario, borrado y navegación por teclado entre columnas.
+
+## Uso básico
+
+<DemoBlock title="Selección controlada">
+  <TimePickerBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhTimePicker } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState<Date | null>(null)
+
+  return (
+    <LhTimePicker
+      value={value}
+      onChange={(val) => setValue(val)}
+    />
+  )
+}
+```
+
+## TimePicker Props
+
+| Propiedad | Descripción | Tipo | Opciones | Por defecto |
+| --- | --- | --- | --- | --- |
+| value | Valor controlado | `Date \| null` | — | — |
+| defaultValue | Valor por defecto no controlado | `Date \| null` | — | `null` |
+| size | Tamaño | `'large' \| 'medium' \| 'small'` | — | Sigue a ConfigProvider |
+| disabled | Desactivado | `boolean` | — | `false` |
+| clearable | Con borrado | `boolean` | — | `true` |
+| placeholder | Marcador de posición | `string` | — | Se deriva del formato y del paquete de idioma |
+| format | Formato de visualización (tokens de ancho fijo HH / mm / ss) | `string` | — | `'HH:mm:ss'` |
+| readonly | Campo interno de solo lectura | `boolean` | — | `true` |
+| arrowControl | Mostrar botones de flecha arriba / abajo en los encabezados de columna | `boolean` | — | `false` |
+| start | Inicio de la columna de horas | `number` | — | `0` |
+| end | Fin de la columna de horas | `number` | — | `24` |
+| stepHour | Paso de hora | `number` | — | `1` |
+| stepMinute | Paso de minuto | `number` | — | `1` |
+| stepSecond | Paso de segundo | `number` | — | `1` |
+| popperClass | Clase adicional del panel | `string` | — | — |
+| sx | Propiedades de diseño rápido | `SxProps` | — | — |
+
+:::note Diferencias con lh-ui-plus
+
+- `modelValue` / `update:modelValue` se mapean al trío `value` / `defaultValue` / `onChange` (nomenclatura habitual de React);
+- El posicionamiento del panel usa `useLhPopper` (cálculo geométrico + volteo en desbordamiento), mientras que la versión de Vue usa posicionamiento fijo manual sin volteo;
+- El `aria-controls` del panel apunta al id real del panel (plus escribe panelId como clase, por lo que la referencia queda colgando);
+- Al abrir el panel, cada columna desplaza su elemento activo al centro del área visible (plus solo se desplaza tras avanzar con la rueda / flechas del teclado).
+
+:::
+
+## Eventos de TimePicker
+
+| Evento | Descripción | Firma del callback | Equivalente en Vue |
+| --- | --- | --- | --- |
+| onChange | Se emite al confirmar la selección o al borrar | `(value: Date \| null) => void` | `@change` |
+
+## Interacción del panel
+
+- Tres columnas de lista: pulsa una hora para seleccionarla (resaltada con `--active`); el botón «Ahora» del pie rellena la hora actual y «Aceptar» confirma y cierra;
+- Si format no contiene `ss`, el panel muestra solo las columnas de hora / minuto;
+- `start` / `end` se intersectan con 0–23 para acotar la columna de horas; una hora seleccionada fuera del rango se reajusta al intervalo;
+- La rueda del ratón sobre una columna avanza según step con retorno (las horas se ajustan a start/end, minutos / segundos dan la vuelta en todo el rango).
+
+## Interacción por teclado
+
+Disparador: `Enter` / `Espacio` / `↓` abren el panel y mueven el foco a la columna de horas, `Escape` lo cierra. Dentro de una columna (`role="listbox"`): `↑` / `↓` avanzan según step, `←` / `→` saltan entre las columnas de hora / minuto / segundo, `Enter` / `Espacio` confirman la hora actual, `Escape` cierra y devuelve el foco al disparador. El disparador es `role="combobox"`, el panel es `role="dialog"` y cada columna es una `role="listbox"` con `aria-activedescendant` apuntando al elemento activo.
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— elemento raíz del disparador.
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/time-picker'
+```

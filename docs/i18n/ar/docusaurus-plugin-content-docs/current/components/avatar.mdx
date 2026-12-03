@@ -1,0 +1,65 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import AvatarBasic from '@site/demos/avatar/basic'
+
+# Avatar الصورة الرمزية
+
+مكوّن الصورة الرمزية يدعم ثلاثة أنواع من المحتوى: صورة وأيقونة ونصّ؛ وعند غياب الصورة أو فشل تحميلها يتم التبديل تلقائيًا بالترتيب.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي">
+  <AvatarBasic />
+</DemoBlock>
+
+```tsx
+import { LhAvatar } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhAvatar src="/avatars/ink.png" />
+      <LhAvatar src="/avatars/ink.png" shape="square" />
+      <LhAvatar text="رسم الحبر" />
+      <LhAvatar icon="user" />
+    </>
+  )
+}
+```
+
+## خصائص Avatar
+
+| الخاصية | الوصف | النوع | القيم | الافتراضي |
+| --- | --- | --- | --- | --- |
+| src | عنوان الصورة؛ عند فراغه يُبدَّل إلى الأيقونة ثم النص ثم المحتوى المخصّص | `string` | — | — |
+| alt | النص البديل عند فشل تحميل الصورة، وهو أيضًا اسم إمكانية الوصول لفرعي الأيقونة والنص | `string` | — | — |
+| icon | أيقونة احتياطية: السلسلة النصية تأخذ اسم أيقونة LhIcon مدمجة، ويمكن تمرير أي ReactNode لأيقونة مخصّصة | `ReactNode` | — | — |
+| text | محتوى الصورة الرمزية النصّية (يُعرض أول حرف عند غياب كل من `src` و`icon`) | `string` | — | — |
+| shape | شكل الصورة الرمزية | `'circle' \| 'square'` | — | `'circle'` |
+| size | حجم الصورة الرمزية | `'mini' \| 'small' \| 'medium' \| 'large' \| 'x-large'` | — | `'medium'` |
+| fit | وضع ملاءمة الصورة | `'fill' \| 'contain' \| 'cover' \| 'none' \| 'scale-down'` | — | `'cover'` |
+| sx | اختصار التخطيط | `SxProps` | — | — |
+
+## أحداث Avatar
+
+| حدث | الوصف | توقيع الاستدعاء | المقابل في Vue |
+| --- | --- | --- | --- |
+| onError | يُطلق عند فشل تحميل الصورة | `(event: SyntheticEvent<HTMLImageElement>) => void` | `@error` |
+
+:::tip[ترتيب التبديل]
+يتبدّل المحتوى بالترتيب: صورة `src` → أيقونة `icon` → أول حرف من `text` → `children`: فإذا كانت `src` فارغة أو فشل تحميل الصورة انتقلنا إلى فرع الأيقونة، وعند غياب الجميع فقط يُؤخذ أول حرف من `text`. تأخذ الصور الرمزية النصّية الحرف الأول (مستخرَجًا وفق نقطة الشيفرة، فيشمل ذلك الإيموجي): «رسم» ← «ر».
+:::
+
+:::tip[المقابل في Vue]
+`src` / `alt` / `text` / `shape` / `size` / `fit` / `sx` مطابقة لخصائص
+`LhAvatar` في lh-ui-plus؛ وليس في React مفهوم للفتحات، فيُدمج كل من فتحة `#icon` وخاصية `icon` في خاصية ReactNode واحدة (تُفسَّر السلسلة كاسم أيقونة مدمجة)، وتُ mapped فتحة الاحتياط `#default` إلى `children`.
+:::
+
+:::tip[إمكانية الوصول]
+فرع الصورة مسمّى ذاتيًا عبر `<img alt>` (عند عدم تمريره يُؤخذ `alt` / `text` / `'avatar'` بالترتيب)؛ ويُخرج فرعا الأيقونة والنص `role="img"` ويأخذان اسم إمكانية الوصول من `alt` — مرّر `alt` ذا معنى للصور الرمزية غير الصورية.
+:::
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/avatar'
+```

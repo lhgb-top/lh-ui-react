@@ -1,0 +1,72 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TimelineBasic from '@site/demos/timeline/basic'
+
+# الخط الزمني Timeline
+
+تدفّق أحداث عمودي. قائمة `<ol>` دلالية، حيث يطابق الترتيب الزمني ترتيب المستند.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="الاستخدام الأساسي">
+  <TimelineBasic />
+</DemoBlock>
+
+```tsx
+import { LhTimeline, LhTimelineItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhTimeline>
+      <LhTimelineItem timestamp="2026-09-01">مراجعة المشروع</LhTimelineItem>
+      <LhTimelineItem timestamp="2026-09-15" type="success">
+        تسليم المرحلة الأولى
+      </LhTimelineItem>
+      <LhTimelineItem timestamp="2026-09-25" type="warning">
+        القبول جارٍ
+      </LhTimelineItem>
+    </LhTimeline>
+  )
+}
+```
+
+`mode="alternate"` يفعّل التناوب بين اليسار واليمين؛ ويعرض `hollow` العقدة على شكل نقطة فارغة، ويُستخدم غالبًا للحالات غير المكتملة.
+
+## Timeline Props
+
+| الخاصية | الوصف | النوع | القيمة الافتراضية |
+| --- | --- | --- | --- |
+| mode | وضع التخطيط (alternate يتناوب بين الجانبين) | `'left' \| 'alternate'` | `'left'` |
+| sx | خصائص التخطيط السريع | `SxProps` | — |
+
+### TimelineItem Props
+
+| الخاصية | الوصف | النوع | القيمة الافتراضية |
+| --- | --- | --- | --- |
+| timestamp | الطابع الزمني | `ReactNode` | — |
+| type | النوع الدلالي للعقدة (يُلوّن النقطة) | `'primary' \| 'success' \| 'warning' \| 'danger'` | — |
+| hollow | عقدة فارغة | `boolean` | `false` |
+| dot | محتوى النقطة المخصصة | `ReactNode` | — |
+| sx | خصائص التخطيط السريع | `SxProps` | — |
+
+:::tip[مقابلة الفتحات]
+الفتحات الثلاث في plus تُدمج في props بإصدار React: #default → `children`، و#timestamp → `timestamp`، و#dot → `dot`.
+:::
+
+:::warning[قيد العقد الفرعية]
+يجب أن يكون `children` عبارة عن `LhTimelineItem` مباشرة (يمكن التصيير بـ `.map`)؛ ولا يجوز تغلييفها بمكوّن مخصص —— يحقن المكوّن الأب index / isLast عن طريق ترشيح أنواع العناصر الفرعية عبر `Children.toArray`، والتغليف يُفسد حساب خط الاتصال للعنصر الأخير وجانب التناوب في alternate.
+:::
+
+## إتاحة الوصول
+
+- قائمة `<ol>` دلالية، يطابق الترتيب الزمني ترتيب المستند، ويُعلن قارئ الشاشة العناصر بالترتيب
+- نقاط العقد زخرفية بحتة (`aria-hidden="true"`)، والنقطة المخصصة لا تدخل شجرة إتاحة الوصول أيضًا
+
+## ref
+
+`forwardRef<HTMLOListElement>` —— عنصر `<ol>` الجذر. يُمرّر `LhTimelineItem` التابع `HTMLLIElement`.
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/style/timeline'
+```

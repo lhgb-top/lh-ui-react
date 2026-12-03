@@ -1,0 +1,82 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ImagePreviewBasic from '@site/demos/image-preview/basic'
+
+# ImagePreview
+
+عارض الصور بملء الشاشة (`createPortal` داخل `document.body`): طبقة (`lh-image-preview__overlay`)، ونطاق الإيماءات (`lh-image-preview__wrapper`) الذي يحمل الصورة (`lh-image-preview__image`، `transform: translate() scale()`)، وشارة الفهرس (`lh-image-preview__index`)، وزر الإغلاق (`lh-image-preview__close`)، وأزرار التنقل السابق/التالي لسطح المكتب (`lh-image-preview__nav--prev` / `--next`). تُستهلك كل حسابات الفهرس والتحديد والأقنعة من الدوال النقية في `@lh-ui/share/core/image-preview`، لذا الدلالات متطابقة عبر كل المنصات.
+
+- تتحكم `modelValue` في الإظهار: `>= 0` هو فهرس الصورة المفتوحة، و`-1` (أو بدون تمرير) تعني مغلق. يُطلق `onIndexChange` عند أي تغيير في الفهرس (التنقل والفتح من حالة الإغلاق)؛ وأي مسار إغلاق (النقر على الطبقة، `Esc`، زر الإغلاق، `close()` الأمر) يُطلق `onClose`.
+- يوفّر المقبض الأمر (`LhImagePreviewRef`) الدالتين `open(index?)` (افتراضي `0`، ومُسوّاة عبر `resolveImagePreviewIndex`) و`close()`، ويعمل في الوضع غير المُتحكَّم به دون `modelValue`.
+- الإيماءات (صيغة web المرسومة ذاتيًا): السحب للتحريك عندما يكون `scale > 1` (مع التحديد عبر `clampPan` عند الإفلات)، والتمرير الأفقي لتنقل الصفحات عندما يكون `scale === 1` (حد 50px)، والتكبير بالعجلة (`clampScale` ومحدود بـ `minZoom` / `maxZoom`)، والتكبير بإصبعين (نسبة مسافة المؤشرين)، والتنقل بلوحة المفاتيح (`←` / `→` للتنقل، و`Esc` للإغلاق) بعد تركيز العارض.
+
+## الاستخدام الأساسي
+
+<DemoBlock title="ImagePreview (مقبض أمر / modelValue مُتحكَّم / بدون تكرار)">
+  <ImagePreviewBasic />
+</DemoBlock>
+
+```tsx
+import { useRef } from 'react'
+import { LhImagePreview, type LhImagePreviewRef } from '@lh-ui/react'
+
+const IMAGES = ['ink-1.jpg', 'ink-2.jpg', 'ink-3.jpg']
+
+export default function Demo() {
+  const ref = useRef<LhImagePreviewRef>(null)
+  return (
+    <>
+      <button type="button" onClick={() => ref.current?.open(0)}>
+        打开预览
+      </button>
+      <LhImagePreview ref={ref} images={IMAGES} />
+    </>
+  )
+}
+```
+
+## modelValue مُتحكَّم
+
+```tsx
+const [index, setIndex] = useState(-1)
+
+<LhImagePreview
+  images={IMAGES}
+  modelValue={index}
+  onIndexChange={setIndex}
+  onClose={() => setIndex(-1)}
+/>
+```
+
+## واجهة ImagePreview
+
+| Prop | الوصف | النوع | الافتراضي |
+| --- | --- | --- | --- |
+| images | قائمة روابط الصور (قائمة فارغة لا تُفتح أبدًا) | `string[]` | `[]` |
+| modelValue | الفهرس الحالي (-1 / بدون تمرير = مغلق) | `number` | `-1` |
+| loop | تنقل دائري | `boolean` | `true` |
+| showIndex | إظهار شارة الفهرس | `boolean` | `true` |
+| swipeDuration | مدة انتقال التمرير / التحريك بالمللي ثانية | `number` | `300` |
+| closeOnPressOverlay | الإغلاق عند النقر على الطبقة | `boolean` | `true` |
+| showClose | إظهار زر الإغلاق لسطح المكتب | `boolean` | `true` |
+| minZoom | الحد الأدنى للتكبير | `number` | `1` |
+| maxZoom | الحد الأقصى للتكبير | `number` | `3` |
+| label | اسم الوصول (aria-label؛ افتراضي `图片预览 第 i / N 张`) | `string` | — |
+| sx | خصائص التخطيط السريعة | `LhSxProps` | — |
+| onIndexChange | يُطلق عند أي تغيير في الفهرس (التنقل، الفتح) | `(index: number) => void` | — |
+| onClose | يُطلق عند أي مسار إغلاق (الطبقة / Esc / الزر / `close()`) | `() => void` | — |
+
+## المقبض الأمر
+
+```ts
+export interface LhImagePreviewRef {
+  /** Open at index (defaults to 0, normalized by resolveImagePreviewIndex) */
+  open: (index?: number) => void
+  /** Close (sets index to -1 and fires onClose) */
+  close: () => void
+}
+```
+
+## إمكانية الوصول
+
+- يحمل جذر portal الدور `role="dialog"` و`aria-modal="true"`، مع `aria-label` من `getImagePreviewAria` (الأولوية لـ `label` المخصص، وإلا `图片预览 第 i / N 张`)؛ ويأخذ التركيز عند الفتح لكي تقع مفاتيح الأسهم و`Esc` على العارض.
+- تحمل أزرار التنقل والإغلاق `aria-label` (مفاتيح اللغة `image.prev` / `image.next` / `image.close`) وتُخفى عندما يكون الفهرس الهدف `-1` (حد قائمة غير دائرية أو صورة واحدة).

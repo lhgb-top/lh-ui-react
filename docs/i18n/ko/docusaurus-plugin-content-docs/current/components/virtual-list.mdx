@@ -1,0 +1,122 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import VirtualListBasic from '@site/demos/virtual-list/basic'
+
+# VirtualList 가상 리스트
+
+가시 윈도우 안의 항목만 렌더링합니다. **고정 높이**와 **가변 높이** 두 모드를 지원합니다
+(가변 높이 모드는 사전 계산된 오프셋 + 이분 탐색으로 윈도우를 찾습니다).
+
+## 기본 사용법
+
+<DemoBlock title="고정 높이 / 가변 높이 / overscan">
+  <VirtualListBasic />
+</DemoBlock>
+
+```tsx
+import { LhVirtualList } from '@lh-ui/react'
+
+const listData = Array.from({ length: 1000 }, (_, i) => `항목 ${i + 1}`)
+const dynamicSize = (index: number) => (index % 3 === 0 ? 56 : 36)
+
+export default function Demo() {
+  return (
+    <div className="demo-col">
+      {/* 고정 높이: itemHeight와 행 내용 높이를 일치시킨다(height + padding 시 border-box) */}
+      <LhVirtualList
+        data={listData}
+        height={200}
+        itemHeight={40}
+        renderItem={(item, index) => (
+          <div
+            style={{
+              height: '100%',
+              boxSizing: 'border-box',
+              display: 'flex',
+              alignItems: 'center',
+              padding: '0 12px',
+            }}
+          >
+            {`#${index}`} · {item}
+          </div>
+        )}
+      />
+      {/* 가변 높이: itemSize가 각 항목의 높이를 반환(실측값 기반 동적 반환 가능) */}
+      <LhVirtualList
+        data={listData}
+        height={200}
+        itemSize={dynamicSize}
+        renderItem={(item, index) => (
+          <div
+            style={{
+              height: `${dynamicSize(index)}px`,
+              padding: '10px 12px',
+              boxSizing: 'border-box',
+            }}
+          >
+            {`#${index}`} · {item}
+          </div>
+        )}
+      />
+      {/* overscan: 윈도우 밖 위아래로 8행씩 추가 렌더링하여 빠른 스크롤 시 빈 화면을 줄인다 */}
+      <LhVirtualList
+        data={listData}
+        height={200}
+        itemHeight={40}
+        overscan={8}
+        renderItem={(item, index) => (
+          <div
+            style={{
+              height: '100%',
+              boxSizing: 'border-box',
+              display: 'flex',
+              alignItems: 'center',
+              padding: '0 12px',
+            }}
+          >
+            {`#${index}`} · {item}
+          </div>
+        )}
+      />
+    </div>
+  )
+}
+```
+
+## VirtualList Props
+
+| 속성 | 설명 | 타입 | 선택값 | 기본값 |
+| --- | --- | --- | --- | --- |
+| data | 데이터 소스 | `T[]` | — | — |
+| height | 컨테이너 높이(숫자는 px) | `number \| string` | — | — |
+| itemHeight | 고정 높이 모드의 항목 높이(itemSize와 택일) | `number` | — | — |
+| itemSize | 가변 높이 모드: 각 항목의 높이를 반환하는 함수 | `(index: number) => number` | — | — |
+| renderItem | 항목 렌더 함수(스코프 인자 `{ item, index }`) | `(item: T, index: number) => ReactNode` | — | — |
+| overscan | 오버스캔 행 수(윈도우 밖 위아래에 추가 렌더링) | `number` | — | `2` |
+| sx | 레이아웃 간편 속성 | `SxProps` | — | — |
+
+:::tip[Vue 버전과의 대응]
+`data` / `height` / `itemHeight` / `itemSize` / `overscan`은 lh-ui-plus의 `LhVirtualList`와
+이름과 의미가 같습니다. React에는 슬롯이 없으므로 plus의 `#default` 스코프 슬롯
+(`{ item, index }`)이 `renderItem` 렌더 함수로 통합됩니다(Tree의 renderNode, Table 열의
+render와 같은 규약).
+:::
+
+:::tip[두 가지 모드]
+`itemSize`를 전달하면 가변 높이 모드로 동작합니다(core가 오프셋을 사전 계산하고 이분 탐색으로
+윈도우를 찾습니다). 그 외에는 고정 높이 `itemHeight`(생략 시 40px 가정)로 구간을 직접 계산합니다.
+행 내용 높이는 계량과 일치시키세요. height와 padding을 함께 지정할 때는
+`box-sizing: border-box`를 사용해 실제 행 높이와 윈도우 계산이 어긋나지 않게 합니다.
+:::
+
+:::tip[접근성]
+컨테이너는 `overflow: auto`로 키보드 스크롤이 가능합니다. 윈도우 밖 항목은 DOM에 없으며
+스크린 리더는 필요할 때 가져옵니다(긴 목록의 고유한 트레이드오프. 검색 / 필터와 함께 쓰는 것을
+권장). 완전한 시맨틱 테이블이 필요하면 Table을 사용하세요(그 가상 스크롤도 같은 core 순수 함수로
+구동됩니다).
+:::
+
+## 스타일
+
+```ts
+import '@lh-ui/react/style/virtual-list'
+```

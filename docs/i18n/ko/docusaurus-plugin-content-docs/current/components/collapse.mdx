@@ -1,0 +1,115 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CollapseBasic from '@site/demos/collapse/basic'
+
+# Collapse 접기 패널
+
+아코디언 단일 열림, 제어 / 비제어, 비활성화 항목을 지원하는 콘텐츠 접기 그룹입니다. APG accordion pattern을 엄격히 따릅니다.
+
+## 기본 사용법
+
+<DemoBlock title="기본 사용법">
+  <CollapseBasic />
+</DemoBlock>
+
+```tsx
+import { LhCollapse, LhCollapseItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhCollapse>
+      <LhCollapseItem name="a" title="일관성과 다양성">
+        페이지 전체의 비주얼 및 인터랙션과 일관성을 유지합니다.
+      </LhCollapseItem>
+      <LhCollapseItem name="b" title="피드백">
+        작업 후 명확하고 즉각적인 상태 피드백을 제공합니다.
+      </LhCollapseItem>
+    </LhCollapse>
+  )
+}
+```
+
+## 아코디언
+
+`accordion`으로 단일 열림 모드를 활성화합니다: 동시에 하나의 항목만 펼칠 수 있으며, 다시 클릭하면 접힙니다(모두 접는 것도 허용).
+
+```tsx
+import { LhCollapse, LhCollapseItem } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhCollapse accordion>
+      <LhCollapseItem name="a" title="하나만 열기">동시에 하나의 항목만 펼칠 수 있습니다.</LhCollapseItem>
+      <LhCollapseItem name="b" title="다시 클릭하면 접기">모두 접는 것도 허용됩니다.</LhCollapseItem>
+    </LhCollapse>
+  )
+}
+```
+
+## 제어 열림과 비활성화 항목
+
+`value`를 전달하면 제어 모드입니다(일반 모드는 배열, 아코디언 모드는 단일 값). `disabled`로 개별 패널을 비활성화합니다.
+
+```tsx
+import { useState } from 'react'
+import { LhCollapse, LhCollapseItem } from '@lh-ui/react'
+import type { LhCollapseKey } from '@lh-ui/react'
+
+export default function Demo() {
+  const [activeKeys, setActiveKeys] = useState<LhCollapseKey[]>(['a'])
+
+  return (
+    <LhCollapse value={activeKeys} onChange={setActiveKeys}>
+      <LhCollapseItem name="a" title="패널 A">제어 콘텐츠 A</LhCollapseItem>
+      <LhCollapseItem name="b" title="패널 B(비활성화)" disabled>비활성화된 콘텐츠</LhCollapseItem>
+      <LhCollapseItem name="c" title="패널 C">제어 콘텐츠 C</LhCollapseItem>
+    </LhCollapse>
+  )
+}
+```
+
+## Collapse Props
+
+| 속성 | 설명 | 타입 | 기본값 |
+| --- | --- | --- | --- |
+| value | 현재 펼쳐진 패널(제어; 단일 값 또는 배열) | `LhCollapseKey \| LhCollapseKey[]` | — |
+| defaultValue | 현재 펼쳐진 패널(비제어 기본값) | `LhCollapseKey \| LhCollapseKey[]` | — |
+| accordion | 아코디언 모드: 동시에 하나만 펼침 | `boolean` | `false` |
+| sx | 간편 레이아웃 속성 | `SxProps` | — |
+
+### CollapseItem Props
+
+| 속성 | 설명 | 타입 | 기본값 |
+| --- | --- | --- | --- |
+| name | 패널 고유 식별자(펼침 상태의 키) | `string \| number` | — |
+| title | 제목(ReactNode, plus의 `#title` 슬롯 통합) | `ReactNode` | — |
+| disabled | 비활성화 여부 | `boolean` | `false` |
+| children | 패널 내용 | `ReactNode` | — |
+
+## 이벤트
+
+| 이벤트 | 설명 | 콜백 시그니처 | Vue 대응 |
+| --- | --- | --- | --- |
+| onChange | 펼쳐진 패널이 변경될 때 발생(일반 모드는 키 배열 전체, 아코디언 모드는 단일 값, 모두 접힘 시 `undefined`) | `(value: LhCollapseKey \| LhCollapseKey[]) => void` | `@change` / `v-model` |
+
+:::tip[제어 / 비제어]
+`value`를 전달하면 제어 모드, `defaultValue`를 전달하면 비제어 내부 상태입니다. 두 모드 모두에서 `onChange`가 발생합니다. plus의 `modelValue` v-model은 React 방식의 `value` / `defaultValue` / `onChange` 3종 세트로 매핑되며 의미론이 일치합니다.
+:::
+
+## 펼침 애니메이션
+
+높이 트랜지션은 스타일 소스의 `grid-template-rows: 0fr / 1fr` 기법으로 구동됩니다(`lh-collapse__wrap`이 `lh-collapse__item--active`에 따라 행 높이를 전환, JS 높이 측정 불필요). `prefers-reduced-motion`을 존중합니다. React 계층은 클래스 이름 전환만 담당하며 추가 트랜지션 상태 기계가 필요 없습니다.
+
+## 접근성
+
+APG accordion pattern 준수: 헤더는 실제 `<button aria-expanded aria-controls>`(`<h3>` 제목 시맨틱 내부), 콘텐츠 영역은 `role="region"`과 `aria-labelledby`를 가지며, 접힌 내용은 `aria-hidden`으로 스크린 리더 트리에서 제외됩니다. Enter / Space는 네이티브 버튼 시맨틱으로 전환되고, 비활성화 항목은 네이티브 `disabled`로 인터랙션에서 제외됩니다.
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— 루트 요소. `LhCollapseItem`은 ref를 전달하지 않습니다(plus의 tab-pane 형태 준수).
+
+## 스타일
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/collapse'
+```

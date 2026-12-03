@@ -1,0 +1,117 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import VirtualListBasic from '@site/demos/virtual-list/basic'
+
+# VirtualList 虛擬列表
+
+只渲染可視窗口內的項，支援**定高**與**動態高度**兩種模式（動態模式按預計算偏移 + 二分查找定位窗口）。
+
+## 基礎用法
+
+<DemoBlock title="定高 / 動態高度 / overscan">
+  <VirtualListBasic />
+</DemoBlock>
+
+```tsx
+import { LhVirtualList } from '@lh-ui/react'
+
+const listData = Array.from({ length: 1000 }, (_, i) => `項目 ${i + 1}`)
+const dynamicSize = (index: number) => (index % 3 === 0 ? 56 : 36)
+
+export default function Demo() {
+  return (
+    <div className="demo-col">
+      {/* 定高：itemHeight 與行內容高度一致（height + padding 雙設時用 border-box） */}
+      <LhVirtualList
+        data={listData}
+        height={200}
+        itemHeight={40}
+        renderItem={(item, index) => (
+          <div
+            style={{
+              height: '100%',
+              boxSizing: 'border-box',
+              display: 'flex',
+              alignItems: 'center',
+              padding: '0 12px',
+            }}
+          >
+            {`#${index}`} · {item}
+          </div>
+        )}
+      />
+      {/* 動態高度：itemSize 回傳每項高度（可基於測量結果動態回傳） */}
+      <LhVirtualList
+        data={listData}
+        height={200}
+        itemSize={dynamicSize}
+        renderItem={(item, index) => (
+          <div
+            style={{
+              height: `${dynamicSize(index)}px`,
+              padding: '10px 12px',
+              boxSizing: 'border-box',
+            }}
+          >
+            {`#${index}`} · {item}
+          </div>
+        )}
+      />
+      {/* overscan：窗口外上下各多渲染 8 行，減少快速滾動時的白屏 */}
+      <LhVirtualList
+        data={listData}
+        height={200}
+        itemHeight={40}
+        overscan={8}
+        renderItem={(item, index) => (
+          <div
+            style={{
+              height: '100%',
+              boxSizing: 'border-box',
+              display: 'flex',
+              alignItems: 'center',
+              padding: '0 12px',
+            }}
+          >
+            {`#${index}`} · {item}
+          </div>
+        )}
+      />
+    </div>
+  )
+}
+```
+
+## VirtualList Props
+
+| 屬性 | 說明 | 類型 | 可選值 | 預設值 |
+| --- | --- | --- | --- | --- |
+| data | 資料來源 | `T[]` | — | — |
+| height | 容器高度（數字為 px） | `number \| string` | — | — |
+| itemHeight | 定高模式的項高（與 itemSize 二選一） | `number` | — | — |
+| itemSize | 動態高度模式：回傳每項高度的函式 | `(index: number) => number` | — | — |
+| renderItem | 項渲染函式（作用域參數 `{ item, index }`） | `(item: T, index: number) => ReactNode` | — | — |
+| overscan | 過掃描項數（窗口外上下各多渲染的行數） | `number` | — | `2` |
+| sx | 快速佈局屬性 | `SxProps` | — | — |
+
+:::tip[與 Vue 版的對應]
+`data` / `height` / `itemHeight` / `itemSize` / `overscan` 與 lh-ui-plus 的 `LhVirtualList`
+同名同義；React 無插槽，plus 的 `#default` 作用域插槽（`{ item, index }`）合併為 `renderItem`
+渲染函式（與 Tree 的 renderNode / Table 列 render 同慣例）。
+:::
+
+:::tip[兩種模式]
+提供 `itemSize` 時走動態高度模式（core 預計算偏移 + 二分查找定位窗口）；否則按定高
+`itemHeight`（缺省按 40px 估算）直接計算區間。行內容高度請與計量保持一致——
+height 與 padding 雙設時用 `box-sizing: border-box`，避免實際行高與窗口計算錯位。
+:::
+
+:::tip[無障礙]
+容器 `overflow: auto` 可鍵盤滾動；窗口外的項不在 DOM 中，屏讀按需取得（長列表的固有取捨，
+建議配合搜尋 / 篩選縮小範圍）。若需完整語義表格請用 Table（其虛擬滾動同樣由 core 純函式驅動）。
+:::
+
+## 樣式
+
+```ts
+import '@lh-ui/react/style/virtual-list'
+```

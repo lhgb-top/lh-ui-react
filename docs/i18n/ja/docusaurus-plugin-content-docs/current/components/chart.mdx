@@ -1,0 +1,105 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ChartBasic from '@site/demos/chart/basic'
+
+# Chart 統計グラフ
+
+軽量统计图组件：柱状 / 折线 / 面積 / 円 / ドーナツの 5 種類をサポート。純 SVG 描画で
+サードパーティ依存はゼロ。系列色はテーマ CSS 変数を経由するため、ライト / ダークや
+プリセットテーマの切替に追加適応は不要です。
+
+## 市面ソリューションとの比較と選択
+
+| ソリューション | 特徴 | 本ライブラリの選択 |
+| --- | --- | --- |
+| ECharts | 機能が豊富で成熟 | 容量が大きく（minify 後も数百 KB）、テーマの再登録が必要；不採用 |
+| @ant-design/charts | React 宣言的ラッパー | G2 ランタイムが重く依存チェーンが長い；不採用 |
+| Recharts | 純 React 宣言的 SVG | 「幾何 = データ」の思路は採用；各図形を React コンポーネントにする方式は大規模データで調整コストが高いため不採用。本ライブラリは純関数で幾何を計算し SVG DOM に直接書き出す |
+| Chart.js | canvas 性能が良い | 命令的 API、a11y が弱く CSS テーマ体系と連動しない；不採用 |
+| Element Plus / Naive / Arco | いずれもグラフを内蔵しない | グラフは主要 UI ライブラリの空白帯であり、本ライブラリの差別化能力とする |
+
+**本コンポーネントの長所**：幾何 / 目盛 / ヒットテストはすべて `@lh-ui/share/core/chart`
+の純関数（Vue3 / Vue2 / ミニプログラム端と同構共有、単体テストは share リポジトリに唯一）：
+
+- ゼロ依存の純 SVG、エンジンソース（types + logic + render）は計 1659 行；d3 式 nice 目盛（1/2/5×10ⁿ）と単調三次ベジェ平滑化（Fritsch–Carlson、はみ出し防止）
+- 系列色は `var(--lh-chart-series-N)` トークンをインライン：ライト / ダーク、5 つのプリセットテーマ、コンポーネント級 `themeVars` が CSS カスケードで自動反映、エンジンはスタイルを読まない
+- `ResizeObserver` + rAF を統合し、幅変化時のみ再描画：タブ切替やコンテナの表示 / 非表示に自動対応、手動 resize 不要
+- アクセシビリティ一等級：`role="img"` のアクセシブル名と視覚的に隠れた生データテーブル、`prefers-reduced-motion` でアニメーションを自動的に無効化
+- 空データ / 読み込み状態のプレースホルダを内蔵、テキストは locale（10 言語）で応応的に更新
+
+## 基本的な使い方
+
+<DemoBlock title="基本的な使い方">
+  <ChartBasic />
+</DemoBlock>
+
+```tsx
+import { LhChart } from '@lh-ui/react'
+
+export default function Demo() {
+  const data = {
+    labels: ['月', '火', '水', '木', '金'],
+    series: [
+      { name: 'アクセス数', data: [120, 200, 150, 80, 170] },
+      { name: '注文数', data: [40, 65, 50, 30, 60] },
+    ],
+  }
+  return <LhChart type="line" data={data} />
+}
+```
+
+:::tip[Vue 版との対応]
+`type` / `data` / `height` / `smooth` / `stack` / `round` / `legend` / `tooltip` / `grid`
+/ `animated` / `precision` / `innerRadius` / `loading` は lh-ui-plus の `LhChart` と同名同義；
+plus の `@legend-change` イベントは React の `onLegendChange` コールバック prop に対応する。
+:::
+
+:::tip[パフォーマンス]
+`data` は props 内のオブジェクト参照で、変化すると再描画される。親コンポーネントが
+毎回新しい `data` リテラルをインラインで渡す場合は、`useMemo` で参照を安定化し、
+無関係な再レンダリングによる再計算を避けること。内部の幾何計算は share core の純関数で
+行われ、データ更新時は SVG を全量再構築する（データ量は小さく、diff より再構築の方が安い）。
+:::
+
+:::tip[pie / donut のデータ口径]
+円グラフとドーナツグラフは**最初の可視系列**の `data` を取り、`labels` が扇区ラベルになる
+（単一系列の構成比図）；複数系列のデータには棒 / 折線 / 面積を優先すること。
+:::
+
+:::tip[アクセシビリティ]
+グラフのルートコンテナは `role="img"` を持ち、`ariaLabel` 省略時は「系列名 + グラフ種別」で
+フォールバックする。生データは視覚的に隠れたテーブルとして DOM に残り、スクリーンリーダーが
+項目ごとに読み上げられる。複雑な数値には明示的に `ariaLabel` を渡すことを推奨する。
+:::
+
+## Chart Props
+
+| Prop | 説明 | 型 | 値 | デフォルト |
+| --- | --- | --- | --- | --- |
+| type | グラフ種別 | `LhChartType` | `'bar' \| 'line' \| 'area' \| 'pie' \| 'donut'` | `'line'` |
+| data | グラフデータ（カテゴリラベル + データ系列；pie / donut は最初の系列を使用） | `LhChartData` | — | — |
+| height | キャンバス高さ px | `number` | — | `320` |
+| smooth | 折線 / 面積の平滑化（単調三次ベジェ、はみ出し防止） | `boolean` | — | `false` |
+| stack | 積み上げ（bar / area のみ；負値は 0 扱い） | `boolean` | — | `false` |
+| round | 棒の角丸（bar のみ） | `boolean` | — | `false` |
+| legend | 凡例を表示（クリックで系列の表示切替） | `boolean` | — | `true` |
+| tooltip | ホバー ツールチップを表示 | `boolean` | — | `true` |
+| grid | グリッド線と軸ラベルを表示 | `boolean` | — | `true` |
+| animated | 入場アニメーション（初回描画のみ、データ更新で再再生しない） | `boolean` | — | `true` |
+| precision | 値の小数桁上限 | `number` | — | `2` |
+| innerRadius | 円の内半径比（donut は 0.6、pie は 0 がエンジンの種別別フォールバック） | `number` | `0 - 0.95` | — |
+| loading | 読み込みオーバーレイ | `boolean` | — | `false` |
+| ariaLabel | アクセシブル名（省略時はデータからフォールバック） | `string` | — | — |
+| onLegendChange | 凡例の表示変化コールバック（非制御、状態はエンジン内部で管理） | `(legend: LhChartLegendItem[]) => void` | — | — |
+| themeVars | コンポーネント級テーマ変数（ConfigProvider とグローバルを上書き） | `Record<string, string>` | — | — |
+| sx | レイアウト省略記法 | `SxProps` | — | — |
+
+## スタイル
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/chart'
+```
+
+系列色トークンは `--lh-chart-series-1` ~ `-6`、ほか `--lh-chart-grid-color` /
+`--lh-chart-axis-color` / `--lh-chart-tooltip-bg` / `--lh-chart-bar-radius` など。
+いずれも `themeVars` で上書きできる。

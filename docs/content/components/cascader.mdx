@@ -1,0 +1,112 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CascaderBasic from '@site/demos/cascader/basic'
+
+# Cascader 级联选择器
+
+多级联动选择器，支持受控 / 非受控、多选、任意级选中、路径回显、搜索过滤与键盘导航。
+
+## 基础用法
+
+<DemoBlock title="受控级联选择">
+  <CascaderBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhCascader } from '@lh-ui/react'
+import type { LhCascaderNode } from '@lh-ui/react'
+
+const options: LhCascaderNode[] = [
+  {
+    label: '浙江',
+    value: 'zhejiang',
+    children: [
+      {
+        label: '杭州',
+        value: 'hangzhou',
+        children: [{ label: '西湖', value: 'xihu' }],
+      },
+    ],
+  },
+  {
+    label: '江苏',
+    value: 'jiangsu',
+    children: [
+      {
+        label: '南京',
+        value: 'nanjing',
+        children: [{ label: '夫子庙', value: 'fuzimiao' }],
+      },
+    ],
+  },
+]
+
+export default function Demo() {
+  const [value, setValue] = useState<(string | number)[]>([])
+
+  return (
+    <LhCascader
+      value={value}
+      options={options}
+      placeholder="请选择地区"
+      onChange={(next) => setValue(next)}
+    />
+  )
+}
+```
+
+## Cascader Props
+
+| 属性 | 说明 | 类型 | 可选值 | 默认值 |
+| --- | --- | --- | --- | --- |
+| value | 受控值（路径值数组） | `(string \| number)[]` | — | — |
+| defaultValue | 非受控默认值 | `(string \| number)[]` | — | — |
+| options | 级联选项树 | `LhCascaderNode[]` | — | `[]` |
+| placeholder | 占位符 | `string` | — | 语言包兜底 |
+| disabled | 禁用 | `boolean` | — | `false` |
+| readonly | 只读 | `boolean` | — | `false` |
+| clearable | 可清空 | `boolean` | — | `true` |
+| size | 尺寸 | `'small' \| 'medium' \| 'large'` | — | 跟随 ConfigProvider |
+| showAllLevels | 回显是否显示完整路径 | `boolean` | — | `true` |
+| checkStrictly | 任意节点可选中 | `boolean` | — | `false` |
+| emitPath | 值是否携带完整路径 | `boolean` | — | `true` |
+| multiple | 多选 | `boolean` | — | `false` |
+| cascading | 悬停展开下级 | `boolean` | — | `true` |
+| separator | 路径分隔符 | `string` | — | `'/'` |
+| collapseTags | 多选标签折叠 | `boolean` | — | `false` |
+| filterable | 可搜索 | `boolean` | — | `false` |
+| itemConfig | 自定义字段别名 | `LhCascaderItemConfig` | — | `{}` |
+| ariaLabel | 无障碍标签 | `string` | — | — |
+| placement | 面板方位 | `LhPlacement` | — | `'bottom-start'` |
+| sx | 快速布局属性 | `SxProps` | — | — |
+
+### LhCascaderNode
+
+| 属性 | 说明 | 类型 |
+| --- | --- | --- |
+| label | 节点展示文案 | `string` |
+| value | 节点值 | `string \| number` |
+| disabled | 禁用该节点 | `boolean` |
+| leaf | 叶子标记（显式声明该节点是否为叶子） | `boolean` |
+| children | 子节点 | `LhCascaderNode[]` |
+
+## Cascader 事件
+
+| 事件 | 说明 | 回调签名 | Vue 对照 |
+| --- | --- | --- | --- |
+| onChange | 选中变化（值 + 完整节点路径；多选 / 清空时路径为 null） | `(value: (string \| number)[], path: LhCascaderNode[] \| null) => void` | `@change` |
+| onClear | 清空时触发 | `() => void` | — |
+
+## 键盘交互
+
+触发器为 `role="combobox"`：`ArrowDown` / `ArrowUp` 打开面板并把焦点落到首 / 末列，`Escape` 收起并把焦点还给输入框。面板为 `role="dialog"`，每列是 `role="listbox"`：上下键在列内移动（跳过禁用项），右键展开 / 进入下一列，左键回上一列，`Enter` / `Space` 等价点击。多选下输入框为空时按 `Backspace` 移除最后一个已选项。
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— 触发器根元素。`LhCascaderInstance` 暴露 `open()` / `close()` / `toggle()` / `clear()` / `isOpen`。
+
+## 样式
+
+```ts
+import '@lh-ui/react/style/cascader'
+```

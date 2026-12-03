@@ -1,0 +1,166 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TreeBasic from '@site/demos/tree/basic'
+
+# Tree 树形控件
+
+树形数据的展开、选中与勾选联动。拍平与级联逻辑全部下沉 core 纯函数，组件层只做渲染与键盘接线，API 与 lh-ui-plus 的 LhTree 同名同义。
+
+## 基础用法
+
+`data` 传入树数据；`defaultExpandedKeys` 非受控展开，点击箭头或节点（`expandOnClickNode` 默认开启）切换展开。禁用节点不可选中，键盘导航自动跳过。
+
+<DemoBlock title="基础用法">
+  <TreeBasic />
+</DemoBlock>
+
+```tsx
+import { LhTree } from '@lh-ui/react'
+
+export default function Demo() {
+  const treeData = [
+    {
+      key: 'a',
+      label: '前端',
+      children: [
+        { key: 'a-1', label: 'Vue' },
+        { key: 'a-2', label: 'React' },
+      ],
+    },
+    { key: 'b', label: '后端', children: [{ key: 'b-1', label: 'Node' }] },
+    { key: 'c', label: '运维', disabled: true },
+  ]
+
+  return <LhTree data={treeData} defaultExpandedKeys={['a']} />
+}
+```
+
+## 可勾选（级联）
+
+`showCheckbox` 显示勾选框：勾选父级会级联全部后代；子级全选时父级自动选中，部分选中显示半选态（indeterminate）。
+
+```tsx
+<LhTree data={treeData} showCheckbox defaultExpandedKeys={['a', 'b']} />
+```
+
+## 父子不联动（checkStrictly）
+
+开启 `checkStrictly` 后勾选只作用于节点自身：不级联后代、不回溯祖先、无半选态。
+
+```tsx
+<LhTree data={treeData} showCheckbox checkStrictly defaultExpandedKeys={['a', 'b']} />
+```
+
+## 受控展开 / 选中 / 勾选
+
+传键组即受控：`expandedKeys` / `selectedKeys` / `checkedKeys` 任一传入后其变化完全由外部 state 驱动，配套 `onExpandedKeysChange` / `onSelectedKeysChange` / `onCheckedKeysChange` 回调；只传 `defaultExpandedKeys` 等则走非受控内部态。`multiple` 允许多选（点击切换选中而非替换）。
+
+```tsx
+import { useState } from 'react'
+import { LhTree } from '@lh-ui/react'
+
+export default function Demo() {
+  const [selectedKeys, setSelectedKeys] = useState<string[]>(['x'])
+  const [checkedKeys, setCheckedKeys] = useState<string[]>(['x-1'])
+
+  return (
+    <LhTree
+      data={ctrlData}
+      multiple
+      expandOnClickNode
+      expandedKeys={['x']}
+      selectedKeys={selectedKeys}
+      checkedKeys={checkedKeys}
+      onSelectedKeysChange={setSelectedKeys}
+      onCheckedKeysChange={setCheckedKeys}
+    />
+  )
+}
+```
+
+## 懒加载
+
+开启 `lazy` 后，展开未加载的节点会调用 `load` 回调（`resolve` 提交子节点并自动展开，`reject` 或抛错取消）；加载中箭头显示旋转态。**可加载节点须显式声明 `isLeaf: false`**（否则无 children 的节点会被推断为叶子、不显示展开箭头），真叶子声明 `isLeaf: true`。
+
+```tsx
+<LhTree
+  data={[{ key: 'lazy', label: '点我加载', isLeaf: false }]}
+  lazy
+  load={(node, resolve, reject) => {
+    setTimeout(() => {
+      if (node.key === 'lazy') {
+        resolve([
+          { key: 'lazy-1', label: '子节点一', isLeaf: true },
+          { key: 'lazy-2', label: '子节点二', isLeaf: true },
+        ])
+      } else {
+        reject(new Error('nothing to load'))
+      }
+    }, 600)
+  }}
+/>
+```
+
+## LhTree Props
+
+| 属性 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| data | 树数据 | `LhTreeNode[]` | — |
+| showCheckbox | 显示勾选框 | `boolean` | `false` |
+| multiple | 多选（点击节点切换选中而非替换） | `boolean` | `false` |
+| expandOnClickNode | 点击非叶子节点时展开/收起 | `boolean` | `true` |
+| defaultExpandedKeys | 默认展开的键（非受控） | `string[]` | `[]` |
+| expandedKeys | 受控展开的键 | `string[]` | — |
+| defaultSelectedKeys | 默认选中的键（非受控） | `string[]` | `[]` |
+| selectedKeys | 受控选中的键 | `string[]` | — |
+| defaultCheckedKeys | 默认勾选的键（非受控） | `string[]` | `[]` |
+| checkedKeys | 受控勾选的键 | `string[]` | — |
+| checkStrictly | 父子勾选不联动（勾选只作用于自身，无级联与半选） | `boolean` | `false` |
+| lazy | 懒加载模式（展开未加载节点时调用 load） | `boolean` | `false` |
+| load | 懒加载回调（resolve 提交子节点并展开，reject 取消） | `(node: LhTreeNode, resolve: (children: LhTreeNode[]) => void, reject: (reason?: unknown) => void) => void` | — |
+| disabled | 整体禁用 | `boolean` | `false` |
+| sx | 快速布局属性 | `SxProps` | — |
+| renderNode | 自定义节点渲染（对应 plus 的 `#node` 作用域插槽） | `(scope: { node: LhTreeNode; level: number; expanded: boolean; selected: boolean }) => ReactNode` | — |
+| renderEmpty | 自定义空数据渲染（对应 plus 的 `#empty` 插槽） | `() => ReactNode` | — |
+
+## 事件
+
+| 事件 | 说明 | 回调签名 | Vue 对照 |
+| --- | --- | --- | --- |
+| onExpandedKeysChange | 展开键组变化时触发 | `(keys: string[]) => void` | `update:expandedKeys` |
+| onSelectedKeysChange | 选中键组变化时触发 | `(keys: string[]) => void` | `update:selectedKeys` |
+| onCheckedKeysChange | 勾选键组变化时触发 | `(keys: string[]) => void` | `update:checkedKeys` |
+| onSelect | 节点被点击选中 / 切换选中后触发 | `(key: string, node: LhTreeNode) => void` | `@select` |
+| onCheck | 勾选变化后触发 | `(keys: string[], node: LhTreeNode) => void` | `@check` |
+| onExpand | 节点展开 / 收起后触发 | `(key: string, expanded: boolean) => void` | `@expand` |
+| onNodeLoad | 懒加载子节点返回后触发 | `(node: LhTreeNode, children: LhTreeNode[]) => void` | `@node-load` |
+
+:::tip[受控 / 非受控]
+三组键态（展开 / 选中 / 勾选）各自独立：传键组即受控，传 `default*Keys` 走非受控内部态，两种模式下变化回调都会触发。plus 的 `v-model:expanded-keys` 等受控 v-model 在 React 侧映射为「受控 prop + default 值 + onXxxChange 回调」三件套，语义一致。
+:::
+
+## LhTreeNode
+
+| 字段 | 说明 | 类型 |
+| --- | --- | --- |
+| key | 唯一键 | `string` |
+| label | 显示文本 | `string` |
+| children | 子节点 | `LhTreeNode[]` |
+| disabled | 禁用 | `boolean` |
+| isLeaf | 是否叶子（不传按 children 推断；懒加载分支须显式 `false`） | `boolean` |
+
+## 无障碍
+
+- `role="tree"` + `role="treeitem"`，`aria-level` / `aria-expanded` / `aria-selected` / `aria-disabled` 全量暴露
+- 勾选框 `role="checkbox"` + `aria-checked`（半选为 `mixed`）
+- 键盘（APG tree pattern）：↑/↓ 项间移动（跳过禁用、循环）、→ 展开或进首子、← 收起或回父级、Home/End 首末、Enter 激活、Space 勾选（`showCheckbox` 时）或激活；roving tabindex
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— 根元素。
+
+## 样式
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/tree'
+```

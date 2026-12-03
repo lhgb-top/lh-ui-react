@@ -1,0 +1,112 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CascaderBasic from '@site/demos/cascader/basic'
+
+# Cascader カスケードセレクター
+
+多階層連動セレクターです。制御 / 非制御、複数選択、任意階層の選択、パスの表示、検索フィルター、キーボードナビゲーションをサポートします。
+
+## 基本的な使い方
+
+<DemoBlock title="制御カスケード選択">
+  <CascaderBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhCascader } from '@lh-ui/react'
+import type { LhCascaderNode } from '@lh-ui/react'
+
+const options: LhCascaderNode[] = [
+  {
+    label: '浙江',
+    value: 'zhejiang',
+    children: [
+      {
+        label: '杭州',
+        value: 'hangzhou',
+        children: [{ label: '西湖', value: 'xihu' }],
+      },
+    ],
+  },
+  {
+    label: '江蘇',
+    value: 'jiangsu',
+    children: [
+      {
+        label: '南京',
+        value: 'nanjing',
+        children: [{ label: '夫子廟', value: 'fuzimiao' }],
+      },
+    ],
+  },
+]
+
+export default function Demo() {
+  const [value, setValue] = useState<(string | number)[]>([])
+
+  return (
+    <LhCascader
+      value={value}
+      options={options}
+      placeholder="地域を選択してください"
+      onChange={(next) => setValue(next)}
+    />
+  )
+}
+```
+
+## Cascader Props
+
+| プロパティ | 説明 | 型 | 使用可能な値 | デフォルト値 |
+| --- | --- | --- | --- | --- |
+| value | 制御値（パス値の配列） | `(string \| number)[]` | — | — |
+| defaultValue | 非制御のデフォルト値 | `(string \| number)[]` | — | — |
+| options | カスケード選択肢ツリー | `LhCascaderNode[]` | — | `[]` |
+| placeholder | プレースホルダー | `string` | — | 言語パックのフォールバック |
+| disabled | 無効 | `boolean` | — | `false` |
+| readonly | 読み取り専用 | `boolean` | — | `false` |
+| clearable | クリア可能 | `boolean` | — | `true` |
+| size | サイズ | `'small' \| 'medium' \| 'large'` | — | ConfigProvider に準拠 |
+| showAllLevels | 表示に完全なパスを含めるか | `boolean` | — | `true` |
+| checkStrictly | 任意のノードを選択可能にする | `boolean` | — | `false` |
+| emitPath | 値に完全なパスを持たせるか | `boolean` | — | `true` |
+| multiple | 複数選択 | `boolean` | — | `false` |
+| cascading | ホバーで下位階層を展開 | `boolean` | — | `true` |
+| separator | パスの区切り文字 | `string` | — | `'/'` |
+| collapseTags | 複数選択タグの折りたたみ | `boolean` | — | `false` |
+| filterable | 検索可能 | `boolean` | — | `false` |
+| itemConfig | カスタムフィールドのエイリアス | `LhCascaderItemConfig` | — | `{}` |
+| ariaLabel | アクセシビリティラベル | `string` | — | — |
+| placement | パネルの位置 | `LhPlacement` | — | `'bottom-start'` |
+| sx | クイックレイアウトプロパティ | `SxProps` | — | — |
+
+### LhCascaderNode
+
+| プロパティ | 説明 | 型 |
+| --- | --- | --- |
+| label | ノードの表示テキスト | `string` |
+| value | ノード値 | `string \| number` |
+| disabled | このノードを無効化 | `boolean` |
+| leaf | リーフマーカー（ノードがリーフかどうかを明示） | `boolean` |
+| children | 子ノード | `LhCascaderNode[]` |
+
+## Cascader イベント
+
+| イベント | 説明 | コールバックシグネチャ | Vue 対応 |
+| --- | --- | --- | --- |
+| onChange | 選択変更時（値 + 完全なノードパス。複数選択 / クリア時は null） | `(value: (string \| number)[], path: LhCascaderNode[] \| null) => void` | `@change` |
+| onClear | クリア時に発火 | `() => void` | — |
+
+## キーボード操作
+
+トリガーは `role="combobox"` です。`ArrowDown` / `ArrowUp` でパネルを開き、フォーカスを最初 / 最後の列へ移動します。`Escape` で閉じ、フォーカスを入力欄へ返します。パネルは `role="dialog"`、各列は `role="listbox"` です。上下キーで列内を移動（無効項目をスキップ）、右キーで展開 / 次の列へ進む、左キーで前の列へ戻る、`Enter` / `Space` はクリックと同等です。複数選択モードでは、入力欄が空の状態で `Backspace` を押すと最後に選択した項目を削除します。
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— トリガーのルート要素。`LhCascaderInstance` は `open()` / `close()` / `toggle()` / `clear()` / `isOpen` を公開します。
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/cascader'
+```

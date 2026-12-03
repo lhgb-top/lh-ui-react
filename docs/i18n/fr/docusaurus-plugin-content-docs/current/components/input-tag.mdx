@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import InputTagBasic from '@site/demos/input-tag/basic'
+
+# InputTag Saisie d'étiquettes
+
+Saisissez plusieurs éléments sous forme d'étiquettes : Entrée / virgule / espace confirment, et Retour arrière sur une saisie vide supprime la dernière étiquette.
+
+## Utilisation de base
+
+<DemoBlock title="Utilisation de base">
+  <InputTagBasic />
+</DemoBlock>
+
+```tsx
+import { LhInputTag } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhInputTag
+      defaultValue={['Encre', 'Espace vide']}
+      placeholder="Saisissez puis appuyez sur Entrée pour créer une étiquette"
+    />
+  )
+}
+```
+
+## InputTag Props
+
+| Propriété | Description | Type | Options | Défaut |
+| --- | --- | --- | --- | --- |
+| value / defaultValue | Liste d'étiquettes (contrôlée / non contrôlée) | `string[]` | — | — |
+| onChange | Changement de la liste d'étiquettes | `(value: string[]) => void` | — | — |
+| onAdd | Une étiquette confirmée | `(tag: string) => void` | — | — |
+| onRemove | Une étiquette supprimée | `(tag: string) => void` | — | — |
+| trigger | Touche qui confirme une étiquette | `LhInputTagTrigger` | `'enter' \| 'space' \| 'comma'` | `'enter'` |
+| placeholder | Texte indicatif (affiché uniquement sans étiquettes) | `string` | — | `''` |
+| max | Limite d'étiquettes (non positif = illimité) | `number` | — | `0` |
+| allowDuplicate | Autoriser les étiquettes en doublon | `boolean` | — | `false` |
+| readonly | Lecture seule (aucune étiquette créée, touches de suppression ignorées) | `boolean` | — | `false` |
+| disabled | Désactivé | `boolean` | — | `false` |
+| ariaLabel | Nom accessible (repli sur le pack de langue `inputTag.label`) | `string` | — | — |
+| sx | Propriétés de mise en page rapide | `SxProps` | — | — |
+
+## Ref (LhInputTagInstance)
+
+| Méthode | Description |
+| --- | --- |
+| focus() | Focus sur la saisie (cliquer le conteneur fait de même) |
+| commit() | Confirme la saisie en cours |
+
+:::tip[Sémantique de confirmation]
+La saisie vide est ignorée silencieusement ; en cas de doublon ou de dépassement de limite, la saisie est effacée sans déclencher onChange — la couche métier le perçoit via `onAdd` / `onRemove`.
+:::
+
+:::tip[Accessibilité]
+Le `aria-label` de la saisie provient du pack de langue (remplaçable par `ariaLabel`) ; celui du bouton de suppression utilise le pack `ariaLabels.removeTag`.
+:::
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/input-tag'
+```

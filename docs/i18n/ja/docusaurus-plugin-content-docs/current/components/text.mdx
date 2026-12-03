@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TextBasic from '@site/demos/text/basic'
+import TextFeatures from '@site/demos/text/features'
+
+# Text テキスト
+
+見出し・段落・リッチテキスト修飾をラップし、タイポグラフィ仕様はトークンで統一されます。
+
+## 基本的な使い方
+
+<DemoBlock title="基本的な使い方">
+  <TextBasic />
+</DemoBlock>
+
+```tsx
+import { LhText } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhText level="h2">タイトル</LhText>
+      <LhText>本文の段落</LhText>
+      <LhText type="secondary">補足テキスト</LhText>
+    </>
+  )
+}
+```
+
+## リッチテキスト / 省略 / コピー
+
+<DemoBlock title="リッチテキスト / 省略 / コピー">
+  <TextFeatures />
+</DemoBlock>
+
+## Text Props
+
+| プロパティ | 説明 | 型 | 値 | デフォルト |
+| --- | --- | --- | --- | --- |
+| level | タイポグラフィレベル | `'h1' \| 'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6' \| 'p' \| 'caption'` | — | `'p'` |
+| type | セマンティックカラー | `'default' \| 'secondary' \| 'success' \| 'warning' \| 'danger'` | — | `'default'` |
+| strong | 太字 | `boolean` | — | `false` |
+| italic | イタリック | `boolean` | — | `false` |
+| underline | 下線 | `boolean` | — | `false` |
+| mark | マークハイライト（薄い背景） | `boolean` | — | `false` |
+| code | インラインコードスタイル | `boolean` | — | `false` |
+| ellipsis | 省略：`true` は単行、数値は行数（上限 10） | `boolean \| number` | — | `false` |
+| copyable | コピー可能（コピーボタンを描画） | `boolean` | — | `false` |
+| disabled | 無効状態（色低下 + コピー不可） | `boolean` | — | `false` |
+| sx | sx レイアウト props | `SxProps` | — | — |
+
+:::tip[省略ルール]
+`ellipsis={1}` は `ellipsis` と同義（単行省略は `lh-text--ellipsis` クラス）。複数行の省略は `line-clamp` インラインスタイル（`-webkit-box` 方式）を出力し、行数は `[1, 10]` に固定されます。
+:::
+
+:::tip[コピーフォールバック]
+コピーは `navigator.clipboard` を優先し、非 HTTPS / レガシー webview では `execCommand('copy')` にフォールバックします。コピー成功後、ボタンのラベルが「コピーしました」に切り替わり 2 秒で戻ります。
+:::
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/text'
+```

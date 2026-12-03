@@ -1,0 +1,59 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ResultBasic from '@site/demos/result/basic'
+
+# Result 结果页
+
+操作结果的反馈页：状态决定图标与配色，可带副标题与操作区。
+
+## 基础用法
+
+<DemoBlock title="基础用法">
+  <ResultBasic />
+</DemoBlock>
+
+```tsx
+import { LhResult, LhButton } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhResult
+        status="success"
+        title="提交成功"
+        subTitle="已按约定时间交付，重要文件已归档。"
+      />
+      <LhResult
+        status="warning"
+        title="警告提示"
+        extra={<LhButton type="primary">重新加载</LhButton>}
+      />
+    </>
+  )
+}
+```
+
+## Result Props
+
+| 属性 | 说明 | 类型 | 可选值 | 默认值 |
+| --- | --- | --- | --- | --- |
+| status | 结果状态（决定图标与配色） | `LhResultStatus` | `'success' \| 'warning' \| 'info' \| 'error'` | `'info'` |
+| icon | 自定义图标名（覆盖状态默认图标；空串=不要图标） | `string` | LhIcon 图标集 | — |
+| iconSize | 图标尺寸（传给 LhIcon） | `string \| number` | — | `64` |
+| title | 标题 | `ReactNode` | — | — |
+| subTitle | 副标题（传入即渲染） | `ReactNode` | — | — |
+| extra | 底部操作区（按钮等） | `ReactNode` | — | — |
+| sx | 快速布局属性 | `SxProps` | — | — |
+
+:::tip[状态非法降级]
+`status` 非法时交由 core 白名单兜底到 `info`，不会输出未知的 `--xxx` 修饰类。
+:::
+
+:::tip[无障碍]
+根元素为 `role="status"`（温和播报，不打断读屏）；图标位由 LhIcon 自身的无障碍语义承接。
+:::
+
+## 样式
+
+```ts
+import '@lh-ui/react/style/result'
+```

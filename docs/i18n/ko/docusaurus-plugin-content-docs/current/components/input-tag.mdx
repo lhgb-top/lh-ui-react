@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import InputTagBasic from '@site/demos/input-tag/basic'
+
+# InputTag 태그 입력
+
+여러 항목을 태그 형태로 입력: Enter / 쉼표 / 공백으로 확정, 빈 입력에서 Backspace로 마지막 태그를 삭제합니다.
+
+## 기본 사용법
+
+<DemoBlock title="기본 사용법">
+  <InputTagBasic />
+</DemoBlock>
+
+```tsx
+import { LhInputTag } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhInputTag
+      defaultValue={['수묵', '여백']}
+      placeholder="입력 후 Enter로 태그 만들기"
+    />
+  )
+}
+```
+
+## InputTag Props
+
+| 속성 | 설명 | 타입 | 선택값 | 기본값 |
+| --- | --- | --- | --- | --- |
+| value / defaultValue | 태그 목록(제어 / 비제어) | `string[]` | — | — |
+| onChange | 태그 목록 변경 | `(value: string[]) => void` | — | — |
+| onAdd | 단일 태그 확정 | `(tag: string) => void` | — | — |
+| onRemove | 단일 태그 삭제 | `(tag: string) => void` | — | — |
+| trigger | 태그 확정 트리거 키 | `LhInputTagTrigger` | `'enter' \| 'space' \| 'comma'` | `'enter'` |
+| placeholder | 자리표시자(태그가 없을 때만 표시) | `string` | — | `''` |
+| max | 태그 상한(양수가 아니면 무제한) | `number` | — | `0` |
+| allowDuplicate | 중복 태그 허용 | `boolean` | — | `false` |
+| readonly | 읽기 전용(태그를 만들지 않고 삭제 키에 반응하지 않음) | `boolean` | — | `false` |
+| disabled | 비활성 | `boolean` | — | `false` |
+| ariaLabel | 접근성 이름(미지정 시 언어 팩 `inputTag.label`) | `string` | — | — |
+| sx | 간편 레이아웃 속성 | `SxProps` | — | — |
+
+## Ref（LhInputTagInstance）
+
+| 메서드 | 설명 |
+| --- | --- |
+| focus() | 입력에 포커스(컨테이너 클릭과 동일) |
+| commit() | 현재 입력 확정 |
+
+:::tip[확정 의미]
+빈 문자열은 조용히 무시; 중복·상한 초과 시 입력을 지우지만 onChange는 발생하지 않으며, 비즈니스 계층은 `onAdd` / `onRemove`로 감지합니다.
+:::
+
+:::tip[접근성]
+입력의 `aria-label`은 언어 팩에서 옵니다(`ariaLabel`로 재정의 가능); 삭제 버튼의 `aria-label`은 언어 팩 `ariaLabels.removeTag`를 사용합니다.
+:::
+
+## 스타일
+
+```ts
+import '@lh-ui/react/style/input-tag'
+```

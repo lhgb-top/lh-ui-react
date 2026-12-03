@@ -1,0 +1,84 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import AnchorBasic from '@site/demos/anchor/basic'
+
+# Anchor アンカー
+
+ページ内アンカーナビゲーション + スクロール連動ハイライト。`items` データ駆動（`children`
+子階層対応）で、`@lh-ui/share/core/anchor` の純粋ロジックを消費します。
+
+## 基本的な使い方
+
+<DemoBlock title="基本的な使い方（アンカーをクリックまたはページをスクロールして連動を確認）">
+  <AnchorBasic />
+</DemoBlock>
+
+```tsx
+import { LhAnchor } from '@lh-ui/react'
+
+export default function Demo() {
+  const items = [
+    { id: 'sec-1', title: 'セクション 1' },
+    { id: 'sec-2', title: 'セクション 2', children: [{ id: 'sec-2-1', title: 'セクション 2.1' }] },
+    { id: 'sec-3', title: 'セクション 3' },
+  ]
+
+  return <LhAnchor items={items} offset={8} />
+}
+```
+
+`direction="horizontal"` で横並びに切り替わります。`target` でスクロール監聴するコンテナを指定
+（デフォルトはビューポート）、`smooth` でスムーススクロールを無効化、`offset` でスクロール
+コンテナ上部に対するアンカー領域のオフセットを補正します。
+
+## Anchor Props
+
+| プロパティ | 説明 | 型 | 選択肢 | デフォルト |
+| --- | --- | --- | --- | --- |
+| items | アンカーデータ（子階層対応） | `LhAnchorItem[]` | — | — |
+| target | スクロールコンテナ（セレクターまたは要素、デフォルトはビューポート） | `string \| HTMLElement` | — | — |
+| offset | スクロールコンテナ上部に対するアンカー領域のオフセット（連動判定に使用） | `number` | — | `0` |
+| direction | 配置方向 | `string` | `'vertical' \| 'horizontal'` | `'vertical'` |
+| smooth | スムーススクロール | `boolean` | — | `true` |
+| sx | レイアウト簡易指定 | `SxProps` | — | — |
+
+### LhAnchorItem
+
+| フィールド | 説明 | 型 |
+| --- | --- | --- |
+| id | 対象要素の id | `string` |
+| title | 表示テキスト | `string` |
+| children | 子アンカー | `LhAnchorItem[]` |
+
+## Anchor イベント
+
+| イベント | 説明 | コールバック署名 | Vue 対応 |
+| --- | --- | --- | --- |
+| onChange | アクティブなアンカーが変わったときに発火（スクロール連動またはクリック） | `(id: string) => void` | `@change` |
+| onLinkClick | アンカーリンクのクリック時に発火（スクロールジャンプの前に投げる） | `(event, id: string) => void` | `@click` |
+
+:::tip[Vue 版との対応]
+`items` / `target` / `offset` / `direction` / `smooth` / `sx` は lh-ui-plus の `LhAnchor` と
+同名同義です。plus の `@change` は `onChange` に、`@click`（アンカーリンクのクリック）は
+`onLinkClick` に対応します。コンポーネントのルートは `<nav>` であり、リンクのクリックと
+ブロック全体のクリックでは意味が異なるため、`onClick` という名前は再利用しません。
+:::
+
+:::tip[アクセシビリティ]
+コンテナはセマンティックな `<nav aria-label>`（言語パック `anchor.label`）、現在のアンカーには
+`aria-current="location"` を付与します。リンクは実際の `<a href="#id">` で（JS がなくても
+遷移でき、クリック時にスムーススクロールへ拡張）、スムーススクロールは
+`prefers-reduced-motion: reduce` の環境では即時ジャンプへ自動的にフォールバックします。
+:::
+
+:::warning[対象要素を配置すること]
+連動判定は各アンカー対象要素の `getBoundingClientRect().top` で測定します。`items` の `id` が
+ドキュメント内に存在しない場合、その項目はスキップされ連動対象外になります。対象要素は
+アンカーと同じページに描画することを推奨します。
+:::
+
+## スタイル
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/anchor'
+```

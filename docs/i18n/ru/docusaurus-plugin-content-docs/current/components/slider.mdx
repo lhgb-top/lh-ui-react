@@ -1,0 +1,57 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SliderBasic from '@site/demos/slider/basic'
+
+# Slider ползунок
+
+Выбор числа в диапазоне перетаскиванием ползунка или с клавиатуры: один ползунок / диапазон из двух ползунков / деления шкалы / отображение значения.
+
+## Базовое использование
+
+<DemoBlock title="Базовое использование">
+  <SliderBasic />
+</DemoBlock>
+
+Первая строка — управляемый одиночный ползунок; вторая включает режим диапазона из двух ползунков через `range`; третья показывает `step` для шага с `showInput`, отображающим текущее значение, а также `disabled`; четвёртая переключает `size`; пятая отрисовывает деления шкалы через `marks`.
+
+```tsx
+import { useState } from 'react'
+import { LhSlider } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState(30)
+
+  return <LhSlider value={value} onChange={setValue} />
+}
+```
+
+## LhSlider Props
+
+| Свойство | Описание | Тип | Варианты | По умолчанию |
+| --- | --- | --- | --- | --- |
+| value | Управляемое значение (кортеж для range) | `number \| [number, number]` | — | — |
+| defaultValue | Неуправляемое значение по умолчанию | `number \| [number, number]` | — | `min` (`[min, (min + max) / 2]` для range) |
+| min | Минимальное значение | `number` | — | `0` |
+| max | Максимальное значение | `number` | — | `100` |
+| step | Шаг | `number` | — | `1` |
+| disabled | Отключено | `boolean` | — | `false` |
+| range | Режим диапазона из двух ползунков | `boolean` | — | `false` |
+| showInput | Показывать текст текущего значения | `boolean` | — | `false` |
+| size | Размер | `string` | small / medium / large | `medium` |
+| marks | Деления шкалы (ключ: значение, значение: подпись) | `Record<number, string>` | — | — |
+| sx | Свойства быстрой разметки | `SxProps` | — | — |
+
+## События LhSlider
+
+| Событие | Описание | Сигнатура callback | Аналог в Vue |
+| --- | --- | --- | --- |
+| onChange | Изменение значения (каждое нажатие клавиши; перетаскивание фиксируется при отпускании указателя) | `(value: number \| [number, number]) => void` | `@update:modelValue` / `@change` |
+
+:::tip[Доступность]
+Каждый ползунок — это `role="slider"` с `aria-valuemin/max/now` и текстом значения (в режиме range два ползунка подписаны «начальный ползунок / конечный ползунок»). Клавиатура: стрелки шагают на `step`, PageUp/PageDown — крупный шаг, Home/End — к крайним значениям; в режиме range ползунок не пересекает другой конец, поэтому ползунок в фокусе и изменяемое значение всегда согласованы.
+:::
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/slider'
+```

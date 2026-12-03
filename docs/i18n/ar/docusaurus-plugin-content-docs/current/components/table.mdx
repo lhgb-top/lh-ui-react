@@ -1,0 +1,325 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TableBasic from '@site/demos/table/basic'
+
+# Table (جدول)
+
+جدول يقوم على إعداد الأعمدة. يدعم الترتيب والأعمدة المثبتة والصفوف المخططة والخلايا المخصصة
+والرؤوس متعددة المستويات والتصفية وسحب عرض الأعمدة، إضافة إلى **التمرير الافتراضي** للبيانات
+الضخمة (تُحسب نافذة الرؤية بدوال نقية في core دون مكتبات خارجية).
+مطابق بنيويًا لـ `LhTable` في lh-ui-plus: تطبيع الأعمدة والترتيب والتصفية والنطاق الافتراضي
+كلها من الدوال النقية نفسها في share core، ولا تضيف هذه المكتبة سوى صمغ React وJSX.
+ترقيت دلالات DOM إلى عناصر `table / thead / tbody / th / td` الأصلية، مع أسماء فئات BEM
+مطابقة لـ plus.
+
+## الاستخدام الأساسي
+
+تعرض التجربة الشاملة أدناه من الأعلى إلى الأسفل: جدول أساسي، ثم ترتيب + أعمدة مثبتة + صفوف
+مخططة، ثم خلايا مخصصة (render)، ثم ربط الترقيم مع `LhPagination`.
+
+<DemoBlock title="تجربة شاملة">
+  <TableBasic />
+</DemoBlock>
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const rows = [
+    { id: 1, name: '沈砚', role: 'البنية', city: 'هانغجو' },
+    { id: 2, name: '苏晚', role: 'الواجهة الأمامية', city: 'سوجو' },
+    { id: 3, name: '陆离', role: 'التصميم', city: 'بكين' },
+  ]
+  const columns = [
+    { prop: 'name', label: 'الاسم', width: 140 },
+    { prop: 'role', label: 'الدور' },
+    { prop: 'city', label: 'المدينة', width: 120 },
+  ]
+  return <LhTable data={rows} columns={columns} />
+}
+```
+
+## الترتيب والأعمدة المثبتة
+
+فعّل `sortable` في إعداد العمود لتشغيل الترتيب: النقرة الأولى تبدأ بـ asc، والنقر على العمود
+نفسه يدور asc → desc → إلغاء، وتبديل العمود يعيد البدء بـ asc؛ و`fixed` يثبت العمود
+(يلزم width). الأعمدة المثبتة تلتصق عبر CSS `position: sticky` ويظهر لها ظل عند الخروج
+من الحافة.
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const columns = [
+    { prop: 'name', label: 'الاسم', width: 140, fixed: 'left' },
+    { prop: 'age', label: 'العمر', width: 100, sortable: true, align: 'center' },
+    { prop: 'role', label: 'الدور' },
+    { prop: 'city', label: 'المدينة', width: 120 },
+  ]
+  return <LhTable data={rows} columns={columns} stripe border size="small" />
+}
+```
+
+## التمرير الافتراضي (بيانات ضخمة)
+
+يُفعَّل بضبط `height`: لا تُصيَّر إلا الصفوف داخل نافذة الرؤية (مع 3 صفوف إضافية للتحوط
+أعلى وأسفل)، ويجب أن يطابق `rowHeight` الارتفاع الفعلي للصف.
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const bigRows = Array.from({ length: 1000 }, (_, i) => ({
+    id: i + 1,
+    name: `صف ${i + 1}`,
+    role: i % 2 === 0 ? 'البنية' : 'الواجهة الأمامية',
+    city: 'هانغجو',
+  }))
+  return <LhTable data={bigRows} columns={columns} height={240} rowHeight={48} />
+}
+```
+
+## خلايا مخصصة
+
+يقابل الـ slot المُحكَم `<column.slot>` في plus دالة `render` على العمود في React، وتُستدعى
+بـ `(row, value, index)`؛ والأعمدة بلا render تُصيَّر بنص منسّق عبر `formatter`.
+
+```tsx
+import { LhTable, LhTag } from '@lh-ui/react'
+
+export default function Demo() {
+  const columns = [
+    { prop: 'name', label: 'الاسم', width: 140 },
+    {
+      prop: 'role',
+      label: 'الدور',
+      render: (row, value) => (
+        <LhTag type={row.role === 'البنية' ? 'primary' : 'info'}>{String(value)}</LhTag>
+      ),
+    },
+  ]
+  return <LhTable data={rows} columns={columns} />
+}
+```
+
+## الرؤوس متعددة المستويات
+
+تداخل `children` في إعداد الأعمدة ينتج رؤوسًا متعددة المستويات، ويمكن التداخل بلا حدود؛
+ويُحاذي الجسم الأعمدة الورقية.
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const columns = [
+    { prop: 'name', label: 'الاسم', width: 140, fixed: 'left' },
+    {
+      label: 'معلومات المشروع',
+      children: [
+        { prop: 'role', label: 'الدور' },
+        { prop: 'city', label: 'المدينة', width: 120 },
+      ],
+    },
+    { prop: 'age', label: 'العمر', sortable: true, align: 'center' },
+  ]
+  return <LhTable data={rows} columns={columns} border />
+}
+```
+
+## التصفية
+
+بعد إعداد `filters` في العمود يظهر مُشغِّل تصفية في الرأس؛ اختر الخيارات ثم اضغط «تأكيد»
+للتطبيق أو «إعادة تعيين» للتفريغ. و`filterMultiple: false` للاختيار المفرد، و`filterMethod`
+لتخصيص الحكم؛ والاستخدام المتحكَّم يمرِّر `filteredValues` + `onFilteredValuesChange`.
+
+```tsx
+import { useState } from 'react'
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const [filteredValues, setFilteredValues] = useState({})
+  const columns = [
+    { prop: 'name', label: 'الاسم', width: 140 },
+    {
+      prop: 'role',
+      label: 'الدور',
+      filters: [
+        { text: 'البنية', value: 'البنية' },
+        { text: 'الواجهة الأمامية', value: 'الواجهة الأمامية' },
+        { text: 'التصميم', value: 'التصميم' },
+      ],
+    },
+  ]
+  return (
+    <LhTable
+      data={rows}
+      columns={columns}
+      filteredValues={filteredValues}
+      onFilteredValuesChange={setFilteredValues}
+      onFilterChange={({ prop, values }) => console.log('filterChange', prop, values)}
+    />
+  )
+}
+```
+
+## سحب عرض الأعمدة
+
+فعّل `resizable` (المفتاح الرئيس) وعلّم الأعمدة بـ `resizable: true` (أعمدة ورقية بعرض رقمي).
+يظهر مقبض سحب عند الحافة اليمنى للرأس، وبعد التركيز تضبط ←/→ بمقدار ±10px في كل خطوة،
+والحد الأدنى للسحب 40px.
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const columns = [
+    { prop: 'name', label: 'الاسم', width: 140, resizable: true, fixed: 'left' },
+    { prop: 'role', label: 'الدور' },
+    { prop: 'city', label: 'المدينة', width: 120, resizable: true },
+  ]
+  return (
+    <LhTable
+      data={rows}
+      columns={columns}
+      resizable
+      border
+      onColumnResize={({ prop, width }) => console.log(`${prop} → ${width}px`)}
+    />
+  )
+}
+```
+
+## مفتاح الصف والارتفاع الأقصى والترتيب الافتراضي
+
+`rowKey` يحدد مفتاح الصف الفريد (موصى به)؛ و`maxHeight` يقيّد الارتفاع فيلتصق الرأس أعلى
+ويتمرر الجسم؛ و`sorter` دالة ترتيب مخصصة؛ و`defaultSortProp` / `defaultSortOrder` يحددان
+الترتيب الأولي؛ و`defaultFilteredValues` يحدد التصفية الأولية.
+
+```tsx
+import { LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const columns = [
+    { prop: 'name', label: 'الاسم', width: 140 },
+    { prop: 'age', label: 'العمر', sortable: true, sorter: (a, b) => a.age - b.age },
+    { prop: 'role', label: 'الدور' },
+  ]
+  return (
+    <LhTable
+      data={rows}
+      columns={columns}
+      rowKey="name"
+      maxHeight={200}
+      defaultSortProp="age"
+      defaultSortOrder="desc"
+    />
+  )
+}
+```
+
+## الربط مع الترقيم
+
+لا يدمج `LhTable` الترقيم داخله: تقوده `LhPagination` التي تشريح البيانات كاملة محليًا عند
+تغيير الصفحة؛ ولكلٍّ من المكونين مسؤوليته (كما في التجربة الشاملة أعلاه).
+
+```tsx
+import { useState } from 'react'
+import { LhPagination, LhTable } from '@lh-ui/react'
+
+export default function Demo() {
+  const [current, setCurrent] = useState(1)
+  const pageSize = 2
+  const pagedRows = rows.slice((current - 1) * pageSize, current * pageSize)
+  return (
+    <>
+      <LhTable data={pagedRows} columns={columns} />
+      <LhPagination total={rows.length} pageSize={pageSize} current={current} onChange={setCurrent} />
+    </>
+  )
+}
+```
+
+## مقابلة API مع plus
+
+تُدمج الـ slots المسماة وv-model في plus ضمن props / callbacks في React:
+
+| plus | React |
+| --- | --- |
+| الـ slot المُحكَم `<column.slot>` (`{ row, column, index, value }`) | دالة `render(row, value, index)` في إعداد العمود |
+| الـ slot المسماة `#empty` | الـ prop‏ `empty`‏ (`ReactNode`) |
+| ‏`update:filteredValues`‏ (v-model) | الاستدعاء `onFilteredValuesChange`‏ (المتحكم به عبر `filteredValues`) |
+| ‏`@sort-change` / `@row-click` / `@filter-change` / `@column-resize` | ‏`onSortChange` / `onRowClick` / `onFilterChange` / `onColumnResize` |
+
+## LhTable Props
+
+| الخاصية | الوصف | النوع | الافتراضي |
+| --- | --- | --- | --- |
+| data | بيانات الصفوف | `LhTableRow[]` | — |
+| columns | إعداد الأعمدة | `LhTableColumn[]` | — |
+| height | ارتفاع الجسم (تشغّل التمرير الافتراضي؛ الرقم = px) | `string \| number` | — |
+| maxHeight | الارتفاع الأقصى في الوضع غير الافتراضي | `string \| number` | — |
+| rowHeight | ارتفاع صف التمرير الافتراضي (يجب أن يطابق الارتفاع الفعلي) | `number` | `48` |
+| stripe | صفوف مخططة | `boolean` | `false` |
+| border | حدود الخلايا | `boolean` | `false` |
+| size | الحجم | `'small' \| 'default' \| 'large'` | `'default'` |
+| rowKey | اسم حقل مفتاح الصف | `string` | `'id'` |
+| defaultSortProp | عمود الترتيب الافتراضي | `string` | — |
+| defaultSortOrder | اتجاه الترتيب الافتراضي | `'asc' \| 'desc'` | — |
+| sorter | دالة ترتيب مخصصة | `(a, b) => number` | — |
+| resizable | تشغيل سحب عرض الأعمدة (يلزم resizable على مستوى العمود) | `boolean` | `false` |
+| defaultFilteredValues | حالة التصفية الافتراضية (غير متحكم بها، المفتاح prop للعمود) | `Record<string, (string \| number)[]>` | `{}` |
+| filteredValues | حالة التصفية المتحكم بها (المفتاح prop للعمود) | `Record<string, (string \| number)[]>` | — |
+| empty | حالة فارغة مخصصة (تقابل الـ slot‏ `#empty` في plus) | `ReactNode` | — |
+| sx | خصائص تخطيط سريعة | `SxProps` | — |
+
+### LhTableColumn
+
+| الحقل | الوصف | النوع |
+| --- | --- | --- |
+| prop | اسم حقل البيانات | `string` |
+| label | عنوان العمود | `string` |
+| width | عرض العمود (الرقم = px، وإلا يُقسّم بالتساوي) | `number \| string` |
+| align | المحاذاة | `'left' \| 'center' \| 'right'` |
+| fixed | عمود مثبت (يلزم width) | `'left' \| 'right'` |
+| sortable | قابل للترتيب | `boolean` |
+| render | تصيير خلية مخصص (يقابل الـ slot المُحكَم في plus) | `(row, value, index) => ReactNode` |
+| formatter | تنسيق القيمة (يعمل عند غياب render) | `(row, value) => string` |
+| children | أعمدة فرعية (وجودها ينتج رؤوسًا متعددة المستويات) | `LhTableColumn[]` |
+| filters | خيارات تصفية العمود (الأعمدة الورقية فقط) | `LhTableFilterOption[]` |
+| filterMethod | حكم تصفية مخصص (المطابقة التامة على prop افتراضيًا) | `(value, row) => boolean` |
+| filterMultiple | هل لوحة التصفية متعددة الاختيار | `boolean` |
+| resizable | هل يمكن سحب هذا العمود (أعمدة ورقية بعرض رقمي) | `boolean` |
+
+## الأحداث
+
+| الحدث | الوصف | توقيع الاستدعاء |
+| --- | --- | --- |
+| onSortChange | يُطلق عند تغير الترتيب (تبديل العمود يبدأ من asc؛ والعمود نفسه يدور asc → desc → إلغاء) | `({ prop, order }) => void` |
+| onRowClick | يُطلق عند النقر على صف (وكذلك التنشيط بلوحة المفاتيح Enter / Space) | `(row, index) => void` |
+| onFilterChange | يُطلق بعد إرسال التصفية عبر «تأكيد» أو «إعادة تعيين» | `({ prop, values }) => void` |
+| onFilteredValuesChange | يُطلق عند تغير حالة التصفية | `(values) => void` |
+| onColumnResize | يُطلق بعد إتمام تعديل عرض العمود (نهاية السحب أو مفتاحي ←/→) | `({ prop, width }) => void` |
+
+## الوصولية
+
+- العنصر الجذر هو `<table>` أصلي، ويحمل دلالات الصف / رأس العمود / الخلية تلقائيًا، مع
+  إضافة `aria-rowcount` / `aria-colcount` (التمرير الافتراضي يصيّر صفوف النافذة فقط،
+  ويعرف قارئ الشاشة الحجم الكلي من هاتين الخاصيتين)
+- رؤوس الترتيب هي `<th>` + ‏`aria-sort`‏ (`none` / `ascending` / `descending`) مع مشغّلات
+  `<button>` حقيقية؛ ورؤوس المجموعات في الرؤوس متعددة المستويات تُعبَّر بـ `colspan` /
+  `rowspan` و`scope="colgroup"`
+- الأعمدة المثبتة تلتصق عبر CSS `position: sticky` (بلا حسابات التصاق ذاتية)
+- مُشغِّل التصفية لديه `aria-haspopup` + ‏`aria-expanded`، واللوحة `role="group"`
+- مقبض عرض العمود `role="separator"`، قابل للتركيز ويضبط بمقدار ±10px بمفتاحي ←/→
+- الصفوف قابلة للتركيز (`tabindex="0"`)، وEnter / Space تنشطها وتُطلق `onRowClick`
+- صفوف الفاصلspacer في التمرير الافتراضي تحمل `aria-hidden="true"` فتخرج من شجرة قارئ الشاشة
+
+## ref
+
+‏`forwardRef<HTMLTableElement>`‏ — عنصر `<table>` الجذر.
+
+## الأنماط
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/table'
+```

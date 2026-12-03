@@ -346,7 +346,7 @@ ${buildPresetStyleText(exportVars)}
         <LhTag type="primary">{t('docs.tag.primary')}</LhTag>
         <LhTag type="success">{t('docs.tag.success')}</LhTag>
         <LhTag type="danger">{t('docs.tag.danger')}</LhTag>
-        <LhInput placeholder={t('docs.input.controlledPlaceholder')} style={{ width: 180 }} />
+        <LhInput placeholder={t('docs.input.controlledPlaceholder')} sx={{ width: 180 }} />
         <LhSwitch defaultChecked />
         <LhCheckbox defaultChecked>{t('docs.checkbox.checked')}</LhCheckbox>
         <p className={styles.sampleText}>

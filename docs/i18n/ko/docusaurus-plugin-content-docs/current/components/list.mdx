@@ -1,0 +1,97 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ListBasic from '@site/demos/list/basic'
+
+# List 리스트
+
+하단 도달 시 로드하는 스크롤 리스트: 하단 판정(scrollTop + clientHeight ≥ scrollHeight - offset)과
+상태 머신(idle → loading → finished / error)은 모두 `@lh-ui/share/core/list`를 소비합니다.
+웹은 가장 가까운 스크롤 가능한 조상을 자동 탐지(없으면 window)하고, rAF로 프레임당 1회로
+스로틀합니다. loading 표시는 Spinner를 재사용하며, error 재시도는 onErrorChange(false)를
+되돌려 쓰고 onLoad를 다시 발화합니다.
+
+## 기본 사용법
+
+<DemoBlock title="하단 도달 로드(실패 재시도 포함)">
+  <ListBasic />
+</DemoBlock>
+
+```tsx
+import { useCallback, useState } from 'react'
+import { LhList } from '@lh-ui/react'
+
+export default function Demo() {
+  const [items, setItems] = useState<number[]>([])
+  const [loading, setLoading] = useState(false)
+  const [finished, setFinished] = useState(false)
+  const [error, setError] = useState(false)
+
+  const fetchPage = useCallback(() => {
+    setLoading(true)
+    setTimeout(() => {
+      setLoading(false)
+      setError(false)
+      // 8개씩 추가하고 20개에 도달하면 finished
+      setItems((prev) => {
+        const next = Array.from({ length: 8 }, (_, i) => prev.length + i + 1)
+        if (prev.length + next.length >= 20) setFinished(true)
+        return [...prev, ...next]
+      })
+    }, 600)
+  }, [])
+
+  return (
+    <div style={{ maxHeight: 240, overflowY: 'auto' }}>
+      <LhList
+        loading={loading}
+        finished={finished}
+        error={error}
+        emptyText="주문이 없습니다"
+        onLoad={fetchPage}
+        onErrorChange={setError}
+      >
+        {items.map((item) => (
+          <div key={item} style={{ padding: '10px 0' }}>{`주문 ${item}`}</div>
+        ))}
+      </LhList>
+    </div>
+  )
+}
+```
+
+## List API
+
+### Props
+
+| 이름 | 설명 | 타입 | 기본값 |
+| --- | --- | --- | --- |
+| loading | 로딩 중(데이터를 가져오기 전 true, 완료 후 false) | `boolean` | `false` |
+| finished | 더 없음(바닥글에 언어팩 문구 또는 finishedSlot 렌더링) | `boolean` | `false` |
+| error | 로드 실패(바닥글에 재시도 항목 렌더링) | `boolean` | `false` |
+| offset | 하단 선읽기 거리 px | `number` | `100` |
+| immediateCheck | 마운트 직후 하단 체크 1회 실행 | `boolean` | `true` |
+| emptyText | 빈 상태 문구(finished이고 내용이 없을 때 렌더링) | `string` | — |
+| ariaLabel | 접근 가능한 이름 | `string` | — |
+| children | 리스트 내용(plus의 default 슬롯) | `ReactNode` | — |
+| loadingSlot | 로딩 표시(기본 Spinner; plus의 #loading 슬롯) | `ReactNode` | — |
+| finishedSlot | 「더 없음」영역(plus의 #finished 슬롯) | `ReactNode` | — |
+| errorSlot | 오류 영역(plus의 #error 슬롯) | `ReactNode` | — |
+| emptySlot | 빈 상태(plus의 #empty 슬롯) | `ReactNode` | — |
+| sx | 빠른 레이아웃 속성 | `LhSxProps` | — |
+
+### Events
+
+| 이름 | 설명 | 타입 |
+| --- | --- | --- |
+| onLoad | 하단 도달(데이터를 가져온 후 loading / finished 갱신; plus의 @load에 대응) | `() => void` |
+| onErrorChange | 재시도 클릭 되돌려 쓰기(error 제어 클리어; plus의 @update:error에 대응) | `(value: boolean) => void` |
+
+### 접근성
+
+- 루트 요소의 `aria-busy`가 로딩 중을 반영합니다. 접근 가능한 이름은 `ariaLabel`에서 가져옵니다
+
+### 다른 플랫폼과의 형태 차이
+
+- plus / vue2: 스크롤 컨테이너 감지(가장 가까운 스크롤 가능한 조상 자동 탐지), 이름 있는 슬롯 직접 사용
+- React: 이름 있는 슬롯은 `loadingSlot` / `finishedSlot` / `errorSlot` / `emptySlot` ReactNode props로
+  매핑(loading / finished / error는 boolean prop이므로 Slot 접미사로 이름 충돌 회피)
+- uniapp / wxapp / alipay: scroll-view의 scrolltolower로 강등(각 플랫폼 문서 참조)

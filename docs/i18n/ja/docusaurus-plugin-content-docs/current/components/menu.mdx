@@ -1,0 +1,170 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import MenuBasic from '@site/demos/menu/basic'
+
+# Menu ナビゲーションメニュー
+
+サイトにナビゲーションを提供するメニューコンポーネント。水平 / 垂直 2 つのレイアウトモード、サブメニューのインライン展開とフライアウトパネル、アイコンバーへの折りたたみ、アコーディオン単一展開、完全なキーボードナビゲーションをサポートします。
+
+## 基本的な使い方
+
+<DemoBlock title="基本的な使い方">
+  <MenuBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhMenu, LhMenuItem, LhSubMenu } from '@lh-ui/react'
+
+export default function Demo() {
+  const [active, setActive] = useState('gallery')
+
+  return (
+    <LhMenu defaultValue="gallery" defaultOpeneds={['works']} onSelect={(key) => setActive(key)}>
+      <LhMenuItem index="gallery">ギャラリーホーム</LhMenuItem>
+      <LhSubMenu index="works" title="作品管理">
+        <LhMenuItem index="works-list">作品リスト</LhMenuItem>
+        <LhMenuItem index="works-upload">作品をアップロード</LhMenuItem>
+      </LhSubMenu>
+      <LhMenuItem index="coming" disabled>
+        近日公開
+      </LhMenuItem>
+    </LhMenu>
+  )
+}
+```
+
+## 水平モード
+
+`mode="horizontal"` ではルートがトップバーメニュー（`role="menubar"`）になり、サブメニューはホバー / クリックでトリガーの下からフライアウトします。ネストしたサブメニューは右側から展開します。
+
+```tsx
+import { LhMenu, LhMenuItem, LhSubMenu } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhMenu mode="horizontal" defaultValue="home">
+      <LhMenuItem index="home">ホーム</LhMenuItem>
+      <LhSubMenu index="works" title="作品管理">
+        <LhMenuItem index="works-list">作品リスト</LhMenuItem>
+        <LhMenuItem index="works-upload">作品をアップロード</LhMenuItem>
+      </LhSubMenu>
+    </LhMenu>
+  )
+}
+```
+
+## 折りたたみモードとアコーディオン
+
+垂直モードで `collapse` を渡すとアイコンバーに折りたたまれ（サブメニューはフライアウトパネルに）、`uniqueOpened` でアコーディオンが有効になります：同時に展開できるサブメニューは 1 つだけで、もう一度クリックすると折りたたまれます（すべて閉じることも許可）。
+
+```tsx
+import { LhMenu, LhMenuItem, LhSubMenu } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhMenu collapse uniqueOpened defaultValue="works-list" defaultOpeneds={['works']}>
+      <LhSubMenu index="works" title="作品管理">
+        <LhMenuItem index="works-list">作品リスト</LhMenuItem>
+        <LhMenuItem index="works-upload">作品をアップロード</LhMenuItem>
+      </LhSubMenu>
+      <LhSubMenu index="settings" title="アカウント設定">
+        <LhMenuItem index="profile">プロフィール</LhMenuItem>
+      </LhSubMenu>
+    </LhMenu>
+  )
+}
+```
+
+## グループ
+
+`LhMenuItemGroup` は子項目の上に選択できないグループタイトルを描画します。
+
+```tsx
+import { LhMenu, LhMenuItem, LhMenuItemGroup } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhMenu>
+      <LhMenuItemGroup title="グループ 1">
+        <LhMenuItem index="a">項目 A</LhMenuItem>
+        <LhMenuItem index="b">項目 B</LhMenuItem>
+      </LhMenuItemGroup>
+      <LhMenuItemGroup title="グループ 2">
+        <LhMenuItem index="c">項目 C</LhMenuItem>
+      </LhMenuItemGroup>
+    </LhMenu>
+  )
+}
+```
+
+## Menu Props
+
+| プロパティ | 説明 | 型 | 選択肢 | デフォルト |
+| --- | --- | --- | --- | --- |
+| value | 現在アクティブな項目（制御；plus の `modelValue` に相当） | `string` | — | — |
+| defaultValue | 現在アクティブな項目（非制御のデフォルト値） | `string` | — | — |
+| mode | レイアウトモード | `'horizontal' \| 'vertical'` | — | `'vertical'` |
+| collapse | 垂直モードをアイコンバーに折りたたむ（サブメニューはフライアウトパネルに） | `boolean` | — | `false` |
+| defaultOpeneds | デフォルトで展開するサブメニューのキー（非制御） | `string[]` | — | `[]` |
+| openeds | 展開するサブメニューのキー（制御） | `string[]` | — | — |
+| uniqueOpened | アコーディオン：同時に 1 つのサブメニューのみ展開 | `boolean` | — | `false` |
+| sx | 簡易レイアウトプロパティ | `SxProps` | — | — |
+
+### MenuItem Props
+
+| プロパティ | 説明 | 型 | デフォルト |
+| --- | --- | --- | --- |
+| index | 一意の識別子（必須。アクティブ状態のキー） | `string` | — |
+| disabled | 無効化するか（tabindex -1 + aria-disabled） | `boolean` | `false` |
+| children | 項目の内容 | `ReactNode` | — |
+| sx | 簡易レイアウトプロパティ | `SxProps` | — |
+
+### LhSubMenu Props
+
+| プロパティ | 説明 | 型 | デフォルト |
+| --- | --- | --- | --- |
+| index | 一意の識別子（必須。展開状態のキー） | `string` | — |
+| title | タイトル（ReactNode。plus の `#title` スロットに相当） | `ReactNode` | — |
+| disabled | 無効化するか（無効時は展開できない） | `boolean` | `false` |
+| children | 子の内容（LhMenuItem / LhSubMenu は再帰的にネスト可能） | `ReactNode` | — |
+| sx | 簡易レイアウトプロパティ | `SxProps` | — |
+
+### MenuItemGroup Props
+
+| プロパティ | 説明 | 型 | デフォルト |
+| --- | --- | --- | --- |
+| title | グループタイトル（ReactNode。plus の `#title` スロットに相当） | `ReactNode` | — |
+| children | グループ内の項目 | `ReactNode` | — |
+| sx | 簡易レイアウトプロパティ | `SxProps` | — |
+
+## Menu イベント
+
+| イベント | 説明 | コールバックシグネチャ | Vue 対応 |
+| --- | --- | --- | --- |
+| onSelect | リーフ項目が選択されたとき（`indexPath` はサブメニューキーのチェーン、例：`['works', 'works-list']`） | `(index: string, indexPath: string[]) => void` | `@select` |
+| onOpen | サブメニューが展開されたとき | `(index: string, indexPath: string[]) => void` | `@open` |
+| onClose | サブメニューが折りたたまれたとき | `(index: string, indexPath: string[]) => void` | `@close` |
+| onOpenedsChange | 展開されたサブメニューのキー群が変化したとき | `(openeds: string[]) => void` | `@update:openeds` |
+
+:::tip[制御 / 非制御]
+`value` を渡すと制御モード、`defaultValue` を渡すと非制御の内部状態になります。展開中のサブメニューキーも同様です（`openeds` / `defaultOpeneds` / `onOpenedsChange`）。どちらのモードでもコールバックは発火します。ネストしたサブメニューの `onSelect` はチェーンに沿って逐次バブルアップし（plus のネスト re-provide に準拠）、`indexPath` は各階層の index が前方に累積されます。
+:::
+
+## キーボード操作
+
+垂直モードではルートノードが ↑/↓ のフォーカス移動を委譲します：可視項目 = リーフ項目 + サブメニュータイトル（DOM 順 = 視覚順）で、サブメニュータイトル ↔ パネル内項目の境界を越えて循環移動し、無効項目と折りたたまれたパネル内の項目はスキップします。`Home` / `End` で最初 / 最後の可視項目へ移動。リーフ項目は `Enter` / `Space` で起動、サブメニュータイトルは `Enter` / `Space` / `→` で展開（`←` / `Escape` で折りたたみ）。水平モードではタイトル自身の `→` / `←` のセマンティクスを保ち、ルートの上下移動は行いません。
+
+## アクセシビリティ
+
+ルートノードは垂直モードで `role="menu"`、水平モードで `role="menubar"`。リーフ項目は `role="menuitem"` で、無効時は `aria-disabled` を出力。サブメニュータイトルは `role="menuitem"` + `aria-expanded` / `aria-haspopup` / `aria-controls`、パネルは `role="menu"` で `aria-label` によりラベル付け（share 言語パックの `menu.submenuLabel` を使用）。折りたたまれたインラインパネルは `aria-hidden` でアクセシビリティツリーから除外されます。
+
+## ref
+
+`forwardRef<HTMLUListElement>` —— ルートのリスト要素。
+
+## スタイル
+
+```ts
+import '@lh-ui/react/theme.css'
+import '@lh-ui/react/style/menu'
+```

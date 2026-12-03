@@ -1,0 +1,95 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ListBasic from '@site/demos/list/basic'
+
+# List 滚动列表
+
+滚动列表触底加载：触底判定（scrollTop + clientHeight ≥ scrollHeight - offset）与状态机
+（idle → loading → finished / error）全部消费 `@lh-ui/share/core/list`；web 端自动探测
+最近可滚动祖先（无则 window），rAF 节流一帧一查。loading 指示复用 Spinner 组件；
+error 底部重试入口回写 onErrorChange(false) 并重发 onLoad。
+
+## 基础用法
+
+<DemoBlock title="触底加载（含失败重试）">
+  <ListBasic />
+</DemoBlock>
+
+```tsx
+import { useCallback, useRef, useState } from 'react'
+import { LhList } from '@lh-ui/react'
+
+export default function Demo() {
+  const [items, setItems] = useState<number[]>([])
+  const [loading, setLoading] = useState(false)
+  const [finished, setFinished] = useState(false)
+  const [error, setError] = useState(false)
+
+  const fetchPage = useCallback(() => {
+    setLoading(true)
+    setTimeout(() => {
+      setLoading(false)
+      setError(false)
+      setItems((prev) => {
+        const next = Array.from({ length: 8 }, (_, i) => prev.length + i + 1)
+        if (prev.length + next.length >= 20) setFinished(true)
+        return [...prev, ...next]
+      })
+    }, 600)
+  }, [])
+
+  return (
+    <div style={{ maxHeight: 240, overflowY: 'auto' }}>
+      <LhList
+        loading={loading}
+        finished={finished}
+        error={error}
+        emptyText="暂无订单"
+        onLoad={fetchPage}
+        onErrorChange={setError}
+      >
+        {items.map((item) => (
+          <div key={item} style={{ padding: '10px 0' }}>{`订单 ${item}`}</div>
+        ))}
+      </LhList>
+    </div>
+  )
+}
+```
+
+## List API
+
+### Props
+
+| 属性名 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| loading | 加载中（拉数据前置 true，完成后置 false） | `boolean` | `false` |
+| finished | 没有更多（底部渲染语言包文案或 finishedSlot） | `boolean` | `false` |
+| error | 加载失败（底部渲染重试入口） | `boolean` | `false` |
+| offset | 触底提前量 px | `number` | `100` |
+| immediateCheck | 挂载后立即执行一次触底检查 | `boolean` | `true` |
+| emptyText | 空态文案（finished 且无内容时渲染） | `string` | — |
+| ariaLabel | 无障碍名称 | `string` | — |
+| children | 列表内容（plus 的 default 插槽） | `ReactNode` | — |
+| loadingSlot | 加载中指示（默认 Spinner；plus 的 #loading 插槽） | `ReactNode` | — |
+| finishedSlot | 「没有更多了」区域（plus 的 #finished 插槽） | `ReactNode` | — |
+| errorSlot | 错误区（plus 的 #error 插槽） | `ReactNode` | — |
+| emptySlot | 空态（plus 的 #empty 插槽） | `ReactNode` | — |
+| sx | 快速布局属性 | `LhSxProps` | — |
+
+### Events
+
+| 属性名 | 说明 | 类型 |
+| --- | --- | --- |
+| onLoad | 触底（使用方拉数据后改 loading / finished；对应 plus 的 @load） | `() => void` |
+| onErrorChange | 重试点击回写（error 受控清零；对应 plus 的 @update:error） | `(value: boolean) => void` |
+
+### 无障碍
+
+- 根元素 `aria-busy` 反映加载中；可达名称取 `ariaLabel`
+
+### 与其他端的形态差异
+
+- plus / vue2：滚动容器监听（自动探测最近可滚动祖先），具名插槽直接可用
+- React：具名插槽映射为 `loadingSlot` / `finishedSlot` / `errorSlot` / `emptySlot` ReactNode props
+  （loading / finished / error 是 boolean prop，以 Slot 后缀避让命名冲突）
+- uniapp / wxapp / alipay：scroll-view 的 scrolltolower 降级（见对应端文档）

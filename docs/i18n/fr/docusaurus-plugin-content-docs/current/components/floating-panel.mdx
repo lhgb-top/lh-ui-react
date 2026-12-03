@@ -1,0 +1,71 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import FloatingPanelBasic from '@site/demos/floating-panel/basic'
+
+# FloatingPanel
+
+Panneau inférieur fixe avec ancrages magnétiques. Les ancrages sont des nombres (px) ou des chaînes de pourcentage (`'40%'`) résolus par rapport à la hauteur de la fenêtre via `normalizeAnchors` (triés en ordre croissant et dédupliqués). L’en-tête (ou toute la zone de contenu lorsque `contentDraggable`) suit le pointeur pendant le glissement via `computeDragHeight` (le modificateur `--dragging` désactive la transition de hauteur) et, au relâchement, le panel s’aimante à l’ancrage le plus proche via `resolveSnapIndex`. Toute la géométrie, le bornage et l’aimantation proviennent des fonctions pures de `@lh-ui/share/core/floating-panel`, de sorte que la sémantique est identique sur toutes les plateformes.
+
+- Les ancrages par défaut sont `[60, '40%']` ; l’index d’aimantation par défaut est `0` (l’ancrage le plus bas).
+- `modelValue` contrôle l’index d’aimantation. Lorsqu’il n’est pas fourni, le composant conserve son propre état ; `onIndexChange` n’émet que lorsque l’index change réellement, tandis que `onHeightChange` rapporte chaque hauteur (valeurs de suivi du glissement ainsi que la valeur finale aimantée).
+- Les ancrages en pourcentage sont recalculés lors du redimensionnement de la fenêtre, afin que le panel suive la rotation / le redimensionnement.
+- `safeAreaInsetBottom` ajoute le remplissage de la zone de sécurité inférieure (activé par défaut).
+
+## Utilisation de base
+
+<DemoBlock title="FloatingPanel (ancrages par défaut / index contrôlé / glisser pour aimanter)">
+  <FloatingPanelBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhFloatingPanel } from '@lh-ui/react'
+
+export default function Demo() {
+  const [index, setIndex] = useState(0)
+  return (
+    <LhFloatingPanel
+      anchors={[60, '40%']}
+      modelValue={index}
+      onIndexChange={setIndex}
+    >
+      <div style={{ padding: '4px 16px 12px' }}>面板内容</div>
+    </LhFloatingPanel>
+  )
+}
+```
+
+## Ancrages et contrôle
+
+Les ancrages acceptent un mélange de nombres en px et de chaînes de pourcentage ; la hauteur finale d’un index provient de la liste px croissante résolue, de sorte que `anchors={[300, 100]}` signifie que l’index `0` vaut `100px` :
+
+```tsx
+<LhFloatingPanel anchors={[100, 200, 400]} contentDraggable={false} />
+```
+
+Utilisez `renderHeader` pour remplacer la barre de préhension par défaut (en alignement avec l’emplacement d’en-tête des autres plateformes) :
+
+```tsx
+<LhFloatingPanel renderHeader={() => <strong>拖我</strong>} />
+```
+
+## API de FloatingPanel
+
+| Prop | Description | Type | Default |
+| --- | --- | --- | --- |
+| anchors | Hauteurs d’aimantation (nombres px ou chaînes de pourcentage) | `(number \| string)[]` | `[60, '40%']` |
+| modelValue | Index d’aimantation actuel (contrôlé ; l’état interne démarre à 0) | `number` | `0` |
+| contentDraggable | Rendre la zone de contenu glissable elle aussi | `boolean` | `true` |
+| safeAreaInsetBottom | Remplissage de la zone de sécurité inférieure (ajoute `--safe-area`) | `boolean` | `true` |
+| disabled | Désactiver le glissement (ajoute `--disabled`, bloque les pointeurs) | `boolean` | `false` |
+| onIndexChange | Émis lorsque l’index d’aimantation change réellement | `(index: number) => void` | — |
+| onHeightChange | Émis à chaque changement de hauteur (suivi du glissement + valeur finale) | `(height: number) => void` | — |
+| renderHeader | Contenu personnalisé de l’en-tête (emplacement d’en-tête) | `() => ReactNode` | barre de préhension |
+| label | Nom accessible (aria-label) | `string` | `悬浮面板 第 i / N 档` |
+| children | Contenu du panel (emplacement par défaut) | `ReactNode` | — |
+| sx | Props de mise en page rapides | `LhSxProps` | — |
+
+## Accessibilité
+
+- La racine porte `role="region"` avec `aria-label` (la prop `label` ou le repli `悬浮面板 第 i / N 档`), afin que les lecteurs d’écran annoncent le palier actuel.
+- L’état désactivé est transmis par le modificateur `lh-floating-panel--disabled` (blocage des pointeurs et opacité réduite) ; le glissement en cours est transmis par `lh-floating-panel--dragging`.
+- Le panel se pilote à la souris / au doigt ; l’en-tête est une simple poignée de glissement (pas un bouton), associez-lui des commandes externes si un changement de palier au clavier est nécessaire.

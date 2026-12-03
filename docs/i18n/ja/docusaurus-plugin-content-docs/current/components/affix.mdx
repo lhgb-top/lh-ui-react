@@ -1,0 +1,91 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import AffixBasic from '@site/demos/affix/basic'
+
+# Affix
+
+スクロールで上部 / 下部に固定します。プレースホルダーのビューポートからの逸脱を
+IntersectionObserver で検出します（scroll のスロットリング不要。IO が使えない環境では
+自動で scroll 監聴にフォールバックします）。
+
+## 基本的な使い方
+
+<DemoBlock title="上部固定 / 下部固定（ページを下へスクロール）">
+  <AffixBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhAffix, useLhLocale } from '@lh-ui/react'
+
+export default function Demo() {
+  const { t } = useLhLocale()
+  const [topFixed, setTopFixed] = useState(false)
+  const [bottomFixed, setBottomFixed] = useState(false)
+
+  return (
+    <div className="demo-col">
+      <div className="demo-affix-zone">
+        <LhAffix offsetTop={8} onChange={setTopFixed}>
+          <div className="demo-affix-bar">{t('docs.affix.topBar')}</div>
+        </LhAffix>
+        <p className="demo-affix-text">{t('docs.affix.zoneHint')}</p>
+      </div>
+      <p>
+        {t('docs.affix.topState')}
+        {topFixed ? t('docs.affix.fixed') : t('docs.affix.unfixed')}
+      </p>
+      <div className="demo-affix-zone">
+        <LhAffix offsetBottom={8} onChange={setBottomFixed}>
+          <div className="demo-affix-bar">{t('docs.affix.bottomBar')}</div>
+        </LhAffix>
+        <p className="demo-affix-text">{t('docs.affix.zoneHint')}</p>
+      </div>
+      <p>
+        {t('docs.affix.bottomState')}
+        {bottomFixed ? t('docs.affix.fixed') : t('docs.affix.unfixed')}
+      </p>
+    </div>
+  )
+}
+```
+
+`offsetBottom` で下部に固定します（`offsetTop` より優先）。`target` でスクロール監聴する
+コンテナを指定できます（デフォルトはビューポート）。
+
+## Affix Props
+
+| プロパティ | 説明 | 型 | 選択肢 | デフォルト |
+| --- | --- | --- | --- | --- |
+| offsetTop | ビューポート上部から何 px で上部固定するか | `number` | — | `0` |
+| offsetBottom | ビューポート下部から何 px で下部固定するか（offsetTop より優先） | `number` | — | `0` |
+| target | スクロール監聴コンテナ（セレクターまたは要素、デフォルトはビューポート） | `string \| HTMLElement` | — | — |
+| children | 固定する内容（plus のデフォルトスロットに相当） | `ReactNode` | — | — |
+| sx | レイアウト簡易指定 | `SxProps` | — | — |
+
+## Affix イベント
+
+| イベント | 説明 | コールバック署名 | Vue 対応 |
+| --- | --- | --- | --- |
+| onChange | 固定状態が切り替わったときに発火（上部 / 下部固定への出入り） | `(fixed: boolean) => void` | `@change` |
+
+:::tip[Vue 版との対応]
+`offsetTop` / `offsetBottom` / `target` / `sx` は lh-ui-plus の `LhAffix` と同名同義です。
+React にスロットはないため、plus のデフォルトスロットは `children` に統合され、
+`@change` は `onChange` に対応します。
+:::
+
+:::tip[レイアウトのジャンプ防止]
+固定中はプレースホルダーが明示的な高さで文書流の高さを保持し、固定要素はプレースホルダーと
+同幅になるため、スクロール中に内容がガタつきません。
+:::
+
+:::tip[アクセシビリティ]
+特別な role はありません。固定状態は文書流のフォーカス順に影響せず、固定要素の重ね順は
+`--lh-affix-z-index`（デフォルト 900）を使用します。
+:::
+
+## スタイル
+
+```ts
+import '@lh-ui/react/style/affix'
+```

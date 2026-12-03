@@ -1,0 +1,57 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import SliderBasic from '@site/demos/slider/basic'
+
+# Slider control deslizante
+
+Elige un número dentro de un rango arrastrando el control o avanzando con el teclado: control simple, rango de dos controles, marcas de escala y visualización del valor.
+
+## Uso básico
+
+<DemoBlock title="Uso básico">
+  <SliderBasic />
+</DemoBlock>
+
+La primera fila es un control simple controlado; la segunda activa el modo de rango de dos controles con `range`; la tercera muestra `step` para el incremento con `showInput` que presenta el valor actual, además de un control `disabled`; la cuarta cambia el `size`; la quinta dibuja marcas de escala con `marks`.
+
+```tsx
+import { useState } from 'react'
+import { LhSlider } from '@lh-ui/react'
+
+export default function Demo() {
+  const [value, setValue] = useState(30)
+
+  return <LhSlider value={value} onChange={setValue} />
+}
+```
+
+## LhSlider Props
+
+| Propiedad | Descripción | Tipo | Opciones | Por defecto |
+| --- | --- | --- | --- | --- |
+| value | Valor controlado (tupla para range) | `number \| [number, number]` | — | — |
+| defaultValue | Valor por defecto no controlado | `number \| [number, number]` | — | `min` (`[min, (min + max) / 2]` para range) |
+| min | Valor mínimo | `number` | — | `0` |
+| max | Valor máximo | `number` | — | `100` |
+| step | Incremento | `number` | — | `1` |
+| disabled | Deshabilitado | `boolean` | — | `false` |
+| range | Modo de rango de dos controles | `boolean` | — | `false` |
+| showInput | Mostrar el texto del valor actual | `boolean` | — | `false` |
+| size | Tamaño | `string` | small / medium / large | `medium` |
+| marks | Marcas de escala (clave: valor, valor: etiqueta) | `Record<number, string>` | — | — |
+| sx | Propiedades de maquetación rápida | `SxProps` | — | — |
+
+## Eventos de LhSlider
+
+| Evento | Descripción | Firma del callback | Equivalente en Vue |
+| --- | --- | --- | --- |
+| onChange | Cambio de valor (cada pulsación de tecla; el arrastre se confirma al soltar el puntero) | `(value: number \| [number, number]) => void` | `@update:modelValue` / `@change` |
+
+:::tip[Accesibilidad]
+Cada control es un `role="slider"` con `aria-valuemin/max/now` y texto del valor (en modo rango los dos controles se etiquetan como «control inicial / control final»). Teclado: las flechas avanzan según `step`, PageUp/PageDown dan saltos grandes y Home/End llegan a los extremos; en modo rango un control nunca cruza el otro extremo, manteniendo siempre sincronizados el control enfocado y el valor modificado.
+:::
+
+## Estilos
+
+```ts
+import '@lh-ui/react/style/slider'
+```

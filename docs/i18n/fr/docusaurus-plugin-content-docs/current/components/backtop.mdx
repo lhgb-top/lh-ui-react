@@ -1,0 +1,83 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import BacktopBasic from '@site/demos/backtop/basic'
+
+# Backtop
+
+Apparaît après avoir dépassé un seuil de défilement et remonte en haut au clic, via le natif
+`scrollTo({ behavior: 'smooth' })` (dégradation automatique avec `prefers-reduced-motion`).
+
+## Utilisation de base
+
+<DemoBlock title="Utilisation de base (faites défiler vers le bas)">
+  <BacktopBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhBacktop, useLhLocale } from '@lh-ui/react'
+
+export default function Demo() {
+  const { t } = useLhLocale()
+  const [lastStop, setLastStop] = useState<number | null>(null)
+
+  return (
+    <div className="demo-col">
+      <LhBacktop right={24} bottom={24} />
+      <LhBacktop right={24} bottom={88} visibilityHeight={80} smooth={false} />
+      <LhBacktop
+        right={24}
+        bottom={152}
+        onScrollend={(scrollTop) => setLastStop(scrollTop)}
+      />
+      <p>
+        {t('docs.backtop.lastStop')}
+        {lastStop === null ? t('docs.backtop.notScrolled') : `${lastStop}px`}
+      </p>
+      <LhBacktop right={24} bottom={216}>{t('docs.backtop.topText')}</LhBacktop>
+    </div>
+  )
+}
+```
+
+## Backtop Props
+
+| Prop | Description | Type | Options | Par défaut |
+| --- | --- | --- | --- | --- |
+| target | Conteneur de défilement (sélecteur ou élément ; par défaut la fenêtre) | `string \| HTMLElement` | — | — |
+| visibilityHeight | Distance de défilement (px) avant l'apparition du bouton | `number` | — | `200` |
+| right | Décalage depuis le bord droit (px) | `number` | — | `40` |
+| bottom | Décalage depuis le bord bas (px) | `number` | — | `40` |
+| smooth | Défilement fluide ou non | `boolean` | — | `true` |
+| children | Contenu personnalisé du bouton (remplace l'icône de flèche montante) | `ReactNode` | — | Icône de flèche montante |
+| sx | Raccourcis de mise en page | `SxProps` | — | — |
+
+## Événements de Backtop
+
+| Événement | Description | Signature du rappel | Équivalent Vue |
+| --- | --- | --- | --- |
+| onClick | Déclenché au clic sur le bouton (le retour en haut s'exécute ensuite) | `(event: MouseEvent<HTMLButtonElement>) => void` | `@click` |
+| onScrollend | Déclenché à l'arrêt du défilement, avec la distance actuelle | `(scrollTop: number) => void` | `@scrollend` |
+
+:::tip[Équivalent Vue]
+`target` / `visibilityHeight` / `right` / `bottom` / `smooth` correspondent aux props de `LhBackTop`
+de lh-ui-plus ; React n'a pas de slots, le slot `#default` de plus est donc fusionné dans `children`,
+et `@click` / `@scrollend` correspondent à `onClick` / `onScrollend`.
+:::
+
+:::tip[Compatibilité scrollend]
+`onScrollend` privilégie l'événement natif `scrollend` (Chromium 114+ / Safari 18.2+) ; les
+navigateurs plus anciens retombent sur `scroll` + un anti-rebond de 150ms. Utile pour la synchro
+d'ancres et le chargement différé de données.
+:::
+
+:::tip[Accessibilité]
+Un vrai `<button>` ; la forme icône seule est nommée via la clé de locale `backtop.label`
+(« Retour en haut » par défaut). Caché, le bouton sort entièrement de l'arbre et n'occupe aucune
+position dans l'ordre de tabulation.
+:::
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/backtop'
+```

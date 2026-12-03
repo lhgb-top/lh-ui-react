@@ -1,0 +1,65 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CarouselBasic from '@site/demos/carousel/basic'
+
+# Carousel Carrousel
+
+Carrousel horizontal : glissement tactile (double seuil de distance / vitesse), lecture
+automatique (en pause pendant hover et glissement), modes de retour circulaire et
+bornage, indicateur points (bottom / overlay) et flèches de bureau. La mathématique de
+pages consigne intégralement `@lh-ui/share/core/carousel`.
+
+## Utilisation de base
+
+<DemoBlock title="Utilisation de base">
+  <CarouselBasic />
+</DemoBlock>
+
+```tsx
+import { LhCarousel } from '@lh-ui/react'
+
+export default function Demo() {
+  return <LhCarousel items={[<div>Page 1</div>, <div>Page 2</div>]} autoplay={3000} height={160} />
+}
+```
+
+## Carousel Props
+
+| Propriété | Description | Type | Options | Défaut |
+| --- | --- | --- | --- | --- |
+| value | Indice de page actuel (contrôlé ; autonome si omis) | `number` | — | — |
+| autoplay | Intervalle de lecture auto ms (0 / omis = off) | `number` | — | `0` |
+| loop | Retour circulaire | `boolean` | — | `true` |
+| indicator | Forme de l'indicateur | `'dots' \| 'none'` | — | `'dots'` |
+| indicatorPosition | Position de l'indicateur | `'bottom' \| 'overlay'` | — | `'bottom'` |
+| height | Hauteur px | `number` | — | `200` |
+| showArrow | Afficher les flèches (bureau) | `boolean` | — | `false` |
+| disabled | Désactivé | `boolean` | — | `false` |
+| ariaLabel | Nom accessible (annonce de page si omis) | `string` | — | — |
+| items | Contenu des pages (un élément par page) | `ReactNode[]` | — | — |
+| onChange | Page changée | `(value: number) => void` | — | — |
+| sx | Propriétés de mise en page rapide | `SxProps` | — | — |
+
+## Ref (LhCarouselInstance)
+
+| Méthode | Description |
+| --- | --- |
+| prev() / next() | Page précédente / suivante |
+| goTo(index) | Aller à la page |
+
+:::tip[Seuils de geste]
+Glisser au-delà de 20 % de la largeur de page ou à plus de 0.5px/ms passe la page ; la
+lecture auto est suspendue pendant glissement et hover, et s'arrête à la dernière page
+en mode non circulaire.
+:::
+
+:::tip[Accessibilité]
+L'élément racine est `role="region"` + `aria-roledescription="carousel"`, les flèches
+←/→ tournent les pages, les pages non actuelles portent `aria-hidden` ; les points sont
+des boutons dans `role="tablist"`.
+:::
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/carousel'
+```

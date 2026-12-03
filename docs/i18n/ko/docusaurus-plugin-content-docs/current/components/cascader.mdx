@@ -1,0 +1,112 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CascaderBasic from '@site/demos/cascader/basic'
+
+# Cascader 캐스케이드 선택기
+
+다단 연동 선택기입니다. 제어 / 비제어, 다중 선택, 임의 단계 선택, 경로 표시, 검색 필터, 키보드 내비게이션을 지원합니다.
+
+## 기본 사용법
+
+<DemoBlock title="제어 캐스케이드 선택">
+  <CascaderBasic />
+</DemoBlock>
+
+```tsx
+import { useState } from 'react'
+import { LhCascader } from '@lh-ui/react'
+import type { LhCascaderNode } from '@lh-ui/react'
+
+const options: LhCascaderNode[] = [
+  {
+    label: '浙江',
+    value: 'zhejiang',
+    children: [
+      {
+        label: '杭州',
+        value: 'hangzhou',
+        children: [{ label: '西湖', value: 'xihu' }],
+      },
+    ],
+  },
+  {
+    label: '江蘇',
+    value: 'jiangsu',
+    children: [
+      {
+        label: '南京',
+        value: 'nanjing',
+        children: [{ label: '夫子廟', value: 'fuzimiao' }],
+      },
+    ],
+  },
+]
+
+export default function Demo() {
+  const [value, setValue] = useState<(string | number)[]>([])
+
+  return (
+    <LhCascader
+      value={value}
+      options={options}
+      placeholder="지역을 선택하세요"
+      onChange={(next) => setValue(next)}
+    />
+  )
+}
+```
+
+## Cascader Props
+
+| 속성 | 설명 | 타입 | 사용 가능한 값 | 기본값 |
+| --- | --- | --- | --- | --- |
+| value | 제어 값(경로 값 배열) | `(string \| number)[]` | — | — |
+| defaultValue | 비제어 기본값 | `(string \| number)[]` | — | — |
+| options | 캐스케이드 옵션 트리 | `LhCascaderNode[]` | — | `[]` |
+| placeholder | 플레이스홀더 | `string` | — | 언어 팩 폴백 |
+| disabled | 비활성화 | `boolean` | — | `false` |
+| readonly | 읽기 전용 | `boolean` | — | `false` |
+| clearable | 지우기 가능 | `boolean` | — | `true` |
+| size | 크기 | `'small' \| 'medium' \| 'large'` | — | ConfigProvider 따름 |
+| showAllLevels | 표시에 전체 경로를 포함할지 | `boolean` | — | `true` |
+| checkStrictly | 임의 노드 선택 허용 | `boolean` | — | `false` |
+| emitPath | 값에 전체 경로를 담을지 | `boolean` | — | `true` |
+| multiple | 다중 선택 | `boolean` | — | `false` |
+| cascading | 호버로 하위 단계 펼침 | `boolean` | — | `true` |
+| separator | 경로 구분자 | `string` | — | `'/'` |
+| collapseTags | 다중 선택 태그 접기 | `boolean` | — | `false` |
+| filterable | 검색 가능 | `boolean` | — | `false` |
+| itemConfig | 사용자 정의 필드 별칭 | `LhCascaderItemConfig` | — | `{}` |
+| ariaLabel | 접근성 레이블 | `string` | — | — |
+| placement | 패널 위치 | `LhPlacement` | — | `'bottom-start'` |
+| sx | 빠른 레이아웃 속성 | `SxProps` | — | — |
+
+### LhCascaderNode
+
+| 속성 | 설명 | 타입 |
+| --- | --- | --- |
+| label | 노드 표시 텍스트 | `string` |
+| value | 노드 값 | `string \| number` |
+| disabled | 이 노드 비활성화 | `boolean` |
+| leaf | 리프 마커(노드가 리프인지 명시) | `boolean` |
+| children | 자식 노드 | `LhCascaderNode[]` |
+
+## Cascader 이벤트
+
+| 이벤트 | 설명 | 콜백 시그니처 | Vue 대응 |
+| --- | --- | --- | --- |
+| onChange | 선택 변경 시(값 + 전체 노드 경로. 다중 선택 / 지우기 시 null) | `(value: (string \| number)[], path: LhCascaderNode[] \| null) => void` | `@change` |
+| onClear | 지울 때 발생 | `() => void` | — |
+
+## 키보드 상호작용
+
+트리거는 `role="combobox"`입니다. `ArrowDown` / `ArrowUp` 으로 패널을 열고 포커스를 첫 / 마지막 열로 이동합니다. `Escape` 로 닫고 포커스를 입력창으로 돌려줍니다. 패널은 `role="dialog"`, 각 열은 `role="listbox"`입니다. 위 / 아래 키로 열 안에서 이동(비활성 항목 건너뜀), 오른쪽 키로 펼치기 / 다음 열로 이동, 왼쪽 키로 이전 열로 돌아가기, `Enter` / `Space` 는 클릭과 동등합니다. 다중 선택 모드에서 입력창이 비어 있을 때 `Backspace` 를 누르면 마지막 선택 항목이 제거됩니다.
+
+## ref
+
+`forwardRef<HTMLDivElement>` —— 트리거 루트 요소. `LhCascaderInstance` 는 `open()` / `close()` / `toggle()` / `clear()` / `isOpen` 을 노출합니다.
+
+## 스타일
+
+```ts
+import '@lh-ui/react/style/cascader'
+```

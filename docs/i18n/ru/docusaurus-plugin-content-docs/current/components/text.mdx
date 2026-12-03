@@ -1,0 +1,63 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import TextBasic from '@site/demos/text/basic'
+import TextFeatures from '@site/demos/text/features'
+
+# Text Текст
+
+Обёртка заголовков, абзацев и修饰аций богатого текста, типографика задаётся токенами.
+
+## Базовое использование
+
+<DemoBlock title="Базовое использование">
+  <TextBasic />
+</DemoBlock>
+
+```tsx
+import { LhText } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhText level="h2">Заголовок</LhText>
+      <LhText>Абзац текста</LhText>
+      <LhText type="secondary">Вторичный текст</LhText>
+    </>
+  )
+}
+```
+
+## Богатый текст, эллипсис и копирование
+
+<DemoBlock title="Богатый текст, эллипсис и копирование">
+  <TextFeatures />
+</DemoBlock>
+
+## Text Props
+
+| Свойство | Описание | Тип | Значения | По умолчанию |
+| --- | --- | --- | --- | --- |
+| level | Типографический уровень | `'h1' \| 'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6' \| 'p' \| 'caption'` | — | `'p'` |
+| type | Семантический цвет | `'default' \| 'secondary' \| 'success' \| 'warning' \| 'danger'` | — | `'default'` |
+| strong | Жирный | `boolean` | — | `false` |
+| italic | Курсив | `boolean` | — | `false` |
+| underline | Подчёркивание | `boolean` | — | `false` |
+| mark | Отметка с подсветкой (светлый фон) | `boolean` | — | `false` |
+| code | Стиль-inline кода | `boolean` | — | `false` |
+| ellipsis | Эллипсис: `true` — одна строка, число — количество строк (макс. 10) | `boolean \| number` | — | `false` |
+| copyable | Можно копировать (рендерит кнопку копирования) | `boolean` | — | `false` |
+| disabled | Отключено (приглушённый цвет, копирование заблокировано) | `boolean` | — | `false` |
+| sx | props макета sx | `SxProps` | — | — |
+
+:::tip[Правила эллипсиса]
+`ellipsis={1}` равносильно `ellipsis` (одна строка через класс `lh-text--ellipsis`); многострочный эллипсис выводит инлайн-стили `line-clamp` (подход `-webkit-box`), число строк ограничено диапазоном `[1, 10]`.
+:::
+
+:::tip[Резерв копирования]
+Копирование предпочитает `navigator.clipboard` с откатом на `execCommand('copy')` для не-HTTPS / старых webview; после успеха кнопка показывает «Скопировано» 2 секунды.
+:::
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/text'
+```

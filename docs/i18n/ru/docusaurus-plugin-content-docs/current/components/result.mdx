@@ -1,0 +1,59 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import ResultBasic from '@site/demos/result/basic'
+
+# Result Страница результата
+
+Страница обратной связи по результату операции: статус определяет иконку и цветовую гамму, опциональны подзаголовок и область действий.
+
+## Базовое использование
+
+<DemoBlock title="Базовое использование">
+  <ResultBasic />
+</DemoBlock>
+
+```tsx
+import { LhResult, LhButton } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <>
+      <LhResult
+        status="success"
+        title="Отправка выполнена"
+        subTitle="Доставлено по графику; важные файлы заархивированы."
+      />
+      <LhResult
+        status="warning"
+        title="Предупреждение"
+        extra={<LhButton type="primary">Перезагрузить</LhButton>}
+      />
+    </>
+  )
+}
+```
+
+## Result Props
+
+| Свойство | Описание | Тип | Варианты | По умолчанию |
+| --- | --- | --- | --- | --- |
+| status | Статус результата (определяет иконку и гамму) | `LhResultStatus` | `'success' \| 'warning' \| 'info' \| 'error'` | `'info'` |
+| icon | Имя пользовательской иконки (замена статусной; пустая строка = без иконки) | `string` | набор LhIcon | — |
+| iconSize | Размер иконки (передаётся в LhIcon) | `string \| number` | — | `64` |
+| title | Заголовок | `ReactNode` | — | — |
+| subTitle | Подзаголовок (рендерится, если передан) | `ReactNode` | — | — |
+| extra | Область действий внизу (кнопки и т.д.) | `ReactNode` | — | — |
+| sx | Быстрые свойства компоновки | `SxProps` | — | — |
+
+:::tip[Недопустимый статус]
+Недопустимый `status` сводится к `info` по белому списку core; неизвестные модификаторы `--xxx` никогда не выводятся.
+:::
+
+:::tip[Доступность]
+Корневой элемент — `role="status"` (мягкое объявление, не прерывающее скринридер); область иконки наследует семантику доступности LhIcon.
+:::
+
+## Стили
+
+```ts
+import '@lh-ui/react/style/result'
+```

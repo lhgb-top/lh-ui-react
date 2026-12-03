@@ -1,0 +1,80 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import LayoutBasic from '@site/demos/layout/basic'
+
+# Layout
+
+Squelette de page : `LhLayout` plus `LhLayoutHeader` / `LhLayoutAside` / `LhLayoutMain` / `LhLayoutFooter`. Tous utilisent des balises sémantiques (`header` / `aside` / `main` / `footer`), les rôles de landmark s'obtiennent donc naturellement.
+
+## Utilisation de base
+
+<DemoBlock title="Haut · contenu · bas">
+  <LayoutBasic />
+</DemoBlock>
+
+```tsx
+import { LhLayout, LhLayoutHeader, LhLayoutMain, LhLayoutFooter } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhLayout direction="vertical">
+      <LhLayoutHeader>En-tête</LhLayoutHeader>
+      <LhLayoutMain>Zone de contenu</LhLayoutMain>
+      <LhLayoutFooter>Pied de page</LhLayoutFooter>
+    </LhLayout>
+  )
+}
+```
+
+## Layout latéral
+
+`direction` contrôle explicitement la disposition des enfants : `horizontal` côte à côte (par défaut) ou `vertical` empilés. En présence d'un `LhLayoutAside`, le parent passe automatiquement en vertical (en-tête en haut, navigation latérale et contenu côte à côte).
+
+```tsx
+import {
+  LhLayout,
+  LhLayoutHeader,
+  LhLayoutAside,
+  LhLayoutMain,
+  LhLayoutFooter,
+} from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhLayout direction="vertical">
+      <LhLayoutHeader>En-tête</LhLayoutHeader>
+      <LhLayout>
+        <LhLayoutAside width={140} ariaLabel="Navigation latérale">
+          Latéral
+        </LhLayoutAside>
+        <LhLayoutMain>Zone de contenu</LhLayoutMain>
+      </LhLayout>
+      <LhLayoutFooter>Pied de page</LhLayoutFooter>
+    </LhLayout>
+  )
+}
+```
+
+## LhLayout Props
+
+| Prop | Description | Type | Options | Défaut |
+| --- | --- | --- | --- | --- |
+| direction | Sens de disposition (vertical automatique avec Aside) | `'horizontal' \| 'vertical'` | — | `'horizontal'` |
+| sx | Propriétés de mise en page rapides | `SxProps` | — | — |
+
+## LhLayoutAside Props
+
+| Prop | Description | Type | Options | Défaut |
+| --- | --- | --- | --- | --- |
+| width | Largeur du panneau latéral | `number \| string` | — | — |
+| ariaLabel | Nom accessible (nommage de landmark) | `string` | — | — |
+| sx | Propriétés de mise en page rapides | `SxProps` | — | — |
+
+:::tip[Accessibilité]
+Les balises sémantiques correspondent directement aux rôles de landmark (`header` / `main` / `footer` / `aside`) sans ARIA supplémentaire ; avec plusieurs `aside`, différenciez-les via `ariaLabel` (p. ex. « Navigation latérale », « Liens connexes »).
+:::
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/layout'
+```

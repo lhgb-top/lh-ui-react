@@ -1,0 +1,62 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import CountdownBasic from '@site/demos/countdown/basic'
+
+# Countdown Compte à rebours
+
+Compte à rebours en temps réel : piloté par des deltas d'horloge murale (aucune dérive
+au retour d'arrière-plan), avec un mode d'affichage direct contrôlé et un mode autonome
+non contrôlé, et des tokens de format `DD / HH / mm / ss / S`.
+
+## Utilisation de base
+
+<DemoBlock title="Utilisation de base">
+  <CountdownBasic />
+</DemoBlock>
+
+```tsx
+import { LhCountdown } from '@lh-ui/react'
+
+export default function Demo() {
+  return <LhCountdown time={2 * 3600 * 1000} />
+}
+```
+
+## Countdown Props
+
+| Propriété | Description | Type | Options | Défaut |
+| --- | --- | --- | --- | --- |
+| value | Millisecondes restantes (affichage direct contrôlé : le composant ne s'auto-pilote pas) | `number` | — | — |
+| time | Durée totale non contrôlée ms (démarrage auto au montage si autoStart) | `number` | — | — |
+| format | Chaîne de format (tokens `DD/HH/mm/ss/S` ; sans DD, HH porte les heures totales) | `string` | — | `'HH:mm:ss'` |
+| autoStart | Démarrage auto au montage en mode non contrôlé | `boolean` | — | `true` |
+| millisecond | Actualisation par image (recommandé pour afficher les millisecondes) | `boolean` | — | `false` |
+| disabled | Désactivé (grisé et pause du décompte) | `boolean` | — | `false` |
+| ariaLabel | Nom accessible (repli sur le texte formaté) | `string` | — | — |
+| onChange | Changement des millisecondes restantes (à chaque pas en mode non contrôlé) | `(value: number) => void` | — | — |
+| onFinish | Compte à rebours arrivé à zéro | `() => void` | — | — |
+| sx | Propriétés de mise en page rapide | `SxProps` | — | — |
+
+## Ref (LhCountdownInstance)
+
+| Méthode | Description |
+| --- | --- |
+| start() | Démarrer / reprendre (poursuit depuis la pause) |
+| pause() | Mettre en pause (conserve le restant) |
+| reset() | Réinitialiser à la durée totale de time (redémarre aussitôt si autoStart) |
+
+:::tip[Sémantique d'horloge]
+Le temps restant est calculé par deltas d'horloge murale (cible − now), jamais par
+soustraction cumulative — retour d'arrière-plan et throttling du timer ne dérivent pas ;
+activez `millisecond` pour afficher les millisecondes (pas de 16ms).
+:::
+
+:::tip[Accessibilité]
+L'élément racine est `role="timer"`, le nom accessible provient d'`ariaLabel` ou du texte
+formaté ; les chiffres sont tabulaires (tabular-nums), le décompte ne fait pas trembler la mise en page.
+:::
+
+## Styles
+
+```ts
+import '@lh-ui/react/style/countdown'
+```

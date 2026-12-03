@@ -1,0 +1,80 @@
+import DemoBlock from '@site/src/components/DemoBlock'
+import LayoutBasic from '@site/demos/layout/basic'
+
+# Layout 레이아웃
+
+페이지 단위 골격: `LhLayout` + `LhLayoutHeader` / `LhLayoutAside` / `LhLayoutMain` / `LhLayoutFooter`. 모두 시맨틱 태그(`header` / `aside` / `main` / `footer`)를 사용하므로 landmark role이 태그에서 자연스럽게 얻어집니다.
+
+## 기본 사용법
+
+<DemoBlock title="상단 · 콘텐츠 · 하단">
+  <LayoutBasic />
+</DemoBlock>
+
+```tsx
+import { LhLayout, LhLayoutHeader, LhLayoutMain, LhLayoutFooter } from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhLayout direction="vertical">
+      <LhLayoutHeader>헤더</LhLayoutHeader>
+      <LhLayoutMain>콘텐츠 영역</LhLayoutMain>
+      <LhLayoutFooter>푸터</LhLayoutFooter>
+    </LhLayout>
+  )
+}
+```
+
+## 사이드바 레이아웃
+
+`direction`으로 자식 배치 방향을 명시적으로 제어합니다: 기본값은 `horizontal`(나란히), `vertical`(쌓기)도 지정할 수 있습니다. `LhLayoutAside`가 있으면 부모는 자동으로 세로 방향으로 전환됩니다(헤더가 위, 사이드바와 콘텐츠가 나란히).
+
+```tsx
+import {
+  LhLayout,
+  LhLayoutHeader,
+  LhLayoutAside,
+  LhLayoutMain,
+  LhLayoutFooter,
+} from '@lh-ui/react'
+
+export default function Demo() {
+  return (
+    <LhLayout direction="vertical">
+      <LhLayoutHeader>헤더</LhLayoutHeader>
+      <LhLayout>
+        <LhLayoutAside width={140} ariaLabel="사이드 내비게이션">
+          사이드바
+        </LhLayoutAside>
+        <LhLayoutMain>콘텐츠 영역</LhLayoutMain>
+      </LhLayout>
+      <LhLayoutFooter>푸터</LhLayoutFooter>
+    </LhLayout>
+  )
+}
+```
+
+## LhLayout Props
+
+| 속성 | 설명 | 타입 | 선택값 | 기본값 |
+| --- | --- | --- | --- | --- |
+| direction | 배치 방향(Aside 포함 시 자동 vertical) | `'horizontal' \| 'vertical'` | — | `'horizontal'` |
+| sx | 레이아웃 간편 속성 | `SxProps` | — | — |
+
+## LhLayoutAside Props
+
+| 속성 | 설명 | 타입 | 선택값 | 기본값 |
+| --- | --- | --- | --- | --- |
+| width | 사이드바 너비 | `number \| string` | — | — |
+| ariaLabel | 접근성 이름(landmark 명명) | `string` | — | — |
+| sx | 레이아웃 간편 속성 | `SxProps` | — | — |
+
+:::tip[접근성]
+시맨틱 태그를 사용하므로 `header` / `main` / `footer` / `aside`가 곧바로 landmark role에 대응하며 추가 ARIA가 필요 없습니다. `aside`가 여러 개일 때는 `ariaLabel`(예: "사이드 내비게이션", "관련 링크")로 구분하세요.
+:::
+
+## 스타일
+
+```ts
+import '@lh-ui/react/style/layout'
+```
